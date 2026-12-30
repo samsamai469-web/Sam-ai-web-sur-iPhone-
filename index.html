@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Sam AI" />
   <title>Sam AI</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" href="./images/logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./images/logo.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -19,7 +19,9 @@
     <header class="topbar">
       <div class="topbar-left">
         <button id="topbar-back" class="icon-btn" type="button" aria-label="Retour" hidden>←</button>
-        <div class="brand-logo" aria-hidden="true">S</div>
+        <div class="brand-logo">
+          <img src="./images/logo.png" alt="Sam AI" class="brand-logo-img" onerror="this.remove()" />
+        </div>
         <div class="brand-copy">
           <div id="topbar-title" class="brand-title">SAM AI</div>
           <div class="brand-sub">Assistant intelligent &amp; Traducteur Multimodal</div>
@@ -60,7 +62,8 @@
             <div class="showcase-top">
               <span id="moore-cat" class="pill">Famille</span>
             </div>
-            <div id="moore-word" class="showcase-word">👩🏾 M'ma</div>
+            <img id="moore-img" class="showcase-img" alt="" hidden />
+            <div id="moore-word" class="showcase-word">M'ma</div>
             <div id="moore-pron" class="showcase-pron">Prononciation : Oum-ma</div>
             <div id="moore-fr" class="showcase-fr">Mère / Maman</div>
             <p id="moore-info" class="muted small"></p>
@@ -85,7 +88,8 @@
             <div class="showcase-top">
               <span id="dioula-cat" class="pill">Famille</span>
             </div>
-            <div id="dioula-word" class="showcase-word">🧒🏾 Den</div>
+            <img id="dioula-img" class="showcase-img" alt="" hidden />
+            <div id="dioula-word" class="showcase-word">Den</div>
             <div id="dioula-pron" class="showcase-pron">Prononciation : Dèn</div>
             <div id="dioula-fr" class="showcase-fr">Enfant</div>
             <div class="showcase-controls">
@@ -329,8 +333,8 @@
         <section class="card stack-sm">
           <h2>Sam AI</h2>
           <p class="muted">Assistant intelligent &amp; Traducteur Multimodal pour le Burkina Faso (Français, Mooré, Dioula, Haoussa, Anglais).</p>
-          <div class="list-item"><strong>Version Web iPhone :</strong> 2.0.0-web</div>
-          <div class="list-item"><strong>Remarque :</strong> Les appels vidéo/audio en temps réel Simli et les photos locales intégrées restent exclusifs à l’application Android.</div>
+          <div class="list-item"><strong>Version Web iPhone :</strong> 2.1.0-web</div>
+          <div class="list-item"><strong>Remarque :</strong> Les appels vidéo/audio en temps réel Simli restent exclusifs à l’application Android.</div>
         </section>
       </section>
 
