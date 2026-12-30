@@ -15,16 +15,34 @@ import { CONFIG } from "./config.js";
 const STORAGE_CHAT = "sam_ai_web_chat_v1";
 const STORAGE_THEME = "sam_ai_web_theme_v1";
 const STORAGE_TRANS = "sam_ai_web_trans_v1";
+const STORAGE_MODEL = "sam_ai_web_fast_model_v1";
+const REQUEST_TIMEOUT_MS = 14000;
+
+function safeGetStorage(key, fallback = "") {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeSetStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
+}
 
 const state = {
   user: null,
   tab: "home",
   direction: "fr-mos",
-  busy: false,
+  chatBusy: false,
+  transBusy: false,
   messages: [],
   translations: [],
   firebaseReady: false,
   auth: null,
+  preferredModel: safeGetStorage(STORAGE_MODEL, ""),
 };
 
 const el = (id) => document.getElementById(id);
@@ -39,25 +57,80 @@ function setStatus(text, ok) {
 
 function loadLocal() {
   try {
-    state.messages = JSON.parse(localStorage.getItem(STORAGE_CHAT) || "[]");
+    state.messages = JSON.parse(safeGetStorage(STORAGE_CHAT, "[]"));
     if (!Array.isArray(state.messages)) state.messages = [];
   } catch { state.messages = []; }
   try {
-    state.translations = JSON.parse(localStorage.getItem(STORAGE_TRANS) || "[]");
+    state.translations = JSON.parse(safeGetStorage(STORAGE_TRANS, "[]"));
     if (!Array.isArray(state.translations)) state.translations = [];
   } catch { state.translations = []; }
-  const savedTheme = localStorage.getItem(STORAGE_THEME);
+  const savedTheme = safeGetStorage(STORAGE_THEME, "");
   if (savedTheme === "dark" || savedTheme === "light") {
     document.documentElement.dataset.theme = savedTheme;
   }
 }
 
 function saveChat() {
-  try { localStorage.setItem(STORAGE_CHAT, JSON.stringify(state.messages.slice(-60))); } catch {}
+  safeSetStorage(STORAGE_CHAT, JSON.stringify(state.messages.slice(-60)));
 }
 
 function saveTranslations() {
-  try { localStorage.setItem(STORAGE_TRANS, JSON.stringify(state.translations.slice(0, 20))); } catch {}
+  safeSetStorage(STORAGE_TRANS, JSON.stringify(state.translations.slice(0, 20)));
+}
+
+function rememberWorkingModel(model) {
+  state.preferredModel = model;
+  safeSetStorage(STORAGE_MODEL, model);
+}
+
+function getOrderedModels() {
+  const list = Array.isArray(CONFIG.MODELS) ? [...CONFIG.MODELS] : [];
+  if (state.preferredModel && list.includes(state.preferredModel)) {
+    return [state.preferredModel, ...list.filter((m) => m !== state.preferredModel)];
+  }
+  return list;
+}
+
+function buildGenerationConfig(model, includeThinking, maxOutputTokens) {
+  const cfg = { maxOutputTokens };
+  if (!includeThinking) return cfg;
+  const lower = String(model).toLowerCase();
+  if (lower.includes("2.5")) {
+    cfg.thinkingConfig = { thinkingBudget: 0 };
+  } else if (lower.includes("gemini-3")) {
+    cfg.thinkingConfig = { thinkingLevel: "MINIMAL" };
+  }
+  return cfg;
+}
+
+function extractCandidateText(data) {
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return "";
+  return parts
+    .filter((p) => p && !p.thought && typeof p.text === "string")
+    .map((p) => p.text)
+    .join("");
+}
+
+function extractApiError(rawText, status) {
+  try {
+    const parsed = JSON.parse(rawText);
+    const msg = parsed?.error?.message || parsed?.error;
+    if (typeof msg === "string" && msg.trim()) {
+      return `${msg.trim().slice(0, 140)} (${status})`;
+    }
+  } catch {}
+  return `Erreur serveur (${status})`;
+}
+
+async function fetchWithTimeout(url, options, timeoutMs = REQUEST_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function switchTab(tab) {
@@ -94,6 +167,18 @@ function renderChat() {
     box.appendChild(row);
   }
   scrollChatBottom();
+}
+
+function updateLastAiBubble(text) {
+  const box = el("chat-messages");
+  if (!box) return;
+  const last = box.lastElementChild;
+  if (last && last.classList.contains("ai")) {
+    last.textContent = text;
+    scrollChatBottom();
+  } else {
+    renderChat();
+  }
 }
 
 function renderTranslations() {
@@ -136,7 +221,7 @@ function setAuthMessage(text, isError = false) {
 
 async function checkHealth() {
   try {
-    const resp = await fetch(`${CONFIG.PROXY_BASE_URL}/health`, { cache: "no-store" });
+    const resp = await fetchWithTimeout(`${CONFIG.PROXY_BASE_URL}/health`, { cache: "no-store" }, 8000);
     if (!resp.ok) throw new Error();
     const data = await resp.json();
     setStatus(data.ok ? "Serveur en ligne" : "Serveur occupé", !!data.ok);
@@ -145,99 +230,211 @@ async function checkHealth() {
   }
 }
 
-async function callSamGemini(systemInstruction, contents) {
+async function requireToken(forceRefresh = false) {
   if (!state.user) {
     switchTab("profile");
     throw new Error("Connectez-vous d'abord dans l'onglet Profil pour utiliser Sam AI.");
   }
-  let token = await state.user.getIdToken(false);
+  return state.user.getIdToken(forceRefresh);
+}
+
+async function callSamGemini(systemInstruction, contents, maxOutputTokens = 700) {
+  let token = await requireToken(false);
   let lastError = "Réponse indisponible pour le moment.";
 
-  for (const model of CONFIG.MODELS) {
+  for (const model of getOrderedModels()) {
+    let tryWithoutThinking = false;
     for (let attempt = 0; attempt < 2; attempt++) {
       const url = `${CONFIG.PROXY_BASE_URL}/gemini/models/${encodeURIComponent(model)}:generateContent`;
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents,
-        }),
-      });
+      const body = {
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents,
+        generationConfig: buildGenerationConfig(model, !tryWithoutThinking, maxOutputTokens),
+      };
+      let resp;
+      try {
+        resp = await fetchWithTimeout(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify(body),
+        });
+      } catch (e) {
+        lastError = e?.name === "AbortError" ? "Délai dépassé, nouvel essai..." : "Erreur réseau.";
+        break;
+      }
       if (resp.status === 401 && attempt === 0) {
-        token = await state.user.getIdToken(true);
+        token = await requireToken(true);
         continue;
       }
       if (resp.status === 429) {
         const err = await resp.json().catch(() => ({}));
         throw new Error(err.error || "Trop de requêtes, patientez quelques secondes.");
       }
+      if (resp.status === 400 && !tryWithoutThinking && body.generationConfig.thinkingConfig) {
+        tryWithoutThinking = true;
+        continue;
+      }
       if (!resp.ok) {
-        lastError = `Erreur serveur (${resp.status})`;
+        const raw = await resp.text().catch(() => "");
+        lastError = extractApiError(raw, resp.status);
         break;
       }
       const data = await resp.json();
-      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim() || "";
-      if (text) return text;
+      const text = extractCandidateText(data).trim();
+      if (text) {
+        rememberWorkingModel(model);
+        return text;
+      }
+      lastError = "Réponse vide du modèle.";
       break;
     }
   }
   throw new Error(lastError);
 }
 
+async function callSamGeminiStream(systemInstruction, contents, onChunk) {
+  let token = await requireToken(false);
+  let lastError = "Réponse indisponible pour le moment.";
+
+  for (const model of getOrderedModels()) {
+    let tryWithoutThinking = false;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const url = `${CONFIG.PROXY_BASE_URL}/gemini/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
+      const body = {
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents,
+        generationConfig: buildGenerationConfig(model, !tryWithoutThinking, 900),
+      };
+      let resp;
+      try {
+        resp = await fetchWithTimeout(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify(body),
+        }, 20000);
+      } catch (e) {
+        lastError = e?.name === "AbortError" ? "Délai dépassé." : "Erreur réseau.";
+        break;
+      }
+      if (resp.status === 401 && attempt === 0) {
+        token = await requireToken(true);
+        continue;
+      }
+      if (resp.status === 429) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.error || "Trop de requêtes, patientez quelques secondes.");
+      }
+      if (resp.status === 400 && !tryWithoutThinking && body.generationConfig.thinkingConfig) {
+        tryWithoutThinking = true;
+        continue;
+      }
+      if (!resp.ok || !resp.body) {
+        const raw = await resp.text().catch(() => "");
+        lastError = extractApiError(raw, resp.status);
+        break;
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let fullText = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          try {
+            const parsed = JSON.parse(payload);
+            const piece = extractCandidateText(parsed);
+            if (piece) {
+              fullText += piece;
+              onChunk(fullText);
+            }
+          } catch {}
+        }
+      }
+
+      if (fullText.trim()) {
+        rememberWorkingModel(model);
+        return fullText.trim();
+      }
+      break;
+    }
+  }
+  return callSamGemini(systemInstruction, contents, 900);
+}
+
 async function handleChatSend(event) {
   event.preventDefault();
   const input = el("chat-input");
   const text = (input.value || "").trim();
-  if (!text || state.busy) return;
+  if (!text || state.chatBusy) return;
 
-  state.busy = true;
+  state.chatBusy = true;
   el("chat-send").disabled = true;
   input.value = "";
   state.messages.push({ role: "user", text });
-  state.messages.push({ role: "model", text: "Sam AI réfléchit..." });
+  state.messages.push({ role: "model", text: "Sam AI répond..." });
   renderChat();
 
-  const history = state.messages.slice(-13, -1).map((m) => ({
+  const history = state.messages.slice(-11, -1).map((m) => ({
     role: m.role === "user" ? "user" : "model",
     parts: [{ text: m.text }],
   }));
 
   try {
-    const reply = await callSamGemini(
-      "Tu es Sam AI, un assistant chaleureux, clair et précis créé au Burkina Faso. Réponds en français naturel (ou en mooré si on te le demande).",
-      history
+    const reply = await callSamGeminiStream(
+      "Tu es Sam AI, un assistant chaleureux, rapide et précis créé au Burkina Faso. Réponds de façon claire et directe en français naturel (ou en mooré si on te le demande).",
+      history,
+      (partial) => {
+        state.messages[state.messages.length - 1] = { role: "model", text: partial };
+        updateLastAiBubble(partial);
+      }
     );
     state.messages[state.messages.length - 1] = { role: "model", text: reply };
     saveChat();
   } catch (err) {
-    state.messages[state.messages.length - 1] = { role: "model", text: err?.message || "Impossible de joindre Sam AI." };
+    state.messages[state.messages.length - 1] = {
+      role: "model",
+      text: err?.message || "Impossible de joindre Sam AI.",
+    };
   } finally {
-    state.busy = false;
+    state.chatBusy = false;
     el("chat-send").disabled = false;
     renderChat();
   }
 }
 
 async function handleTranslate(event) {
-  event.preventDefault();
+  if (event) event.preventDefault();
   const text = (el("trans-input").value || "").trim();
   const out = el("trans-output");
-  if (!text || state.busy) return;
+  if (!text) {
+    out.textContent = "Écrivez d'abord un mot ou une phrase à traduire.";
+    return;
+  }
+  if (state.transBusy) return;
 
-  state.busy = true;
+  state.transBusy = true;
   el("trans-btn").disabled = true;
-  out.textContent = "Traduction en cours...";
+  out.textContent = "Traduction rapide...";
 
   const prompt =
     state.direction === "fr-mos"
-      ? `Traduis fidèlement ce texte français en mooré naturel (orthographe du Burkina Faso). Donne uniquement la traduction, sans explication :\n\n${text}`
-      : `Traduis fidèlement ce texte mooré en français naturel. Donne uniquement la traduction, sans explication :\n\n${text}`;
+      ? `Traduis ce texte français en mooré naturel du Burkina Faso. Donne uniquement la traduction, sans explication :\n\n${text}`
+      : `Traduis ce texte mooré du Burkina Faso en français naturel. Donne uniquement la traduction, sans explication :\n\n${text}`;
 
   try {
     const reply = await callSamGemini(
-      "Tu es un traducteur expert français-mooré (Burkina Faso). Sois concis, naturel et exact.",
-      [{ role: "user", parts: [{ text: prompt }] }]
+      "Tu es un traducteur expert français-mooré (Burkina Faso). Réponds uniquement par la traduction exacte, sans commentaire.",
+      [{ role: "user", parts: [{ text: prompt }] }],
+      300
     );
     out.textContent = reply;
     state.translations.unshift({ dir: state.direction, source: text, result: reply });
@@ -247,7 +444,7 @@ async function handleTranslate(event) {
   } catch (err) {
     out.textContent = err?.message || "Erreur pendant la traduction.";
   } finally {
-    state.busy = false;
+    state.transBusy = false;
     el("trans-btn").disabled = false;
   }
 }
@@ -343,7 +540,7 @@ function bindEvents() {
   el("theme-toggle").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    try { localStorage.setItem(STORAGE_THEME, next); } catch {}
+    safeSetStorage(STORAGE_THEME, next);
   });
 }
 
