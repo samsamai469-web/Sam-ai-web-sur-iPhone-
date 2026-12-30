@@ -9,11 +9,245 @@
   <title>Sam AI</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./logo.png" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <style>
+    :root {
+      --bg: #F7F6F4;
+      --surface: #FFFFFF;
+      --text: #111318;
+      --muted: #667085;
+      --border: #E7E5E0;
+      --primary: #FF3B1D;
+      --primary-soft: rgba(255, 59, 29, 0.12);
+      --shadow: 0 6px 22px rgba(17, 19, 24, 0.06);
+    }
+    html.dark {
+      --bg: #0A0B0D;
+      --surface: #15171C;
+      --text: #F5F6F8;
+      --muted: #9BA3B4;
+      --border: #262A33;
+      --primary-soft: rgba(255, 59, 29, 0.22);
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--primary); overflow: hidden; flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo-fallback { color: #fff; font-weight: 800; font-size: 20px; }
+    .brand-text { min-width: 0; }
+    .brand-title { font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; gap: 8px; }
+    .icon-btn, .icon-btn-sm {
+      width: 40px; height: 40px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      display: grid; place-items: center; font-size: 16px; cursor: pointer; flex-shrink: 0;
+    }
+    .icon-btn-sm { width: 42px; height: 42px; border-radius: 12px; }
+    .content { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .card h3 { margin: 0 0 10px; font-size: 17px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .card-head h3 { margin: 0; }
+    .bf-banner {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .bf-flag { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 10px; }
+    .bf-flag .bf-red { background: #EF2B2D; }
+    .bf-flag .bf-yellow { background: #FCD116; }
+    .bf-flag .bf-green { background: #009E49; }
+    .bf-banner-body { padding: 16px; }
+    .bf-banner-body h2 { margin: 0 0 6px; font-size: 18px; }
+    .bf-banner-body p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .seg-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 4px; border-radius: 14px; margin-bottom: 12px;
+    }
+    .seg-tabs button {
+      border: 0; background: transparent; color: var(--muted);
+      font-weight: 600; padding: 10px; border-radius: 10px; cursor: pointer; font-size: 14px;
+    }
+    .seg-tabs button.active { background: var(--primary); color: #fff; }
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .visual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .visual-card {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 18px; overflow: hidden; padding: 0; text-align: left; cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .visual-media { aspect-ratio: 4/3; background: var(--primary-soft); display: grid; place-items: center; overflow: hidden; }
+    .visual-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-fallback { font-size: 38px; font-weight: 800; color: var(--primary); }
+    .visual-body { padding: 10px; }
+    .visual-word { font-weight: 800; font-size: 15px; }
+    .visual-pron { font-size: 11px; color: var(--primary); font-weight: 600; }
+    .visual-fr { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 14px; padding: 12px; font-size: 15px; font-family: inherit;
+    }
+    .lang-picker { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+    .char-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .char-btn {
+      min-width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-row > button { flex: 1; }
+    .btn-primary, .btn-outline {
+      border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { border: 0; background: var(--primary); color: #fff; }
+    .btn-outline { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 12px; }
+    .result-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; font-size: 14px; line-height: 1.5;
+      white-space: pre-wrap; word-break: break-word; min-height: 54px;
+    }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .history-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .history-meta { font-size: 11px; color: var(--primary); font-weight: 700; }
+    .history-src { font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .history-res { font-size: 13px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; }
+    .text-btn { border: 0; background: transparent; color: var(--primary); font-weight: 600; padding: 6px 0 0; cursor: pointer; }
+    .dict-row { display: flex; gap: 10px; align-items: center; background: var(--bg); padding: 8px; border-radius: 12px; border: 1px solid var(--border); }
+    .dict-thumb { width: 48px; height: 48px; border-radius: 10px; overflow: hidden; background: var(--primary-soft); display: grid; place-items: center; flex-shrink: 0; }
+    .dict-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .dict-thumb .media-fallback { font-size: 20px; }
+    .dict-top { display: flex; align-items: center; gap: 6px; }
+    .badge { background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .lesson-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 14px; padding: 12px; text-align: left; cursor: pointer;
+    }
+    .lesson-title { font-weight: 700; font-size: 14px; }
+    .arrow { color: var(--primary); font-weight: 800; }
+    .person-card {
+      display: flex; align-items: center; gap: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 14px; padding: 10px; text-align: left; cursor: pointer;
+    }
+    .person-avatar {
+      width: 52px; height: 52px; border-radius: 999px; overflow: hidden;
+      background: var(--primary-soft); display: grid; place-items: center; flex-shrink: 0;
+    }
+    .person-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .person-avatar .media-fallback { font-size: 18px; }
+    .person-name { font-weight: 700; font-size: 15px; }
+    .pill-inline { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .quiz-progress { font-size: 12px; color: var(--primary); font-weight: 700; margin-bottom: 6px; }
+    .quiz-question { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 12px; padding: 12px; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .quiz-opt.correct { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .quiz-opt.wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .quiz-exp { margin-top: 10px; font-size: 13px; color: var(--muted); background: var(--bg); padding: 10px; border-radius: 10px; }
+    .quiz-result { text-align: center; padding: 12px 0; }
+    .quiz-score { font-size: 30px; font-weight: 800; color: var(--primary); }
+    .live-badge { background: rgba(239, 43, 45, 0.14); color: #dc2626; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .source-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .source-card { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; text-decoration: none; font-size: 14px; }
+    .source-card.is-aib { background: #EAF2FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+    .source-card.is-rtb { background: #FEECEC; color: #B91C1C; border: 1px solid #FECACA; }
+    .auth-msg { padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 10px; }
+    .auth-msg.is-error { background: #FEE2E2; color: #991B1B; }
+    .auth-msg.is-ok { background: #DCFCE7; color: #166534; }
+    .divider { text-align: center; color: var(--muted); font-size: 12px; margin: 12px 0; }
+    .user-box { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: var(--bg); }
+    .user-avatar { width: 42px; height: 42px; border-radius: 999px; background: var(--primary-soft); display: grid; place-items: center; font-size: 20px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; }
+    .toggle-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--primary); }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-item {
+      border: 0; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 2px;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-ico { font-size: 20px; }
+    .modal {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.55); display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal-card {
+      position: relative; width: 100%; max-width: 560px;
+      background: var(--surface); border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    }
+    .modal-close { position: absolute; right: 14px; top: 14px; }
+    .modal-img { height: 210px; border-radius: 16px; overflow: hidden; background: var(--primary-soft); display: grid; place-items: center; margin-bottom: 12px; }
+    .modal-img img { width: 100%; height: 100%; object-fit: cover; }
+    .modal-fr { font-size: 18px; font-weight: 700; margin: 6px 0; color: var(--primary); }
+    .chat-sheet {
+      width: 100%; max-width: 640px; height: 86vh;
+      background: var(--surface); border-radius: 24px 24px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .chat-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-empty { color: var(--muted); font-size: 14px; text-align: center; margin-top: 24px; }
+    .chat-bubble { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .chat-bubble.is-user { align-self: flex-end; background: var(--primary); color: #fff; }
+    .chat-bubble.is-bot { align-self: flex-start; background: var(--bg); border: 1px solid var(--border); }
+    .chat-input-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border); background: var(--surface);
+    }
+    .chat-input-bar input { flex: 1; }
+    .small { font-size: 12px; }
+    .muted { color: var(--muted); }
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(90px + env(safe-area-inset-bottom)); z-index: 80;
+      background: #111318; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; max-width: 90vw; text-align: center;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
-    <button id="backBtn" class="icon-btn" aria-label="Retour" hidden>←</button>
+    <button type="button" id="backBtn" class="icon-btn" aria-label="Retour" hidden>←</button>
     <div class="brand">
       <div class="brand-logo" id="brandLogoBox">
         <img src="./logo.png" alt="Sam AI" onerror="window.__samImgFallback(this, 'logo.png', 'S')" />
@@ -24,109 +258,96 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <button id="profileBtn" class="icon-btn" aria-label="Profil">👤</button>
-      <button id="infoBtn" class="icon-btn" aria-label="Infos">ℹ️</button>
+      <button type="button" id="profileBtn" class="icon-btn" aria-label="Profil">👤</button>
+      <button type="button" id="infoBtn" class="icon-btn" aria-label="Infos">ℹ️</button>
     </div>
   </header>
 
   <main class="content">
-    <!-- ACCUEIL -->
     <section class="tab-panel" data-tab="home">
       <div class="bf-banner">
-        <div class="bf-flag"><span></span><span class="bf-yellow">★</span><span class="bf-green"></span></div>
+        <div class="bf-flag"><span class="bf-red"></span><span class="bf-yellow"></span><span class="bf-green"></span></div>
         <div class="bf-banner-body">
           <h2>Bonjour • Ne y yibeogo • I ni sɔgɔma</h2>
           <p>Explorez les langues nationales du Burkina Faso en images et discutez avec Sam AI.</p>
-          <button id="openChatFromHome" class="btn-primary">Ouvrir le Chat Sam AI</button>
+          <button type="button" id="openChatFromHome" class="btn-primary">Ouvrir le Chat Sam AI</button>
         </div>
       </div>
-
       <div class="seg-tabs" id="homeLangTabs">
-        <button class="active" data-lang="Mooré">Mooré (15)</button>
-        <button data-lang="Dioula">Dioula (12)</button>
+        <button type="button" class="active" data-lang="Mooré">Mooré (15)</button>
+        <button type="button" data-lang="Dioula">Dioula (12)</button>
       </div>
-
       <div class="chip-row" id="homeCategories"></div>
       <div class="visual-grid" id="visualGrid"></div>
     </section>
 
-    <!-- TRADUIRE -->
     <section class="tab-panel" data-tab="translate" hidden>
       <div class="seg-tabs" id="transModeTabs">
-        <button class="active" data-mode="direct">Traduction Directe</button>
-        <button data-mode="dict">Dictionnaire &amp; Lexique</button>
+        <button type="button" class="active" data-mode="direct">Traduction Directe</button>
+        <button type="button" data-mode="dict">Dictionnaire &amp; Lexique</button>
       </div>
-
       <div id="directTransPane">
         <div class="card">
           <div class="lang-picker">
             <select id="srcLang" aria-label="Langue source"></select>
-            <button id="swapLangsBtn" class="icon-btn-sm" aria-label="Inverser les langues">⇄</button>
+            <button type="button" id="swapLangsBtn" class="icon-btn-sm" aria-label="Inverser">⇄</button>
             <select id="tgtLang" aria-label="Langue cible"></select>
           </div>
           <div id="specialCharsLabel" class="small muted" style="margin-top:10px"></div>
           <div id="specialCharsBar" class="char-bar"></div>
           <textarea id="transInput" rows="4" placeholder="Saisissez votre texte…"></textarea>
           <div class="btn-row">
-            <button id="transMicBtn" class="btn-outline">🎤 Dicter</button>
-            <button id="transClearBtn" class="btn-outline">Effacer</button>
-            <button id="transGoBtn" class="btn-primary">Traduire</button>
+            <button type="button" id="transMicBtn" class="btn-outline">🎤 Dicter</button>
+            <button type="button" id="transClearBtn" class="btn-outline">Effacer</button>
+            <button type="button" id="transGoBtn" class="btn-primary">Traduire</button>
           </div>
         </div>
-
         <div class="card">
           <h3>Résultat</h3>
           <div id="transOutput" class="result-box">La traduction s'affichera ici.</div>
           <div class="btn-row">
-            <button id="transListenBtn" class="btn-outline">🔊 Écouter</button>
-            <button id="transCopyBtn" class="btn-outline">📋 Copier</button>
-            <button id="transFavBtn" class="btn-outline">⭐ Favori</button>
+            <button type="button" id="transListenBtn" class="btn-outline">🔊 Écouter</button>
+            <button type="button" id="transCopyBtn" class="btn-outline">📋 Copier</button>
+            <button type="button" id="transFavBtn" class="btn-outline">⭐ Favori</button>
           </div>
         </div>
-
         <div class="card">
           <h3>Traductions récentes</h3>
           <div id="recentTransList" class="stack-sm"></div>
         </div>
       </div>
-
       <div id="dictTransPane" hidden>
         <div class="card">
-          <input id="dictSearch" type="search" placeholder="Rechercher un mot (français, mooré, dioula)…" />
+          <input id="dictSearch" type="search" placeholder="Rechercher un mot…" />
           <div id="dictList" class="stack-sm" style="margin-top:12px"></div>
         </div>
       </div>
     </section>
 
-    <!-- APPRENDRE -->
     <section class="tab-panel" data-tab="learn" hidden>
       <div class="chip-row" id="learnLangChips">
-        <button class="chip active" data-lang="Mooré">Mooré</button>
-        <button class="chip" data-lang="Dioula">Dioula</button>
-        <button class="chip" data-lang="Haoussa">Haoussa</button>
+        <button type="button" class="chip active" data-lang="Mooré">Mooré</button>
+        <button type="button" class="chip" data-lang="Dioula">Dioula</button>
+        <button type="button" class="chip" data-lang="Haoussa">Haoussa</button>
       </div>
-
       <div class="card">
         <div class="card-head">
           <h3>Quiz interactif</h3>
-          <button id="quizAiBtn" class="btn-primary btn-sm">Nouveau quiz IA</button>
+          <button type="button" id="quizAiBtn" class="btn-primary btn-sm">Nouveau quiz IA</button>
         </div>
         <div id="quizArea"></div>
       </div>
-
       <div class="card">
         <h3>Leçons guidées</h3>
         <div id="lessonsList" class="stack-sm"></div>
         <div id="lessonOutput" class="result-box" style="margin-top:12px" hidden></div>
       </div>
-
       <div class="card">
         <h3>Personnalités du Burkina Faso</h3>
         <div id="personalitiesList" class="stack-sm"></div>
       </div>
     </section>
 
-    <!-- ACTUS -->
     <section class="tab-panel" data-tab="news" hidden>
       <div class="card">
         <div class="card-head">
@@ -136,43 +357,37 @@
         <p class="small muted">Sources officielles du Burkina Faso</p>
         <div class="source-grid">
           <a class="source-card is-aib" href="https://www.facebook.com/share/1ErsffNdsd/?mibextid=wwXIfr" target="_blank" rel="noopener">
-            <strong>AIB Officiel</strong>
-            <span>Facebook →</span>
+            <strong>AIB Officiel</strong><span>Facebook →</span>
           </a>
           <a class="source-card is-rtb" href="https://www.youtube.com/@rtburkina" target="_blank" rel="noopener">
-            <strong>RTB YouTube</strong>
-            <span>Chaîne officielle →</span>
+            <strong>RTB YouTube</strong><span>Chaîne officielle →</span>
           </a>
         </div>
       </div>
-
       <div class="card">
         <div class="card-head">
           <h3>Guide médias Sam AI</h3>
-          <button id="newsSummarizeBtn" class="btn-primary btn-sm">Résumer</button>
+          <button type="button" id="newsSummarizeBtn" class="btn-primary btn-sm">Résumer</button>
         </div>
         <div id="newsSummaryOutput" class="result-box">Appuyez sur « Résumer » pour afficher le guide médias.</div>
       </div>
     </section>
 
-    <!-- PROFIL -->
     <section class="tab-panel" data-tab="profile" hidden>
       <div class="card">
         <h3>Connexion Sam AI</h3>
         <div id="authMessage" class="auth-msg" hidden></div>
-
         <div id="authFormSection">
           <p class="small muted">Connectez-vous pour utiliser l’IA et synchroniser vos données.</p>
-          <button id="googleSignInBtn" class="btn-primary" style="width:100%">Continuer avec Google</button>
+          <button type="button" id="googleSignInBtn" class="btn-primary" style="width:100%">Continuer avec Google</button>
           <div class="divider">ou par e-mail</div>
           <input id="emailInput" type="email" autocomplete="email" placeholder="Adresse e-mail" />
           <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Mot de passe" style="margin-top:8px" />
           <div class="btn-row" style="margin-top:10px">
-            <button id="emailLoginBtn" class="btn-outline">Se connecter</button>
-            <button id="emailSignupBtn" class="btn-outline">Créer un compte</button>
+            <button type="button" id="emailLoginBtn" class="btn-outline">Se connecter</button>
+            <button type="button" id="emailSignupBtn" class="btn-outline">Créer un compte</button>
           </div>
         </div>
-
         <div id="authUserBox" class="user-box" hidden>
           <div class="user-avatar">👤</div>
           <div>
@@ -180,9 +395,8 @@
             <div id="authUserEmail" class="small muted"></div>
           </div>
         </div>
-        <button id="signOutBtn" class="btn-outline" style="width:100%;margin-top:10px" hidden>Se déconnecter</button>
+        <button type="button" id="signOutBtn" class="btn-outline" style="width:100%;margin-top:10px" hidden>Se déconnecter</button>
       </div>
-
       <div class="card">
         <h3>Apparence &amp; Langue</h3>
         <label class="toggle-row">
@@ -198,7 +412,6 @@
           </select>
         </div>
       </div>
-
       <div class="card">
         <h3>Mes favoris</h3>
         <div id="favoritesList" class="stack-sm"></div>
@@ -207,49 +420,827 @@
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="home"><span class="nav-ico">🏠</span><span class="nav-label">Accueil</span></button>
-    <button class="nav-item" data-tab="translate"><span class="nav-ico">🌐</span><span class="nav-label">Traduire</span></button>
-    <button class="nav-item" data-tab="learn"><span class="nav-ico">🎓</span><span class="nav-label">Apprendre</span></button>
-    <button class="nav-item" data-tab="news"><span class="nav-ico">📰</span><span class="nav-label">Actus</span></button>
-    <button class="nav-item" data-tab="profile"><span class="nav-ico">👤</span><span class="nav-label">Profil</span></button>
+    <button type="button" class="nav-item active" data-tab="home"><span class="nav-ico">🏠</span><span class="nav-label">Accueil</span></button>
+    <button type="button" class="nav-item" data-tab="translate"><span class="nav-ico">🌐</span><span class="nav-label">Traduire</span></button>
+    <button type="button" class="nav-item" data-tab="learn"><span class="nav-ico">🎓</span><span class="nav-label">Apprendre</span></button>
+    <button type="button" class="nav-item" data-tab="news"><span class="nav-ico">📰</span><span class="nav-label">Actus</span></button>
+    <button type="button" class="nav-item" data-tab="profile"><span class="nav-ico">👤</span><span class="nav-label">Profil</span></button>
   </nav>
 
-  <!-- MODAL FICHE MOT -->
   <div id="wordModal" class="modal" hidden>
     <div class="modal-card">
-      <button id="wordModalClose" class="icon-btn modal-close" aria-label="Fermer">✕</button>
+      <button type="button" id="wordModalClose" class="icon-btn modal-close" aria-label="Fermer">✕</button>
       <div id="wordModalImgWrap" class="modal-img"></div>
       <h2 id="wordModalTitle"></h2>
       <div id="wordModalPron" class="small muted"></div>
       <div id="wordModalFr" class="modal-fr"></div>
       <p id="wordModalInfo" class="small muted"></p>
       <div class="btn-row">
-        <button id="wordModalListen" class="btn-outline">🔊 Écouter</button>
-        <button id="wordModalAsk" class="btn-primary">Demander à Sam AI</button>
+        <button type="button" id="wordModalListen" class="btn-outline">🔊 Écouter</button>
+        <button type="button" id="wordModalAsk" class="btn-primary">Demander à Sam AI</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL CHAT -->
-  <div id="chatModal" class="modal chat-modal" hidden>
+  <div id="chatModal" class="modal" hidden>
     <div class="chat-sheet">
       <div class="chat-header">
         <div>
           <strong>Sam AI • Chat</strong>
           <div class="small muted">Français • Mooré • Dioula • Haoussa</div>
         </div>
-        <button id="chatCloseBtn" class="icon-btn" aria-label="Fermer">✕</button>
+        <button type="button" id="chatCloseBtn" class="icon-btn" aria-label="Fermer">✕</button>
       </div>
       <div id="chatMessages" class="chat-messages"></div>
       <div class="chat-input-bar">
-        <button id="chatMicBtn" class="icon-btn" aria-label="Dicter">🎤</button>
+        <button type="button" id="chatMicBtn" class="icon-btn" aria-label="Dicter">🎤</button>
         <input id="chatInput" type="text" placeholder="Posez votre question…" />
-        <button id="chatSendBtn" class="btn-primary btn-sm">Envoyer</button>
+        <button type="button" id="chatSendBtn" class="btn-primary btn-sm">Envoyer</button>
       </div>
     </div>
   </div>
 
   <div id="toast" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=6"></script>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+    const APP_VERSION = "3.0.0-single";
+    const DEFAULT_PROXY_BASE = "https://sam-ai-proxy.samsamai469.workers.dev";
+    const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash-lite"];
+    const SPECIAL_CHARS = {
+      "Mooré": ["ẽ", "ĩ", "õ", "ʋ", "ɛ", "ɩ", "ũ"],
+      "Dioula": ["ɛ", "ɔ", "ɲ", "ŋ"],
+      "Haoussa": ["ɓ", "ɗ", "ƙ", "ƴ", "Ɓ", "Ɗ", "Ƙ", "Ƴ"]
+    };
+    const LANGUAGES = ["Français", "Mooré", "Dioula", "Haoussa", "Anglais"];
+
+    const MOORE_ITEMS = [
+      { id: 101, word: "M'ma", pron: "Oum-ma", cat: "Famille", fr: "Mère / Maman", info: "Mère burkinabè et son enfant au foyer familial.", img: "img_burkinabe_mother_1786879056257.jpg", emoji: "👩🏾" },
+      { id: 102, word: "M'ba", pron: "Em-ba", cat: "Famille", fr: "Père / Papa", info: "Père de famille burkinabè bienveillant et respecté.", img: "img_burkinabe_father_1786953039606.jpg", emoji: "👨🏾" },
+      { id: 103, word: "Biiga", pron: "Bii-ga", cat: "Famille", fr: "Enfant", info: "Enfant burkinabè joyeux et plein de vie.", img: "img_burkinabe_child_1786953052232.jpg", emoji: "🧒🏾" },
+      { id: 104, word: "Saamba", pron: "Saam-ba", cat: "Famille", fr: "Famille / Parents", info: "Famille burkinabè unie et chaleureuse.", img: "img_burkinabe_family_1786879044801.jpg", emoji: "👪" },
+      { id: 701, word: "Koom", pron: "Koum", cat: "Aliments", fr: "Eau (Source de vie)", info: "Eau fraîche et pure, première boisson offerte à chaque invité au Faso.", img: "img_burkinabe_water_1786881881442.jpg", emoji: "💧" },
+      { id: 702, word: "Rii", pron: "Rii", cat: "Aliments", fr: "Manger / Repas", info: "Personne burkinabè savourant un bon repas chaud.", img: "img_burkinabe_eating_rice_1786881902148.jpg", emoji: "🍚" },
+      { id: 703, word: "Sagbo", pron: "Sag-bo", cat: "Aliments", fr: "Tô (Plat traditionnel de mil/maïs)", info: "Plat traditionnel national burkinabè de pâte de mil ou maïs avec sa sauce gombo.", img: "img_burkinabe_sagbo_1786953068024.jpg", emoji: "🍲" },
+      { id: 705, word: "Gõse", pron: "Gonn-sé", cat: "Nature", fr: "Dormir / Se reposer", info: "Moment de repos paisible et réparateur.", img: "img_burkinabe_sleeping_peace_1786881948233.jpg", emoji: "😴" },
+      { id: 502, word: "Yiri", pron: "Yi-ri", cat: "Maison", fr: "Maison / Concession", info: "Maison traditionnelle en terre et concession familiale au Burkina Faso.", img: "img_burkinabe_house_1786881867414.jpg", emoji: "🏡" },
+      { id: 504, word: "Kooda", pron: "Kou-da", cat: "Métiers", fr: "Agriculteur / Cultivateur", info: "Cultivateur burkinabè travaillant la terre avec courage et savoir-faire.", img: "img_burkinabe_farmer_1786879067110.jpg", emoji: "🌾" },
+      { id: 505, word: "Saba", pron: "Sa-ba", cat: "Métiers", fr: "Forgeron artisan", info: "Artisan forgeron façonnant le métal avec passion dans son atelier.", img: "img_burkinabe_blacksmith_1786881777979.jpg", emoji: "⚒️" },
+      { id: 401, word: "Faso Dan Fani", pron: "Fa-so Dan Fa-ni", cat: "Vêtements", fr: "Pagne tissé traditionnel burkinabè", info: "Pagne en coton tissé à la main, symbole national de l'identité burkinabè.", img: "img_faso_dan_fani_1786953081141.jpg", emoji: "🧵" },
+      { id: 301, word: "Wéefo", pron: "Wé-fo", cat: "Animaux", fr: "Cheval (Étalon du Faso)", info: "L'Étalon noble, symbole de courage et de fierté nationale du Burkina Faso.", img: "img_burkinabe_horse_weefo_1786881763857.jpg", emoji: "🐎" },
+      { id: 302, word: "Bua", pron: "Bou-a", cat: "Animaux", fr: "Chèvre", info: "Chèvre paisible dans la cour d'un village burkinabè.", img: "img_burkinabe_goat_1786881820618.jpg", emoji: "🐐" },
+      { id: 901, word: "Koodo", pron: "Kou-do", cat: "Nature", fr: "Champ de sorgho / Mil", info: "Champ de sorgho et mil doré au cœur des terroirs du Burkina Faso.", img: "img_burkinabe_sorghum_field_1786881963412.jpg", emoji: "🌿" }
+    ];
+
+    const DIOULA_ITEMS = [
+      { id: "d3", word: "Den", pron: "Dèn", cat: "Famille", fr: "Enfant", info: "Enfant burkinabè.", img: "img_burkinabe_child_1786953052232.jpg", emoji: "🧒🏾" },
+      { id: "d7", word: "Ba", pron: "Ba", cat: "Famille", fr: "Mère / Maman", info: "Mère burkinabè.", img: "img_burkinabe_mother_1786879056257.jpg", emoji: "👩🏾" },
+      { id: "d10", word: "Fa", pron: "Fa", cat: "Famille", fr: "Père / Papa", info: "Père burkinabè.", img: "img_burkinabe_father_1786953039606.jpg", emoji: "👨🏾" },
+      { id: "d4", word: "Dumuni", pron: "Dou-mou-ni", cat: "Nourriture", fr: "Nourriture / Repas", info: "Repas partagé au Burkina Faso.", img: "img_burkinabe_eating_rice_1786881902148.jpg", emoji: "🍚" },
+      { id: "d5", word: "Ji", pron: "Dji", cat: "Nourriture", fr: "Eau", info: "Eau fraîche offerte à l'invité.", img: "img_burkinabe_water_1786881881442.jpg", emoji: "💧" },
+      { id: "d14", word: "Tô", pron: "Tô", cat: "Nourriture", fr: "Tô (Plat traditionnel)", info: "Plat traditionnel burkinabè.", img: "img_burkinabe_sagbo_1786953068024.jpg", emoji: "🍲" },
+      { id: "d6", word: "So", pron: "So", cat: "Famille", fr: "Maison / Concession", info: "Concession familiale.", img: "img_burkinabe_house_1786881867414.jpg", emoji: "🏡" },
+      { id: "d8", word: "Sènɛkɛla", pron: "Sè-nè-kè-la", cat: "Objets & Métiers", fr: "Cultivateur / Agriculteur", info: "Cultivateur burkinabè.", img: "img_burkinabe_farmer_1786879067110.jpg", emoji: "🌾" },
+      { id: "d9", word: "Numun", pron: "Nou-moun", cat: "Objets & Métiers", fr: "Forgeron", info: "Artisan forgeron.", img: "img_burkinabe_blacksmith_1786881777979.jpg", emoji: "⚒️" },
+      { id: "d11", word: "Sô", pron: "Sô", cat: "Animaux", fr: "Cheval (Étalon)", info: "Étalon symbole du Faso.", img: "img_burkinabe_horse_weefo_1786881763857.jpg", emoji: "🐎" },
+      { id: "d12", word: "Ba (Sagaba)", pron: "Ba", cat: "Animaux", fr: "Chèvre", info: "Chèvre paisible.", img: "img_burkinabe_goat_1786881820618.jpg", emoji: "🐐" },
+      { id: "d13", word: "Faso Dan Fani", pron: "Fa-so Dan Fa-ni", cat: "Vêtements", fr: "Pagne tissé burkinabè", info: "Pagne en coton tissé à la main.", img: "img_faso_dan_fani_1786953081141.jpg", emoji: "🧵" }
+    ];
+
+    const PERSONALITIES = [
+      { name: "Thomas Sankara", role: "Père de la Révolution burkinabè", img: "img_thomas_sankara.png", initials: "TS" },
+      { name: "Joseph Ki-Zerbo", role: "Historien & intellectuel panafricain", img: "img_joseph_ki_zerbo.jpg", initials: "JK" },
+      { name: "Idrissa Ouédraogo", role: "Cinéaste, Étalon de Yennenga", img: "img_idrissa_ouedraogo.jpg", initials: "IO" },
+      { name: "Hugues Fabrice Zango", role: "Champion du monde de triple saut", img: "img_hugues_fabrice_zongo.jpg", initials: "HZ" }
+    ];
+
+    const LESSONS = [
+      { id: "greetings", title: "Salutations du quotidien", desc: "Dire bonjour, merci et prendre des nouvelles" },
+      { id: "family", title: "La famille & le respect", desc: "Nommer les proches et les aînés" },
+      { id: "market", title: "Au marché & les chiffres", desc: "Demander un prix et négocier poliment" },
+      { id: "food", title: "Nourriture & hospitalité", desc: "Parler de l'eau, du tô et des repas" },
+      { id: "daily", title: "Vie quotidienne & déplacements", desc: "Maison, travail, direction et météo" }
+    ];
+
+    const BUILTIN_QUIZ = {
+      "Mooré": [
+        { q: "Que signifie « Koom » en mooré ?", options: ["Eau", "Maison", "Cheval", "Forgeron"], answer: 0, exp: "« Koom » signifie l'eau, première boisson offerte à chaque invité." },
+        { q: "Comment dit-on « Maison / Concession » en mooré ?", options: ["Sagbo", "Yiri", "Biiga", "Bua"], answer: 1, exp: "« Yiri » désigne la maison ou la concession familiale." },
+        { q: "Que signifie « M'ma » en mooré ?", options: ["Père", "Enfant", "Mère / Maman", "Famille"], answer: 2, exp: "« M'ma » veut dire mère / maman." },
+        { q: "Que représente le « Wéefo » ?", options: ["La chèvre", "Le cheval (Étalon)", "Le champ de mil", "Le pagne"], answer: 1, exp: "« Wéefo » signifie cheval, l'Étalon symbole du Burkina Faso." },
+        { q: "Que veut dire « Sagbo » ?", options: ["Dormir", "Le Tô traditionnel", "Forgeron", "Manger"], answer: 1, exp: "« Sagbo » est le tô, plat traditionnel de mil ou maïs." }
+      ],
+      "Dioula": [
+        { q: "Que signifie « Ji » en dioula ?", options: ["Feu", "Eau", "Maison", "Enfant"], answer: 1, exp: "« Ji » veut dire eau en dioula." },
+        { q: "Comment dit-on « Enfant » en dioula ?", options: ["Ba", "Fa", "Den", "So"], answer: 2, exp: "« Den » signifie enfant." },
+        { q: "Que signifie « Dumuni » ?", options: ["Nourriture / Repas", "Cheval", "Pagne", "Forgeron"], answer: 0, exp: "« Dumuni » désigne la nourriture ou le repas." },
+        { q: "Comment dit-on « Cultivateur » en dioula ?", options: ["Numun", "Sô", "Sènɛkɛla", "Tô"], answer: 2, exp: "« Sènɛkɛla » signifie cultivateur / agriculteur." },
+        { q: "Que signifie « So » en dioula ?", options: ["Chèvre", "Maison / Concession", "Mère", "Père"], answer: 1, exp: "« So » désigne la maison ou la concession." }
+      ],
+      "Haoussa": [
+        { q: "Que signifie « Sannu » en haoussa ?", options: ["Merci", "Bonjour / Salut", "Au revoir", "Eau"], answer: 1, exp: "« Sannu » est la salutation la plus courante en haoussa." },
+        { q: "Comment dit-on « Merci » en haoussa ?", options: ["Na gode", "Ruwa", "Gida", "Yaro"], answer: 0, exp: "« Na gode » signifie merci." },
+        { q: "Que veut dire « Ruwa » en haoussa ?", options: ["Pain", "Maison", "Eau", "Livre"], answer: 2, exp: "« Ruwa » signifie eau." },
+        { q: "Que signifie « Gida » en haoussa ?", options: ["Marché", "Maison", "Enfant", "Chemin"], answer: 1, exp: "« Gida » veut dire maison." },
+        { q: "Comment dit-on « Comment vas-tu ? » ?", options: ["Ina kwana ?", "Sai gobe", "Lafiya lau", "Barka da zuwa"], answer: 0, exp: "« Ina kwana ? » s'utilise le matin pour demander si on a bien dormi." }
+      ]
+    };
+
+    const TAB_LABELS = {
+      fr: { home: "Accueil", translate: "Traduire", learn: "Apprendre", news: "Actus", profile: "Profil", sub: "Assistant intelligent & Traducteur" },
+      moore: { home: "Yiri", translate: "Gom-lebgre", learn: "Zãmsg", news: "Kibay", profile: "Ned tɩɩr", sub: "Bãng-m-meng la gom-biisi" },
+      en: { home: "Home", translate: "Translate", learn: "Learn", news: "News", profile: "Profile", sub: "Smart assistant & Translator" }
+    };
+
+    function safeRead(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    }
+
+    const state = {
+      tab: "home", homeLang: "Mooré", homeCat: "Toutes", transMode: "direct", learnLang: "Mooré",
+      appLang: localStorage.getItem("sam_app_lang") || "fr",
+      darkMode: localStorage.getItem("sam_dark") === "1",
+      user: null,
+      chatMessages: safeRead("sam_chat_history", []),
+      recentTranslations: safeRead("sam_recent_trans", []),
+      favorites: safeRead("sam_favorites", []),
+      lastTranslation: null,
+      quizQuestions: [], quizIndex: 0, quizScore: 0, quizAnswered: false, isBusy: false
+    };
+
+    let CFG = {};
+    let PROXY_BASE = DEFAULT_PROXY_BASE;
+    let auth = null;
+    let googleProvider = null;
+
+    const $ = (id) => document.getElementById(id);
+    const on = (id, evt, handler) => { const el = $(id); if (el) el.addEventListener(evt, handler); };
+    const esc = (str) => String(str ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+    function toast(msg) {
+      const el = $("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.hidden = true; }, 2600);
+    }
+
+    function findFirebaseConfig(obj, seen = new Set()) {
+      if (!obj || typeof obj !== "object" || seen.has(obj)) return null;
+      seen.add(obj);
+      if (typeof obj.apiKey === "string" && obj.apiKey && (obj.authDomain || obj.projectId)) return obj;
+      for (const val of Object.values(obj)) {
+        if (val && typeof val === "object") {
+          const found = findFirebaseConfig(val, seen);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle("dark", state.darkMode);
+      const chk = $("darkModeToggle");
+      if (chk) chk.checked = state.darkMode;
+    }
+
+    function speakText(text, lang = "fr-FR") {
+      if (!("speechSynthesis" in window) || !text) { toast("Lecture vocale indisponible."); return; }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang; u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      } catch { toast("Impossible de lire l'audio."); }
+    }
+
+    function startDictation(targetInput, onResult) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast("Utilisez le micro du clavier iPhone."); return; }
+      try {
+        const rec = new SR();
+        rec.lang = "fr-FR"; rec.interimResults = false; rec.maxAlternatives = 1;
+        toast("Parlez maintenant…");
+        rec.onresult = (ev) => {
+          const txt = ev.results?.[0]?.[0]?.transcript || "";
+          if (targetInput && txt) targetInput.value = (targetInput.value ? targetInput.value + " " : "") + txt;
+          if (onResult && txt) onResult(txt);
+        };
+        rec.onerror = () => toast("Dictée interrompue.");
+        rec.start();
+      } catch { toast("Autorisez le micro dans Safari."); }
+    }
+
+    function formatAuthError(err) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return "E-mail ou mot de passe incorrect.";
+      if (code === "auth/email-already-in-use") return "Un compte existe déjà avec cet e-mail.";
+      if (code === "auth/weak-password") return "Mot de passe trop court (6 caractères min).";
+      if (code === "auth/invalid-email") return "Adresse e-mail invalide.";
+      if (code === "auth/unauthorized-domain") return "Domaine non autorisé dans Firebase Console.";
+      if (code === "auth/popup-blocked") return "Popup bloquée. Redirection Google…";
+      if (code === "auth/popup-closed-by-user") return "Connexion annulée.";
+      if (code === "auth/network-request-failed") return "Problème de connexion Internet.";
+      return err?.message || "Erreur de connexion.";
+    }
+
+    function showAuthMessage(msg, isErr = false) {
+      const box = $("authMessage");
+      if (!box) return;
+      box.textContent = msg;
+      box.className = "auth-msg " + (isErr ? "is-error" : "is-ok");
+      box.hidden = !msg;
+    }
+
+    function updateAuthUI() {
+      const u = state.user;
+      if ($("authUserBox")) $("authUserBox").hidden = !u;
+      if ($("signOutBtn")) $("signOutBtn").hidden = !u;
+      if ($("authFormSection")) $("authFormSection").hidden = !!u;
+      if (u) {
+        if ($("authUserName")) $("authUserName").textContent = u.displayName || "Utilisateur Sam AI";
+        if ($("authUserEmail")) $("authUserEmail").textContent = u.email || "";
+      }
+    }
+
+    async function getIdToken(forceRefresh = false) {
+      if (!auth?.currentUser) return null;
+      try { return await auth.currentUser.getIdToken(forceRefresh); } catch { return null; }
+    }
+
+    function getCandidateModels() {
+      const raw = [
+        CFG.DEFAULT_GEMINI_MODEL, CFG.CONFIG?.DEFAULT_GEMINI_MODEL,
+        localStorage.getItem("sam_preferred_model"), ...DEFAULT_MODELS
+      ].filter((m) => typeof m === "string" && /^[a-zA-Z0-9._-]+$/.test(m.trim()));
+      return [...new Set(raw.map((m) => m.trim()))];
+    }
+
+    function extractTextFromGeminiJson(data) {
+      const parts = data?.candidates?.[0]?.content?.parts;
+      if (!Array.isArray(parts)) return "";
+      return parts.map((p) => (typeof p?.text === "string" ? p.text : "")).join("");
+    }
+
+    async function callGemini({ prompt, systemInstruction = "", history = [], onChunk = null }) {
+      if (!auth?.currentUser) {
+        switchTab("profile");
+        showAuthMessage("Connectez-vous pour utiliser l'IA Sam AI.", true);
+        throw new Error("Connectez-vous dans l'onglet Profil pour utiliser l'IA.");
+      }
+      let token = await getIdToken(false);
+      if (!token) throw new Error("Session expirée. Reconnectez-vous dans Profil.");
+
+      const contents = [];
+      for (const h of history) {
+        if (h?.text) contents.push({ role: h.role === "assistant" ? "model" : "user", parts: [{ text: String(h.text) }] });
+      }
+      contents.push({ role: "user", parts: [{ text: String(prompt) }] });
+      const bodyObj = { contents };
+      if (systemInstruction) bodyObj.systemInstruction = { parts: [{ text: systemInstruction }] };
+      const bodyJson = JSON.stringify(bodyObj);
+
+      const models = getCandidateModels();
+      let lastErr = null;
+      for (const model of models) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const streamUrl = `${PROXY_BASE}/gemini/models/${model}:streamGenerateContent?alt=sse`;
+          const jsonUrl = `${PROXY_BASE}/gemini/models/${model}:generateContent`;
+          try {
+            if (onChunk) {
+              const resp = await fetch(streamUrl, {
+                method: "POST",
+                headers: { "Authorization": `Bearer ${token}`, "Accept": "text/event-stream", "Content-Type": "application/json" },
+                body: bodyJson
+              });
+              if (resp.status === 401 && attempt === 0) {
+                const refreshed = await getIdToken(true);
+                if (refreshed && refreshed !== token) { token = refreshed; continue; }
+              }
+              if (resp.ok) {
+                const ctype = resp.headers.get("content-type") || "";
+                if (ctype.includes("text/event-stream") && resp.body) {
+                  const reader = resp.body.getReader();
+                  const dec = new TextDecoder();
+                  let buf = "", full = "";
+                  while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buf += dec.decode(value, { stream: true });
+                    const lines = buf.split(/\r?\n/);
+                    buf = lines.pop() || "";
+                    for (const line of lines) {
+                      if (!line.startsWith("data:")) continue;
+                      const payload = line.slice(5).trim();
+                      if (!payload || payload === "[DONE]") continue;
+                      try {
+                        const chunk = extractTextFromGeminiJson(JSON.parse(payload));
+                        if (chunk) { full += chunk; onChunk(full); }
+                      } catch {}
+                    }
+                  }
+                  if (buf.startsWith("data:")) {
+                    const payload = buf.slice(5).trim();
+                    if (payload && payload !== "[DONE]") {
+                      try {
+                        const chunk = extractTextFromGeminiJson(JSON.parse(payload));
+                        if (chunk) { full += chunk; onChunk(full); }
+                      } catch {}
+                    }
+                  }
+                  if (full.trim()) { localStorage.setItem("sam_preferred_model", model); return full; }
+                } else {
+                  const txt = await resp.text();
+                  try {
+                    const parsed = extractTextFromGeminiJson(JSON.parse(txt));
+                    if (parsed.trim()) { onChunk(parsed); localStorage.setItem("sam_preferred_model", model); return parsed; }
+                  } catch {}
+                }
+              }
+            }
+
+            const resp2 = await fetch(jsonUrl, {
+              method: "POST",
+              headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+              body: bodyJson
+            });
+            if (resp2.status === 401 && attempt === 0) {
+              const refreshed = await getIdToken(true);
+              if (refreshed && refreshed !== token) { token = refreshed; continue; }
+            }
+            const raw2 = await resp2.text();
+            if (!resp2.ok) { lastErr = new Error(`${resp2.status} (${model}) : ${raw2.slice(0, 180)}`); break; }
+            const text2 = extractTextFromGeminiJson(JSON.parse(raw2));
+            if (text2.trim()) { if (onChunk) onChunk(text2); localStorage.setItem("sam_preferred_model", model); return text2; }
+            lastErr = new Error(`Réponse vide (${model}).`); break;
+          } catch (err) { lastErr = err; break; }
+        }
+      }
+      throw lastErr || new Error("Service IA momentanément indisponible.");
+    }
+
+    window.__samImgFallback = function (img, fileName, fallbackText) {
+      const step = Number(img.dataset.step || 0);
+      if (step === 0) { img.dataset.step = "1"; img.src = `./images/${fileName}`; }
+      else if (step === 1 && fileName === "logo.png") { img.dataset.step = "2"; img.src = `./sam_ai_logo.png`; }
+      else {
+        const parent = img.parentElement;
+        if (!parent) return;
+        img.remove();
+        const fb = document.createElement("div");
+        fb.className = fileName === "logo.png" ? "logo-fallback" : "media-fallback";
+        fb.textContent = fallbackText || "S";
+        parent.appendChild(fb);
+      }
+    };
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".tab-panel").forEach((p) => { p.hidden = p.dataset.tab !== tab; });
+      document.querySelectorAll(".nav-item").forEach((b) => { b.classList.toggle("active", b.dataset.tab === tab); });
+      if ($("backBtn")) $("backBtn").hidden = true;
+      updateHeader();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function updateHeader() {
+      const labels = TAB_LABELS[state.appLang] || TAB_LABELS.fr;
+      const titleMap = { home: "SAM AI", translate: labels.translate, learn: labels.learn, news: labels.news, profile: labels.profile };
+      if ($("pageTitle")) $("pageTitle").textContent = titleMap[state.tab] || "SAM AI";
+      if ($("pageSubtitle")) $("pageSubtitle").textContent = labels.sub;
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        const lbl = btn.querySelector(".nav-label");
+        if (lbl && labels[btn.dataset.tab]) lbl.textContent = labels[btn.dataset.tab];
+      });
+    }
+
+    const getHomeItems = () => state.homeLang === "Dioula" ? DIOULA_ITEMS : MOORE_ITEMS;
+
+    function renderHome() {
+      const items = getHomeItems();
+      const cats = state.homeLang === "Dioula"
+        ? ["Tous", "Famille", "Nourriture", "Objets & Métiers", "Animaux", "Vêtements"]
+        : ["Toutes", "Famille", "Aliments", "Animaux", "Vêtements", "Métiers", "Maison", "Nature"];
+      if (!cats.includes(state.homeCat)) state.homeCat = cats[0];
+
+      const langTabs = $("homeLangTabs");
+      if (langTabs) langTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.homeLang));
+
+      const catRow = $("homeCategories");
+      if (catRow) {
+        catRow.innerHTML = cats.map((c) => `<button type="button" class="chip ${c === state.homeCat ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+        catRow.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => { state.homeCat = btn.dataset.cat; renderHome(); }));
+      }
+
+      const filtered = items.filter((it) => state.homeCat === cats[0] || it.cat === state.homeCat);
+      const grid = $("visualGrid");
+      if (grid) {
+        grid.innerHTML = filtered.map((it) => `
+          <button type="button" class="visual-card" data-id="${esc(it.id)}">
+            <div class="visual-media">
+              <img src="./${esc(it.img)}" alt="${esc(it.fr)}" loading="lazy" onerror="window.__samImgFallback(this, '${esc(it.img)}', '${esc(it.emoji)}')" />
+            </div>
+            <div class="visual-body">
+              <div class="visual-word">${esc(it.word)}</div>
+              <div class="visual-pron">[${esc(it.pron)}]</div>
+              <div class="visual-fr">${esc(it.fr)}</div>
+            </div>
+          </button>`).join("");
+        grid.querySelectorAll(".visual-card").forEach((card) => card.addEventListener("click", () => {
+          const found = filtered.find((x) => String(x.id) === card.dataset.id);
+          if (found) openWordModal(found, state.homeLang);
+        }));
+      }
+    }
+
+    function openWordModal(item, lang) {
+      $("wordModalImgWrap").innerHTML = `<img src="./${esc(item.img)}" alt="${esc(item.fr)}" onerror="window.__samImgFallback(this, '${esc(item.img)}', '${esc(item.emoji)}')" />`;
+      $("wordModalTitle").textContent = item.word;
+      $("wordModalPron").textContent = `${lang} • [${item.pron}]`;
+      $("wordModalFr").textContent = item.fr;
+      $("wordModalInfo").textContent = item.info || "";
+      $("wordModalListen").onclick = () => speakText(item.fr, "fr-FR");
+      $("wordModalAsk").onclick = () => {
+        $("wordModal").hidden = true;
+        openChat();
+        $("chatInput").value = `Explique-moi le mot ${lang} "${item.word}" (${item.fr}) avec 2 phrases d'exemple et leur traduction en français.`;
+        sendChatMessage();
+      };
+      $("wordModal").hidden = false;
+    }
+
+    function renderSpecialChars() {
+      const src = $("srcLang")?.value || "Mooré";
+      const tgt = $("tgtLang")?.value || "Français";
+      const activeLang = SPECIAL_CHARS[src] ? src : SPECIAL_CHARS[tgt] ? tgt : null;
+      const bar = $("specialCharsBar"), label = $("specialCharsLabel");
+      if (!bar || !label) return;
+      if (!activeLang) { bar.innerHTML = ""; label.hidden = true; return; }
+      label.hidden = false;
+      label.textContent = `Caractères spéciaux ${activeLang} :`;
+      bar.innerHTML = SPECIAL_CHARS[activeLang].map((ch) => `<button type="button" class="char-btn" data-ch="${esc(ch)}">${esc(ch)}</button>`).join("");
+      bar.querySelectorAll(".char-btn").forEach((b) => b.addEventListener("click", () => {
+        const ta = $("transInput");
+        if (!ta) return;
+        const start = ta.selectionStart ?? ta.value.length, end = ta.selectionEnd ?? ta.value.length;
+        ta.value = ta.value.slice(0, start) + b.dataset.ch + ta.value.slice(end);
+        ta.focus(); ta.setSelectionRange(start + 1, start + 1);
+      }));
+    }
+
+    function renderRecentTranslations() {
+      const box = $("recentTransList");
+      if (!box) return;
+      if (!state.recentTranslations.length) { box.innerHTML = `<div class="muted small">Aucune traduction enregistrée.</div>`; return; }
+      box.innerHTML = state.recentTranslations.slice(0, 8).map((r) => `
+        <div class="history-item">
+          <div class="history-meta">${esc(r.src)} → ${esc(r.tgt)}</div>
+          <div class="history-src">${esc(r.input)}</div>
+          <div class="history-res">${esc(r.output)}</div>
+        </div>`).join("");
+    }
+
+    function renderDictionary() {
+      const q = ($("dictSearch")?.value || "").trim().toLowerCase();
+      const combined = [
+        ...MOORE_ITEMS.map((i) => ({ ...i, lang: "Mooré" })),
+        ...DIOULA_ITEMS.map((i) => ({ ...i, lang: "Dioula" }))
+      ].filter((i) => !q || i.word.toLowerCase().includes(q) || i.fr.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q));
+      const box = $("dictList");
+      if (!box) return;
+      box.innerHTML = combined.map((i) => `
+        <div class="dict-row">
+          <div class="dict-thumb"><img src="./${esc(i.img)}" alt="${esc(i.fr)}" loading="lazy" onerror="window.__samImgFallback(this, '${esc(i.img)}', '${esc(i.emoji)}')" /></div>
+          <div class="dict-info">
+            <div class="dict-top"><strong>${esc(i.word)}</strong> <span class="badge">${esc(i.lang)}</span></div>
+            <div class="small muted">[${esc(i.pron)}] • ${esc(i.fr)}</div>
+          </div>
+        </div>`).join("");
+    }
+
+    async function runTranslation() {
+      const input = ($("transInput")?.value || "").trim();
+      if (!input) { toast("Saisissez un texte à traduire."); return; }
+      const src = $("srcLang").value, tgt = $("tgtLang").value, out = $("transOutput");
+      out.textContent = "Traduction en cours…";
+      try {
+        const text = await callGemini({
+          systemInstruction: "Tu es un traducteur expert du Burkina Faso (Français, Mooré, Dioula, Haoussa, Anglais). Donne la traduction exacte, la prononciation phonétique entre crochets, et une brève note culturelle si utile.",
+          prompt: `Traduis de ${src} vers ${tgt} :\n"${input}"`,
+          onChunk: (p) => { out.textContent = p; }
+        });
+        out.textContent = text;
+        state.lastTranslation = { src, tgt, input, output: text };
+        state.recentTranslations.unshift({ src, tgt, input, output: text, ts: Date.now() });
+        state.recentTranslations = state.recentTranslations.slice(0, 20);
+        localStorage.setItem("sam_recent_trans", JSON.stringify(state.recentTranslations));
+        renderRecentTranslations();
+      } catch (err) { out.textContent = `Erreur : ${err.message}`; }
+    }
+
+    function renderLearn() {
+      const chips = $("learnLangChips");
+      if (chips) chips.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.learnLang));
+      const lessonBox = $("lessonsList");
+      if (lessonBox) {
+        lessonBox.innerHTML = LESSONS.map((l) => `
+          <button type="button" class="lesson-row" data-id="${esc(l.id)}">
+            <div><div class="lesson-title">${esc(l.title)}</div><div class="small muted">${esc(l.desc)}</div></div>
+            <span class="arrow">→</span>
+          </button>`).join("");
+        lessonBox.querySelectorAll(".lesson-row").forEach((btn) => btn.addEventListener("click", () => {
+          const l = LESSONS.find((x) => x.id === btn.dataset.id);
+          if (l) loadLesson(l);
+        }));
+      }
+      const pBox = $("personalitiesList");
+      if (pBox) {
+        pBox.innerHTML = PERSONALITIES.map((p) => `
+          <button type="button" class="person-card" data-name="${esc(p.name)}">
+            <div class="person-avatar"><img src="./${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="window.__samImgFallback(this, '${esc(p.img)}', '${esc(p.initials)}')" /></div>
+            <div class="person-meta"><div class="person-name">${esc(p.name)}</div><span class="pill-inline">${esc(p.role)}</span></div>
+          </button>`).join("");
+        pBox.querySelectorAll(".person-card").forEach((card) => card.addEventListener("click", () => {
+          openChat();
+          $("chatInput").value = `Présente brièvement ${card.dataset.name} et son importance pour le Burkina Faso.`;
+          sendChatMessage();
+        }));
+      }
+      renderQuizCard();
+    }
+
+    function startBuiltinQuiz() {
+      state.quizQuestions = [...(BUILTIN_QUIZ[state.learnLang] || BUILTIN_QUIZ["Mooré"])];
+      state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = false;
+      renderQuizCard();
+    }
+
+    async function generateAiQuiz() {
+      const box = $("quizArea");
+      if (!box) return;
+      box.innerHTML = `<div class="muted small">Génération d'un quiz ${esc(state.learnLang)} par l'IA…</div>`;
+      try {
+        const raw = await callGemini({
+          systemInstruction: "Tu génères UNIQUEMENT un tableau JSON valide sans markdown, sans ```json. Format : [{\"q\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"answer\":0,\"exp\":\"...\"}]. Exactement 5 questions.",
+          prompt: `Crée un quiz débutant de 5 questions pour apprendre le ${state.learnLang} (parlé au Burkina Faso). Réponds uniquement avec le tableau JSON.`
+        });
+        const clean = raw.replace(/```json|```/g, "").trim();
+        const arr = JSON.parse(clean.slice(clean.indexOf("["), clean.lastIndexOf("]") + 1));
+        if (!Array.isArray(arr) || !arr.length) throw new Error("Format invalide.");
+        state.quizQuestions = arr.filter((q) => q?.q && Array.isArray(q.options) && q.options.length >= 2);
+        state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = false;
+        renderQuizCard();
+      } catch { toast("Quiz IA indisponible, quiz intégré chargé."); startBuiltinQuiz(); }
+    }
+
+    function renderQuizCard() {
+      const box = $("quizArea");
+      if (!box) return;
+      if (!state.quizQuestions.length) state.quizQuestions = [...(BUILTIN_QUIZ[state.learnLang] || BUILTIN_QUIZ["Mooré"])];
+      if (state.quizIndex >= state.quizQuestions.length) {
+        box.innerHTML = `
+          <div class="quiz-result">
+            <div class="quiz-score">${state.quizScore} / ${state.quizQuestions.length}</div>
+            <div class="muted small">Bravo ! Quiz ${esc(state.learnLang)} terminé.</div>
+            <div class="btn-row" style="margin-top:12px">
+              <button type="button" class="btn-outline" id="quizRetryBtn">Recommencer</button>
+              <button type="button" class="btn-primary" id="quizNewAiBtn">Nouveau quiz IA</button>
+            </div>
+          </div>`;
+        on("quizRetryBtn", "click", startBuiltinQuiz);
+        on("quizNewAiBtn", "click", generateAiQuiz);
+        return;
+      }
+      const q = state.quizQuestions[state.quizIndex];
+      box.innerHTML = `
+        <div class="quiz-progress">Question ${state.quizIndex + 1} / ${state.quizQuestions.length} • Score : ${state.quizScore}</div>
+        <div class="quiz-question">${esc(q.q)}</div>
+        <div class="quiz-options">${q.options.map((opt, idx) => `<button type="button" class="quiz-opt" data-idx="${idx}">${esc(opt)}</button>`).join("")}</div>
+        <div class="quiz-exp" id="quizExp" hidden></div>
+        <button type="button" class="btn-primary" id="quizNextBtn" hidden style="margin-top:10px;width:100%">Question suivante →</button>`;
+      box.querySelectorAll(".quiz-opt").forEach((btn) => btn.addEventListener("click", () => {
+        if (state.quizAnswered) return;
+        state.quizAnswered = true;
+        const picked = Number(btn.dataset.idx), ok = picked === Number(q.answer);
+        if (ok) state.quizScore++;
+        box.querySelectorAll(".quiz-opt").forEach((b, i) => {
+          if (i === Number(q.answer)) b.classList.add("correct");
+          else if (i === picked) b.classList.add("wrong");
+          b.disabled = true;
+        });
+        const exp = $("quizExp");
+        exp.textContent = (ok ? "Correct ! " : "Pas tout à fait. ") + (q.exp || "");
+        exp.hidden = false;
+        $("quizNextBtn").hidden = false;
+      }));
+      on("quizNextBtn", "click", () => { state.quizIndex++; state.quizAnswered = false; renderQuizCard(); });
+    }
+
+    async function loadLesson(lesson) {
+      const out = $("lessonOutput");
+      if (!out) return;
+      out.hidden = false;
+      out.textContent = `Chargement de « ${lesson.title} » en ${state.learnLang}…`;
+      try {
+        const text = await callGemini({
+          systemInstruction: `Tu es un professeur patient de ${state.learnLang} (Burkina Faso). Donne 5 expressions utiles avec prononciation phonétique et traduction française, puis un petit dialogue de 4 lignes.`,
+          prompt: `Fais une leçon claire sur : "${lesson.title}" (${lesson.desc}) en ${state.learnLang}.`,
+          onChunk: (p) => { out.textContent = p; }
+        });
+        out.textContent = text;
+      } catch (err) { out.textContent = `Erreur : ${err.message}`; }
+    }
+
+    async function summarizeNews() {
+      const out = $("newsSummaryOutput");
+      if (!out) return;
+      out.textContent = "Préparation du guide médias Sam AI…";
+      try {
+        const text = await callGemini({
+          systemInstruction: "Tu es l'assistant Sam AI du Burkina Faso. Résume comment suivre l'actualité burkinabè fiable via l'AIB et la RTB, sans inventer de fausses dépêches.",
+          prompt: "Donne un guide clair en 4 points pour suivre les actualités AIB et RTB au Burkina Faso.",
+          onChunk: (p) => { out.textContent = p; }
+        });
+        out.textContent = text;
+      } catch (err) { out.textContent = `Erreur : ${err.message}`; }
+    }
+
+    function renderChat() {
+      const list = $("chatMessages");
+      if (!list) return;
+      if (!state.chatMessages.length) {
+        list.innerHTML = `<div class="chat-empty">Bonjour ! Posez-moi une question en français, mooré, dioula ou haoussa.</div>`;
+        return;
+      }
+      list.innerHTML = state.chatMessages.map((m) => `<div class="chat-bubble ${m.role === "user" ? "is-user" : "is-bot"}">${esc(m.text)}</div>`).join("");
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function openChat() { if ($("chatModal")) $("chatModal").hidden = false; renderChat(); }
+
+    async function sendChatMessage() {
+      const input = $("chatInput"), text = (input?.value || "").trim();
+      if (!text || state.isBusy) return;
+      state.isBusy = true; input.value = "";
+      const history = state.chatMessages.slice(-8);
+      state.chatMessages.push({ role: "user", text });
+      const botMsg = { role: "assistant", text: "…" };
+      state.chatMessages.push(botMsg);
+      renderChat();
+      try {
+        const full = await callGemini({
+          systemInstruction: "Tu es Sam AI, assistant intelligent et chaleureux du Burkina Faso (français, mooré, dioula, haoussa, anglais). Réponds de façon concise et utile.",
+          history, prompt: text,
+          onChunk: (partial) => { botMsg.text = partial; renderChat(); }
+        });
+        botMsg.text = full;
+        localStorage.setItem("sam_chat_history", JSON.stringify(state.chatMessages.slice(-30)));
+      } catch (err) { botMsg.text = `Erreur : ${err.message}`; }
+      finally { state.isBusy = false; renderChat(); }
+    }
+
+    function renderFavorites() {
+      const box = $("favoritesList");
+      if (!box) return;
+      if (!state.favorites.length) { box.innerHTML = `<div class="muted small">Aucun favori enregistré.</div>`; return; }
+      box.innerHTML = state.favorites.map((f, i) => `
+        <div class="history-item">
+          <div class="history-meta">${esc(f.src)} → ${esc(f.tgt)}</div>
+          <div class="history-src">${esc(f.input)}</div>
+          <div class="history-res">${esc(f.output)}</div>
+          <button type="button" class="text-btn" data-del="${i}">Retirer</button>
+        </div>`).join("");
+      box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+        state.favorites.splice(Number(b.dataset.del), 1);
+        localStorage.setItem("sam_favorites", JSON.stringify(state.favorites));
+        renderFavorites();
+      }));
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+      on("profileBtn", "click", () => switchTab("profile"));
+      on("infoBtn", "click", () => toast(`Sam AI v${APP_VERSION} • Burkina Faso`));
+      on("openChatFromHome", "click", openChat);
+      on("chatCloseBtn", "click", () => { $("chatModal").hidden = true; });
+      on("chatSendBtn", "click", sendChatMessage);
+      on("chatMicBtn", "click", () => startDictation($("chatInput")));
+      on("chatInput", "keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChatMessage(); } });
+      on("wordModalClose", "click", () => { $("wordModal").hidden = true; });
+
+      const homeLangTabs = $("homeLangTabs");
+      if (homeLangTabs) homeLangTabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+        state.homeLang = b.dataset.lang;
+        state.homeCat = state.homeLang === "Dioula" ? "Tous" : "Toutes";
+        renderHome();
+      }));
+
+      const transModeTabs = $("transModeTabs");
+      if (transModeTabs) transModeTabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+        state.transMode = b.dataset.mode;
+        transModeTabs.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+        $("directTransPane").hidden = state.transMode !== "direct";
+        $("dictTransPane").hidden = state.transMode !== "dict";
+        if (state.transMode === "dict") renderDictionary();
+      }));
+
+      const srcSel = $("srcLang"), tgtSel = $("tgtLang");
+      if (srcSel && tgtSel) {
+        srcSel.innerHTML = LANGUAGES.map((l) => `<option ${l === "Mooré" ? "selected" : ""}>${esc(l)}</option>`).join("");
+        tgtSel.innerHTML = LANGUAGES.map((l) => `<option ${l === "Français" ? "selected" : ""}>${esc(l)}</option>`).join("");
+        srcSel.onchange = renderSpecialChars;
+        tgtSel.onchange = renderSpecialChars;
+        on("swapLangsBtn", "click", () => { const t = srcSel.value; srcSel.value = tgtSel.value; tgtSel.value = t; renderSpecialChars(); });
+      }
+
+      on("transMicBtn", "click", () => startDictation($("transInput")));
+      on("transClearBtn", "click", () => { $("transInput").value = ""; $("transOutput").textContent = "La traduction s'affichera ici."; });
+      on("transGoBtn", "click", runTranslation);
+      on("transListenBtn", "click", () => speakText($("transOutput").textContent, "fr-FR"));
+      on("transCopyBtn", "click", async () => { try { await navigator.clipboard.writeText($("transOutput").textContent); toast("Copié !"); } catch { toast("Copie impossible."); } });
+      on("transFavBtn", "click", () => {
+        if (!state.lastTranslation) { toast("Aucune traduction à enregistrer."); return; }
+        state.favorites.unshift(state.lastTranslation);
+        state.favorites = state.favorites.slice(0, 30);
+        localStorage.setItem("sam_favorites", JSON.stringify(state.favorites));
+        renderFavorites(); toast("Ajouté aux favoris !");
+      });
+      on("dictSearch", "input", renderDictionary);
+
+      const learnChips = $("learnLangChips");
+      if (learnChips) learnChips.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+        state.learnLang = b.dataset.lang;
+        $("lessonOutput").hidden = true;
+        startBuiltinQuiz(); renderLearn();
+      }));
+      on("quizAiBtn", "click", generateAiQuiz);
+      on("newsSummarizeBtn", "click", summarizeNews);
+
+      on("darkModeToggle", "change", (e) => { state.darkMode = e.target.checked; localStorage.setItem("sam_dark", state.darkMode ? "1" : "0"); applyTheme(); });
+      const langSel = $("appLangSelect");
+      if (langSel) { langSel.value = state.appLang; langSel.onchange = (e) => { state.appLang = e.target.value; localStorage.setItem("sam_app_lang", state.appLang); updateHeader(); }; }
+
+      on("googleSignInBtn", "click", async () => {
+        if (!auth || !googleProvider) { showAuthMessage("Configuration Firebase introuvable.", true); return; }
+        try { showAuthMessage("Connexion Google en cours…"); await signInWithPopup(auth, googleProvider); showAuthMessage("Connecté !"); }
+        catch (err) {
+          if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
+            showAuthMessage("Redirection vers Google…"); await signInWithRedirect(auth, googleProvider); return;
+          }
+          showAuthMessage(formatAuthError(err), true);
+        }
+      });
+      on("emailLoginBtn", "click", async () => {
+        if (!auth) { showAuthMessage("Configuration Firebase introuvable.", true); return; }
+        const email = ($("emailInput").value || "").trim(), pass = $("passwordInput").value || "";
+        if (!email || !pass) { showAuthMessage("Entrez e-mail et mot de passe.", true); return; }
+        try { showAuthMessage("Connexion…"); await signInWithEmailAndPassword(auth, email, pass); showAuthMessage("Connecté !"); }
+        catch (err) { showAuthMessage(formatAuthError(err), true); }
+      });
+      on("emailSignupBtn", "click", async () => {
+        if (!auth) { showAuthMessage("Configuration Firebase introuvable.", true); return; }
+        const email = ($("emailInput").value || "").trim(), pass = $("passwordInput").value || "";
+        if (!email || pass.length < 6) { showAuthMessage("E-mail valide et 6+ caractères requis.", true); return; }
+        try { showAuthMessage("Création du compte…"); await createUserWithEmailAndPassword(auth, email, pass); showAuthMessage("Compte créé !"); }
+        catch (err) { showAuthMessage(formatAuthError(err), true); }
+      });
+      on("signOutBtn", "click", async () => { if (!auth) return; await signOut(auth); showAuthMessage("Déconnecté."); });
+    }
+
+    async function initFirebase() {
+      try { CFG = await import("./config.js"); }
+      catch { showAuthMessage("Fichier config.js manquant ou illisible.", true); return; }
+      PROXY_BASE = String(CFG.PROXY_BASE_URL || CFG.SAM_AI_PROXY_URL || CFG.CONFIG?.PROXY_BASE_URL || DEFAULT_PROXY_BASE).replace(/\/+$/, "");
+      const fbConfig = findFirebaseConfig(CFG);
+      if (!fbConfig) { showAuthMessage("Configuration Firebase introuvable dans config.js.", true); return; }
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(fbConfig);
+        auth = getAuth(app);
+        googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: "select_account" });
+        getRedirectResult(auth).catch((err) => { if (err) showAuthMessage(formatAuthError(err), true); });
+        onAuthStateChanged(auth, (u) => { state.user = u; updateAuthUI(); });
+      } catch (err) { showAuthMessage(formatAuthError(err), true); }
+    }
+
+    window.addEventListener("error", (e) => { toast("Erreur : " + (e.message || "inconnue")); });
+
+    applyTheme();
+    bindEvents();
+    switchTab("home");
+    renderHome();
+    renderSpecialChars();
+    renderRecentTranslations();
+    renderLearn();
+    renderFavorites();
+    updateAuthUI();
+    initFirebase();
+  </script>
 </body>
 </html>
