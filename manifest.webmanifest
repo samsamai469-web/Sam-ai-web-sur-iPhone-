@@ -1,14 +1,17 @@
 {
   "name": "Sam AI",
   "short_name": "Sam AI",
-  "description": "Assistant IA et traduction français-mooré",
-  "start_url": "/",
+  "description": "Assistant intelligent & Traducteur Multimodal pour le Burkina Faso",
+  "start_url": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0A0B0D",
   "theme_color": "#FF3B1D",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
-    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    {
+      "src": "./images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
