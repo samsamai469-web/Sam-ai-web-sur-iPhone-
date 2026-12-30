@@ -2,1415 +2,1693 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#FF3B1D" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Sam AI" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#ff3d1f" />
   <title>Sam AI</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./logo.png" />
   <style>
     :root {
-      --bg: #F7F6F4; --surface: #FFFFFF; --text: #111318; --muted: #667085;
-      --border: #E7E5E0; --primary: #FF3B1D; --primary-soft: rgba(255, 59, 29, 0.12);
-      --shadow: 0 6px 22px rgba(17, 19, 24, 0.06);
+      --bg: #f6f5f3;
+      --card: #ffffff;
+      --ink: #1a1a1a;
+      --muted: #6c6c70;
+      --line: #e9e6e1;
+      --accent: #ff3d1f;
+      --accent2: #ff7a00;
+      --bf-red: #ef2b2d;
+      --bf-green: #009e49;
+      --bf-yellow: #fcd116;
+      --radius: 20px;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
-    html.dark {
-      --bg: #0A0B0D; --surface: #15171C; --text: #F5F6F8; --muted: #9BA3B4;
-      --border: #262A33; --primary-soft: rgba(255, 59, 29, 0.22);
-      --shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
-    }
-    [hidden] { display: none !important; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text);
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: none;
     }
-    .topbar {
-      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      background: var(--surface); border-bottom: 1px solid var(--border);
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+
+    /* Auth */
+    #authScreen {
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+      padding: calc(20px + var(--safe-t)) 18px calc(20px + var(--safe-b));
+      background: linear-gradient(160deg, #fff6f2 0%, #f6f5f3 55%, #eef8f2 100%);
     }
-    .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-    .brand-logo {
-      width: 38px; height: 38px; border-radius: 12px; background: var(--primary);
-      overflow: hidden; flex-shrink: 0; display: grid; place-items: center;
+    .auth-card {
+      width: 100%; max-width: 400px; background: var(--card); border-radius: 28px;
+      padding: 26px 22px; box-shadow: 0 18px 46px rgba(0,0,0,.08); text-align: center;
     }
-    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .logo-fallback { color: #fff; font-weight: 800; font-size: 20px; }
-    .brand-text { min-width: 0; }
-    .brand-title { font-weight: 900; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .topbar-actions { display: flex; gap: 8px; }
-    .icon-btn, .icon-btn-sm {
-      width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); display: grid; place-items: center;
-      font-size: 16px; cursor: pointer; flex-shrink: 0;
+    .brand-mark {
+      width: 66px; height: 66px; border-radius: 18px; overflow: hidden; margin: 0 auto 12px;
+      background: #111; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 28px;
     }
-    .icon-btn-sm { width: 32px; height: 32px; font-size: 15px; }
-    .content { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .auth-card h1 { margin: 0; font-size: 24px; letter-spacing: -.4px; }
+    .auth-card p { margin: 6px 0 18px; color: var(--muted); font-size: 14px; }
+    .field {
+      width: 100%; height: 48px; border-radius: 14px; border: 1.5px solid var(--line);
+      padding: 0 14px; margin-bottom: 10px; background: #fbfbfa; font-size: 15px; outline: none;
+    }
+    .field:focus { border-color: var(--accent); background: #fff; }
+    .btn-primary {
+      width: 100%; min-height: 48px; border-radius: 14px; font-weight: 700; font-size: 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 16px rgba(255,61,31,.24);
+    }
+    .btn-outline {
+      width: 100%; min-height: 48px; border-radius: 14px; font-weight: 600; font-size: 14px;
+      background: #fff; border: 1.5px solid var(--line); color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .auth-sep { margin: 14px 0; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+    .auth-sep::before, .auth-sep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .auth-err {
+      margin-top: 12px; font-size: 13px; color: #b91c1c; background: #fef2f2;
+      border-radius: 12px; padding: 10px 12px; text-align: left;
+    }
+
+    /* App Shell */
+    #appShell { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+    header.topbar {
+      display: flex; align-items: center; gap: 10px;
+      padding: calc(10px + var(--safe-t)) 14px 10px;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line); flex-shrink: 0;
+    }
+    .top-logo {
+      width: 40px; height: 40px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+      background: #111; display: grid; place-items: center; color: #fff; font-weight: 800;
+    }
+    .top-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .top-titles { flex: 1; min-width: 0; }
+    .top-titles h2 { margin: 0; font-size: 18px; line-height: 1.15; letter-spacing: -.3px; }
+    .top-titles span { font-size: 12px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--line);
+      background: #fff; display: grid; place-items: center; font-size: 17px; flex-shrink: 0;
+    }
+
+    main#views {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 14px 14px calc(92px + var(--safe-b));
+    }
+    .view { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+      background: var(--card); border-radius: var(--radius); padding: 16px;
+      border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(0,0,0,.03);
     }
-    .card h3 { margin: 0 0 10px; font-size: 17px; }
-    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .card-head h3 { margin: 0; }
-    .bf-banner {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 22px; overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow);
+
+    /* Home */
+    .hello-banner {
+      border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(0,0,0,.05);
     }
-    .bf-flag { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 9px; }
-    .bf-flag .bf-red { background: #EF2B2D; } .bf-flag .bf-yellow { background: #FCD116; } .bf-flag .bf-green { background: #009E49; }
-    .bf-banner-body { padding: 14px 16px; }
-    .bf-banner-body h2 { margin: 0 0 4px; font-size: 17px; }
-    .bf-banner-body p { margin: 0; font-size: 13px; color: var(--muted); }
-    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; -webkit-overflow-scrolling: touch; }
+    .bf-stripe {
+      height: 8px; background: linear-gradient(90deg, var(--bf-red) 0% 48%, var(--bf-yellow) 48% 52%, var(--bf-green) 52% 100%);
+    }
+    .hello-body { padding: 16px; display: flex; align-items: center; gap: 12px; }
+    .hello-body h3 { margin: 0; font-size: 21px; }
+    .hello-body p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .sec-head h3 { margin: 0; font-size: 16px; }
+    .count-pill {
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      background: #fff0ed; padding: 4px 10px; border-radius: 999px;
+    }
+    .chips {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
     .chip {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 8px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
-      white-space: nowrap; cursor: pointer;
+      flex-shrink: 0; min-height: 36px; padding: 0 13px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; background: #fff; border: 1px solid var(--line); color: var(--ink);
     }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .showcase-card {
-      position: relative; width: 100%; height: 185px; border-radius: 20px; overflow: hidden;
-      background: var(--primary-soft); box-shadow: var(--shadow); cursor: pointer; margin-top: 4px;
-      display: grid; place-items: center;
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .showcase {
+      position: relative; border-radius: 20px; overflow: hidden; background: #1c1c1e;
+      aspect-ratio: 16 / 10; display: grid; place-items: center;
     }
-    .showcase-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .media-fallback { font-size: 46px; font-weight: 800; color: var(--primary); }
-    .showcase-overlay {
-      position: absolute; inset: auto 0 0 0; padding: 14px;
-      display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
-      background: linear-gradient(transparent, rgba(0, 0, 0, 0.78)); color: #fff;
+    .showcase img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-fb { font-size: 46px; }
+    .showcase-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.78) 100%);
+      pointer-events: none;
     }
-    .showcase-badge { display: inline-block; background: rgba(255,59,29,0.92); padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; margin-bottom: 3px; }
-    .showcase-word { font-size: 20px; font-weight: 800; line-height: 1.15; }
-    .showcase-sub { font-size: 12.5px; opacity: 0.92; }
-    .showcase-audio {
-      width: 40px; height: 40px; border-radius: 999px; border: 0;
-      background: rgba(255,255,255,0.92); font-size: 18px; cursor: pointer; flex-shrink: 0;
+    .showcase-meta {
+      position: absolute; left: 14px; right: 62px; bottom: 12px; color: #fff;
     }
-    .carousel-controls { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 18px; }
-    .carousel-nav { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
-    .dots { display: flex; gap: 4px; align-items: center; }
-    .dot { width: 6px; height: 5px; border-radius: 999px; background: var(--border); transition: width 0.2s; }
-    .dot.active { width: 16px; }
-    .chat-fab {
-      position: fixed; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 25;
-      border: 0; background: var(--primary); color: #fff; font-weight: 800; font-size: 14px;
-      padding: 13px 18px; border-radius: 18px; box-shadow: 0 8px 22px rgba(255,59,29,0.38);
-      display: flex; align-items: center; gap: 6px; cursor: pointer;
+    .showcase-meta .w { font-size: 22px; font-weight: 800; line-height: 1.1; }
+    .showcase-meta .f { font-size: 14px; opacity: .94; margin-top: 2px; }
+    .showcase-meta .p { font-size: 12px; opacity: .78; margin-top: 2px; }
+    .audio-fab {
+      position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 999px;
+      background: rgba(255,255,255,.92); color: #111; display: grid; place-items: center; font-size: 19px;
     }
-    .seg-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface);
-      border: 1px solid var(--border); padding: 4px; border-radius: 14px; margin-bottom: 12px;
+    .nav-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px;
+      border-radius: 999px; background: rgba(0,0,0,.44); color: #fff; font-size: 22px;
+      display: grid; place-items: center; backdrop-filter: blur(6px);
     }
-    .seg-tabs button { border: 0; background: transparent; color: var(--muted); font-weight: 600; padding: 10px; border-radius: 10px; cursor: pointer; font-size: 14px; }
-    .seg-tabs button.active { background: var(--primary); color: #fff; }
-    input, select, textarea {
-      width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      border-radius: 14px; padding: 12px; font-size: 15px; font-family: inherit;
-    }
-    .lang-picker { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
-    .char-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
-    .char-btn {
-      min-width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer;
-    }
-    .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .btn-row > button, .btn-row > a { flex: 1; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-    .btn-primary, .btn-outline { border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .btn-primary { border: 0; background: var(--primary); color: #fff; }
-    .btn-outline { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
-    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 12px; }
-    .result-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; font-size: 14px; line-height: 1.5; word-break: break-word; min-height: 54px; }
-    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
-    .history-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
-    .history-meta { font-size: 11px; color: var(--primary); font-weight: 700; }
-    .history-src { font-size: 13px; font-weight: 600; margin-top: 2px; }
-    .history-res { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .text-btn { border: 0; background: transparent; color: var(--primary); font-weight: 600; padding: 6px 0 0; cursor: pointer; }
-    .dict-row { display: flex; gap: 10px; align-items: center; background: var(--bg); padding: 8px; border-radius: 12px; border: 1px solid var(--border); }
-    .dict-thumb { width: 48px; height: 48px; border-radius: 10px; overflow: hidden; background: var(--primary-soft); display: grid; place-items: center; flex-shrink: 0; }
-    .dict-thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .dict-thumb .media-fallback { font-size: 20px; }
-    .dict-top { display: flex; align-items: center; gap: 6px; }
-    .badge { background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .nav-arrow.prev { left: 8px; }
+    .nav-arrow.next { right: 8px; }
+    .dots { display: flex; justify-content: center; gap: 5px; margin-top: 9px; flex-wrap: wrap; }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: #d6d3ce; }
+    .dot.active { width: 18px; background: var(--accent); }
 
-    /* Learning / Quiz */
-    .hero-quiz {
-      width: 100%; border: 0; text-align: left; cursor: pointer; border-radius: 22px; padding: 18px;
-      margin-bottom: 14px; color: #fff; box-shadow: 0 8px 24px rgba(183,28,28,0.28);
-      background: linear-gradient(120deg, #B71C1C, #D32F2F, #1B5E20); display: flex; align-items: center; gap: 12px;
+    /* Floating Chat FAB on Home */
+    #chatFab {
+      position: fixed; right: 16px; bottom: calc(78px + var(--safe-b)); z-index: 40;
+      min-height: 52px; padding: 0 20px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+      font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 10px 26px rgba(255,61,31,.38);
     }
-    .hero-quiz-pill { display: inline-block; background: rgba(0,0,0,0.35); padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 800; margin-bottom: 6px; }
-    .hero-quiz-title { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
-    .hero-quiz-sub { font-size: 12px; opacity: 0.92; line-height: 1.35; }
-    .hero-quiz-play { width: 48px; height: 48px; border-radius: 999px; background: #fff; color: #D32F2F; display: grid; place-items: center; font-size: 20px; font-weight: 900; flex-shrink: 0; }
-    .section-title { font-size: 19px; font-weight: 800; margin: 4px 0 4px; }
-    .step-label { font-size: 13px; font-weight: 700; color: var(--primary); margin: 12px 0 6px; display: block; }
-    .prog-card { display: flex; align-items: center; gap: 16px; }
-    .prog-bar { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
-    .prog-bar-fill { height: 100%; background: var(--primary); border-radius: 999px; width: 20%; }
-    .prog-score-box { background: var(--primary-soft); border-radius: 16px; padding: 12px 16px; text-align: center; min-width: 72px; }
-    .prog-score-num { font-size: 22px; font-weight: 900; color: var(--primary); }
-    .quiz-config-card { background: var(--primary-soft); border: 1.5px solid rgba(255,59,29,0.45); border-radius: 22px; padding: 16px; margin-bottom: 14px; }
-    .format-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .format-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; padding: 10px 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .format-btn.active { border: 2px solid var(--primary); color: var(--primary); font-weight: 800; }
-    .lesson-row { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 14px; padding: 12px; text-align: left; cursor: pointer; }
-    .lesson-ico { width: 38px; height: 38px; border-radius: 12px; background: var(--primary-soft); display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
-    .lesson-title { font-weight: 700; font-size: 14px; }
-    .arrow { color: var(--primary); font-weight: 800; }
-    .person-card { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 14px; padding: 10px; text-align: left; cursor: pointer; }
-    .person-avatar { width: 52px; height: 52px; border-radius: 999px; overflow: hidden; background: var(--primary-soft); display: grid; place-items: center; flex-shrink: 0; }
-    .person-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .person-avatar .media-fallback { font-size: 18px; }
-    .person-name { font-weight: 700; font-size: 15px; }
-    .pill-inline { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .quiz-progress { font-size: 12px; color: var(--primary); font-weight: 700; margin-bottom: 6px; }
-    .quiz-question { font-weight: 700; font-size: 16px; margin-bottom: 12px; }
-    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
-    .quiz-opt { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 12px; padding: 13px; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .quiz-opt.correct { background: #16a34a; color: #fff; border-color: #16a34a; }
-    .quiz-opt.wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .quiz-exp { margin-top: 10px; font-size: 13px; color: var(--muted); background: var(--bg); padding: 10px; border-radius: 10px; }
-    .quiz-result { text-align: center; padding: 14px 0; }
-    .quiz-score { font-size: 32px; font-weight: 900; color: var(--primary); }
 
-    /* News */
-    .source-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-    .source-card { display: flex; flex-direction: column; gap: 3px; padding: 12px; border-radius: 14px; text-decoration: none; font-size: 13.5px; }
-    .source-card.is-aib { background: #EAF2FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-    .source-card.is-rtb { background: #FEECEC; color: #B91C1C; border: 1px solid #FECACA; }
-    .news-item { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .news-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .news-title { font-weight: 700; font-size: 14.5px; line-height: 1.35; }
-    .news-desc { margin-top: 4px; line-height: 1.35; }
+    /* Translate */
+    .lang-bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+    .lang-sel {
+      width: 100%; height: 46px; border-radius: 14px; border: 1.5px solid var(--line);
+      background: #fff; padding: 0 12px; font-weight: 700; font-size: 14px;
+    }
+    .swap-btn {
+      width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--line);
+      background: #fff; font-size: 18px; display: grid; place-items: center;
+    }
+    .spec-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+    .spec-btn {
+      min-width: 40px; height: 40px; border-radius: 12px; background: #fff;
+      border: 1px solid var(--line); font-weight: 700; font-size: 16px; flex-shrink: 0;
+    }
+    textarea.t-input {
+      width: 100%; min-height: 112px; border-radius: 16px; border: 1.5px solid var(--line);
+      padding: 13px; font-size: 16px; background: #fbfbfa; resize: vertical; outline: none;
+    }
+    textarea.t-input:focus { border-color: var(--accent); background: #fff; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 8px; margin-top: 10px; }
+    .btn-soft {
+      min-height: 44px; border-radius: 13px; border: 1px solid var(--line); background: #fff;
+      font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .t-result {
+      min-height: 70px; padding: 14px; border-radius: 15px; background: #f8f7f5;
+      font-size: 17px; font-weight: 600; line-height: 1.45; white-space: pre-wrap;
+    }
+    .hist-item {
+      padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px;
+    }
+    .hist-item:last-child { border-bottom: 0; }
+    .hist-item .meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
 
-    /* Auth / Settings */
-    .auth-msg { padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 10px; }
-    .auth-msg.is-error { background: #FEE2E2; color: #991B1B; }
-    .auth-msg.is-ok { background: #DCFCE7; color: #166534; }
-    .divider { text-align: center; color: var(--muted); font-size: 12px; margin: 12px 0; }
-    .user-box { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: var(--bg); }
-    .user-avatar { width: 42px; height: 42px; border-radius: 999px; background: var(--primary-soft); display: grid; place-items: center; font-size: 20px; }
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; }
-    .toggle-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--primary); }
+    /* Learn / Quiz */
+    .quiz-hero {
+      border-radius: 22px; padding: 20px 18px; color: #fff;
+      background: linear-gradient(125deg, var(--bf-red) 0%, #c93b1a 46%, var(--bf-green) 100%);
+      box-shadow: 0 10px 24px rgba(0,0,0,.1);
+    }
+    .quiz-hero .kicker { font-size: 11px; font-weight: 800; letter-spacing: 1px; opacity: .9; }
+    .quiz-hero h3 { margin: 5px 0 4px; font-size: 24px; }
+    .quiz-hero p { margin: 0; font-size: 13px; opacity: .92; }
+    .prog-bar { height: 9px; border-radius: 999px; background: #eceae5; overflow: hidden; margin: 10px 0 6px; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--bf-green), #28c76f); border-radius: 999px; }
+    .quiz-opt {
+      width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 14px;
+      border: 1.5px solid var(--line); background: #fff; text-align: left;
+      font-weight: 600; font-size: 15px; margin-bottom: 8px;
+    }
+    .quiz-opt.correct { background: #e8f8ee; border-color: #16a34a; color: #166534; }
+    .quiz-opt.wrong { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+    .lesson-row {
+      display: flex; align-items: center; gap: 12px; padding: 12px;
+      border-radius: 15px; background: #f8f7f5; margin-bottom: 8px; width: 100%; text-align: left;
+    }
+    .lesson-row:last-child { margin-bottom: 0; }
+    .lesson-ico {
+      width: 44px; height: 44px; border-radius: 13px; background: #fff; border: 1px solid var(--line);
+      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+    }
+    .pers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pers-card {
+      border-radius: 16px; overflow: hidden; background: #f8f7f5; border: 1px solid var(--line);
+    }
+    .pers-img { width: 100%; aspect-ratio: 4 / 3; background: #1c1c1e; display: grid; place-items: center; overflow: hidden; }
+    .pers-img img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .pers-info { padding: 8px 10px; }
+    .pers-info strong { font-size: 13px; display: block; }
+    .pers-info span { font-size: 11px; color: var(--muted); }
 
-    .bottom-nav {
+    /* News (STRICT 24H) */
+    .news-status {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted);
+    }
+    .live-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: #16a34a;
+      margin-right: 5px; box-shadow: 0 0 0 4px rgba(22,163,74,.18);
+    }
+    .news-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .news-link-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 40px; border-radius: 12px; font-size: 13px; font-weight: 700; text-decoration: none;
+    }
+    .nl-aib { background: #eff6ff; color: #1d4ed8; }
+    .nl-rtb { background: #fef2f2; color: #b91c1c; }
+    .news-card {
+      background: #fff; border-radius: 18px; overflow: hidden; border: 1px solid var(--line);
+      box-shadow: 0 4px 14px rgba(0,0,0,.03);
+    }
+    .news-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #1c1c1e; }
+    .news-body { padding: 14px; }
+    .news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .src-badge {
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: #1d4ed8; color: #fff;
+    }
+    .src-badge.rtb { background: #dc2626; }
+    .src-badge.rtbtv { background: #b91c1c; }
+    .age-txt { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .exp-badge {
+      font-size: 11px; font-weight: 700; color: #b45309; background: #fef3c7;
+      padding: 2px 8px; border-radius: 999px; margin-left: auto;
+    }
+    .news-body h4 { margin: 0 0 6px; font-size: 16px; line-height: 1.3; }
+    .news-body p { margin: 0 0 11px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .news-actions { display: flex; gap: 8px; }
+    .news-actions a, .news-actions button {
+      flex: 1; min-height: 40px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none;
+    }
+    .news-read { background: #f3f2ef; color: var(--ink); }
+    .news-sum { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .news-empty {
+      text-align: center; padding: 26px 18px; color: var(--muted); font-size: 14px; line-height: 1.5;
+    }
+
+    /* Bottom Nav */
+    nav.tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       display: grid; grid-template-columns: repeat(5, 1fr);
-      background: var(--surface); border-top: 1px solid var(--border);
-      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+      padding: 6px 4px calc(6px + var(--safe-b));
+      background: rgba(255,255,255,.94); backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
     }
-    .nav-item {
-      border: 0; background: transparent; color: var(--muted);
+    .tab-btn {
       display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 2px;
+      padding: 4px 2px; font-size: 11px; font-weight: 600; color: var(--muted);
     }
-    .nav-item.active { color: var(--primary); }
-    .nav-ico { font-size: 20px; }
+    .tab-btn .ico { font-size: 20px; line-height: 1.1; }
+    .tab-btn.active { color: var(--accent); font-weight: 800; }
 
-    .modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.55); display: flex; align-items: flex-end; justify-content: center; }
-    .modal-card { position: relative; width: 100%; max-width: 560px; background: var(--surface); border-radius: 24px 24px 0 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); }
-    .modal-close { position: absolute; right: 14px; top: 14px; }
-    .modal-img { height: 210px; border-radius: 16px; overflow: hidden; background: var(--primary-soft); display: grid; place-items: center; margin-bottom: 12px; }
-    .modal-img img { width: 100%; height: 100%; object-fit: cover; }
-    .modal-fr { font-size: 18px; font-weight: 700; margin: 6px 0; color: var(--primary); }
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.45);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      width: 100%; max-width: 640px; height: 92dvh; background: var(--bg);
+      border-radius: 26px 26px 0 0; display: flex; flex-direction: column; overflow: hidden;
+      padding-bottom: var(--safe-b);
+    }
+    .sheet.compact { height: auto; max-height: 80dvh; }
+    .sheet-head {
+      display: flex; align-items: center; gap: 8px; padding: 13px 14px;
+      background: #fff; border-bottom: 1px solid var(--line);
+    }
+    .sheet-head h3 { margin: 0; font-size: 17px; flex: 1; }
+    .chat-log {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg {
+      max-width: 86%; padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45;
+      word-wrap: break-word;
+    }
+    .msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 5px; }
+    .msg.ai { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+    .chat-form {
+      display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-top: 1px solid var(--line);
+    }
+    .chat-form input {
+      flex: 1; height: 46px; border-radius: 999px; border: 1.5px solid var(--line);
+      padding: 0 15px; font-size: 15px; outline: none; background: #fbfbfa;
+    }
+    .chat-send {
+      min-width: 48px; height: 46px; padding: 0 14px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-weight: 800; font-size: 15px;
+    }
 
-    .chat-sheet { width: 100%; max-width: 640px; height: 88vh; background: var(--surface); border-radius: 24px 24px 0 0; display: flex; flex-direction: column; overflow: hidden; }
-    .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
-    .chat-header-actions { display: flex; align-items: center; gap: 6px; }
-    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .chat-empty { color: var(--muted); font-size: 14px; text-align: center; margin-top: 24px; }
-    .chat-bubble { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.45; word-break: break-word; }
-    .chat-bubble.is-user { align-self: flex-end; background: var(--primary); color: #fff; }
-    .chat-bubble.is-bot { align-self: flex-start; background: var(--bg); border: 1px solid var(--border); }
-    .chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--surface); }
-    .chat-input-bar input { flex: 1; }
+    /* Call Modal + Real Simli WebRTC */
+    #callModal {
+      position: fixed; inset: 0; z-index: 200;
+      background: radial-gradient(circle at 50% 25%, #2b1d1c 0%, #110f12 72%);
+      color: #fff; display: flex; flex-direction: column; align-items: center;
+      justify-content: space-between;
+      padding: calc(14px + var(--safe-t)) 16px calc(18px + var(--safe-b));
+    }
+    .call-top {
+      width: 100%; max-width: 520px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .call-pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .7px;
+      background: rgba(255,61,31,.24); color: #ff8b78; border: 1px solid rgba(255,61,31,.42);
+    }
+    .call-timer { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .call-stage {
+      position: relative; width: 100%; max-width: 420px; flex: 1; min-height: 220px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      margin: 8px 0;
+    }
+    .avatar-wrap {
+      position: relative; width: 220px; height: 220px; border-radius: 999px;
+      padding: 5px; background: linear-gradient(135deg, #ff3d1f, #fcd116, #009e49);
+      box-shadow: 0 0 38px rgba(255,61,31,.28); transition: all .28s ease;
+    }
+    .avatar-wrap.live-video {
+      width: 245px; height: 300px; border-radius: 28px;
+      box-shadow: 0 0 42px rgba(0,158,73,.32);
+    }
+    .avatar-inner {
+      position: relative; width: 100%; height: 100%; border-radius: inherit; overflow: hidden;
+      background: #1a181c; display: flex; align-items: center; justify-content: center;
+    }
+    #simliVideo {
+      width: 100%; height: 100%; object-fit: cover; display: block; background: #000;
+    }
+    #callAvatarImg {
+      width: 100%; height: 100%; object-fit: cover; object-position: top; display: block;
+    }
+    .avatar-svg-fb {
+      width: 100%; height: 100%; display: none; flex-direction: column; align-items: center;
+      justify-content: center; background: linear-gradient(160deg, #2b2330, #16151a); gap: 8px;
+    }
+    .avatar-svg-fb span { font-size: 13px; color: #ddd; font-weight: 600; }
+    .simli-badge {
+      padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(255,255,255,.12); color: #f3f4f6; max-width: 92%; text-align: center;
+    }
+    .simli-badge.live { background: rgba(0,158,73,.28); color: #86efac; border: 1px solid rgba(134,239,172,.35); }
+    .simli-badge.loading { background: rgba(252,209,22,.18); color: #fde68a; }
+    .simli-badge.error { background: rgba(239,68,68,.24); color: #fca5a5; }
+    .mini-chip-btn {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.26);
+    }
+    #callPipWrap {
+      position: absolute; top: 4px; right: 2px; width: 92px; height: 132px;
+      border-radius: 18px; overflow: hidden; border: 2px solid rgba(255,255,255,.55);
+      background: #000; box-shadow: 0 10px 24px rgba(0,0,0,.45);
+    }
+    #callUserVideo { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .call-name { font-size: 21px; font-weight: 800; margin: 2px 0 0; }
+    .call-state { font-size: 13px; color: #fcd116; font-weight: 600; min-height: 18px; }
+    .call-subtitle {
+      width: 100%; max-width: 500px; background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 11px 14px;
+      text-align: center; font-size: 14px; line-height: 1.4; max-height: 110px; overflow-y: auto;
+    }
+    .call-subtitle .you { font-size: 12px; color: #bbb; margin-bottom: 4px; }
+    .call-input-row {
+      width: 100%; max-width: 500px; display: flex; gap: 8px; margin-top: 8px;
+    }
+    .call-input-row input {
+      flex: 1; height: 44px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.09); color: #fff; padding: 0 14px; outline: none; font-size: 14px;
+    }
+    .call-input-row input::placeholder { color: rgba(255,255,255,.55); }
+    .call-input-row button {
+      min-height: 44px; padding: 0 16px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+    }
+    .call-controls { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+    .c-btn {
+      width: 50px; height: 50px; border-radius: 999px; font-size: 20px;
+      background: rgba(255,255,255,.16); color: #fff; display: grid; place-items: center;
+    }
+    .c-btn.on { background: var(--bf-green); }
+    .c-btn.muted { background: #ef4444; }
+    .hangup-btn {
+      width: 60px; height: 60px; border-radius: 999px; background: #dc2626;
+      color: #fff; font-size: 24px; display: grid; place-items: center; margin-top: 10px;
+      box-shadow: 0 8px 24px rgba(220,38,38,.45);
+    }
 
-    /* Voice & Video Call Fullscreen Overlay */
-    .call-modal {
-      position: fixed; inset: 0; z-index: 70; color: #fff;
-      background: radial-gradient(circle at top, #27151A, #0A0B0D 68%);
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+    #toast {
+      position: fixed; left: 50%; transform: translateX(-50%); top: calc(16px + var(--safe-t));
+      z-index: 300; background: #1a1a1a; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; max-width: 90vw; text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,.22);
     }
-    .call-top { display: flex; align-items: center; justify-content: space-between; }
-    .call-badge { background: rgba(255,59,29,0.22); color: #FF7A63; border: 1px solid rgba(255,59,29,0.45); padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; }
-    .call-timer { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; opacity: 0.9; }
-    .call-stage { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 12px 0; }
-    .call-avatar-wrap {
-      width: 210px; height: 210px; border-radius: 999px; padding: 6px;
-      background: linear-gradient(145deg, #FF3B1D, #FCD116, #009E49);
-      box-shadow: 0 0 0 0 rgba(255,59,29,0.45); transition: transform 0.25s;
-    }
-    .call-avatar-wrap.is-speaking { animation: samPulse 1.2s infinite; }
-    @keyframes samPulse {
-      0% { box-shadow: 0 0 0 0 rgba(255,59,29,0.55); transform: scale(1.0); }
-      70% { box-shadow: 0 0 0 22px rgba(255,59,29,0); transform: scale(1.04); }
-      100% { box-shadow: 0 0 0 0 rgba(255,59,29,0); transform: scale(1.0); }
-    }
-    .call-avatar-wrap img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; background: #15171C; display: block; }
-    .call-name { font-size: 22px; font-weight: 800; }
-    .call-status { font-size: 13.5px; color: #FDE68A; font-weight: 600; }
-    .call-transcript { width: 100%; max-width: 520px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 12px 14px; text-align: center; font-size: 14px; line-height: 1.45; }
-    .call-user-text { font-size: 12px; color: #CBD5E1; margin-bottom: 4px; }
-    .call-self-wrap {
-      position: absolute; right: 2px; top: 8px; width: 104px; height: 140px;
-      border-radius: 16px; overflow: hidden; border: 2px solid rgba(255,255,255,0.55);
-      background: #000; box-shadow: 0 10px 26px rgba(0,0,0,0.5);
-    }
-    .call-self-wrap video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-    .call-text-bar { display: flex; gap: 8px; width: 100%; max-width: 520px; margin: 0 auto 12px; }
-    .call-text-bar input { flex: 1; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: #fff; }
-    .call-text-bar input::placeholder { color: rgba(255,255,255,0.6); }
-    .call-controls { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
-    .call-btn {
-      width: 54px; height: 54px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.14); color: #fff; font-size: 21px;
-      display: grid; place-items: center; cursor: pointer;
-    }
-    .call-btn.is-active { background: #16a34a; border-color: #16a34a; }
-    .call-btn.is-muted { background: #f59e0b; border-color: #f59e0b; }
-    .call-btn.is-hangup { width: 60px; height: 60px; background: #dc2626; border-color: #dc2626; font-size: 24px; }
-
-    .small { font-size: 12px; }
-    .muted { color: var(--muted); }
-    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 90; background: #111318; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; max-width: 90vw; text-align: center; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <button type="button" id="backBtn" class="icon-btn" aria-label="Retour" hidden>←</button>
-    <div class="brand">
-      <div class="brand-logo"><img src="./logo.png" alt="Sam AI" onerror="window.__samImgFallback(this, 'logo.png', 'S')" /></div>
-      <div class="brand-text">
-        <div id="pageTitle" class="brand-title">SAM AI</div>
-        <div id="pageSubtitle" class="brand-sub">Assistant intelligent &amp; Traducteur</div>
+  <div id="toast" hidden></div>
+
+  <!-- AUTH SCREEN -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <div class="brand-mark"><img id="authLogoImg" src="./logo.png" alt="Sam AI" /></div>
+      <h1>Sam AI</h1>
+      <p>Assistant intelligent, Traducteur & Actualités du Faso</p>
+      <input id="emailInput" class="field" type="email" placeholder="Adresse e-mail" autocomplete="email" />
+      <input id="passInput" class="field" type="password" placeholder="Mot de passe" autocomplete="current-password" />
+      <button id="loginEmailBtn" class="btn-primary">Se connecter</button>
+      <div class="auth-row">
+        <button id="signupEmailBtn" class="btn-outline">Créer un compte</button>
+        <button id="resetHintBtn" class="btn-outline">Aide connexion</button>
       </div>
+      <div class="auth-sep">ou</div>
+      <button id="googleBtn" class="btn-outline">Continuer avec Google</button>
+      <div id="authErr" class="auth-err" hidden></div>
     </div>
-    <div class="topbar-actions">
-      <button type="button" id="profileBtn" class="icon-btn" aria-label="Profil">👤</button>
-      <button type="button" id="infoBtn" class="icon-btn" aria-label="Infos">ℹ️</button>
-    </div>
-  </header>
+  </section>
 
-  <main class="content">
-    <!-- ACCUEIL -->
-    <section class="tab-panel" data-tab="home">
-      <div class="bf-banner">
-        <div class="bf-flag"><span class="bf-red"></span><span class="bf-yellow"></span><span class="bf-green"></span></div>
-        <div class="bf-banner-body">
-          <h2>Bonjour • Ne y yibeogo • I ni sɔgɔma</h2>
-          <p>Explorez les langues nationales du Burkina Faso en images.</p>
-        </div>
+  <!-- MAIN APP -->
+  <div id="appShell" hidden>
+    <header class="topbar">
+      <div class="top-logo"><img id="topLogoImg" src="./logo.png" alt="Sam AI" /></div>
+      <div class="top-titles">
+        <h2 id="topTitle">Accueil</h2>
+        <span>Assistant intelligent & Traducteur</span>
       </div>
-      <div class="chip-row" id="mooreCategories"></div>
-      <div id="mooreShowcase"></div>
-      <div class="carousel-controls">
-        <div class="carousel-nav">
-          <button type="button" id="moorePrev" class="icon-btn-sm" aria-label="Précédent">‹</button>
-          <span id="mooreCounter">Mooré : 1 / 15</span>
-          <button type="button" id="mooreNext" class="icon-btn-sm" aria-label="Suivant">›</button>
-        </div>
-        <div class="dots" id="mooreDots"></div>
-      </div>
-      <div class="chip-row" id="dioulaCategories"></div>
-      <div id="dioulaShowcase"></div>
-      <div class="carousel-controls">
-        <div class="carousel-nav">
-          <button type="button" id="dioulaPrev" class="icon-btn-sm" aria-label="Précédent">‹</button>
-          <span id="dioulaCounter">Dioula : 1 / 12</span>
-          <button type="button" id="dioulaNext" class="icon-btn-sm" aria-label="Suivant">›</button>
-        </div>
-        <div class="dots" id="dioulaDots"></div>
-      </div>
-    </section>
+      <button id="headerProfileBtn" class="icon-btn" aria-label="Profil">👤</button>
+      <button id="headerInfoBtn" class="icon-btn" aria-label="Version">ℹ️</button>
+    </header>
 
-    <!-- TRADUIRE -->
-    <section class="tab-panel" data-tab="translate" hidden>
-      <div class="seg-tabs" id="transModeTabs">
-        <button type="button" class="active" data-mode="direct">Traduction Directe</button>
-        <button type="button" data-mode="dict">Dictionnaire &amp; Lexique</button>
-      </div>
-      <div id="directTransPane">
-        <div class="card">
-          <div class="lang-picker">
-            <select id="srcLang" aria-label="Langue source"></select>
-            <button type="button" id="swapLangsBtn" class="icon-btn-sm" aria-label="Inverser">⇄</button>
-            <select id="tgtLang" aria-label="Langue cible"></select>
+    <main id="views">
+      <!-- HOME -->
+      <section id="view-home" class="view">
+        <div class="hello-banner">
+          <div class="bf-stripe"></div>
+          <div class="hello-body">
+            <div>
+              <h3 id="helloTitle">Bonjour 🇧🇫</h3>
+              <p>Découvrez le mooré et le dioula en images, ou touchez <strong>✨ Chat</strong> en bas.</p>
+            </div>
           </div>
-          <div id="specialCharsLabel" class="small muted" style="margin-top:10px"></div>
-          <div id="specialCharsBar" class="char-bar"></div>
-          <textarea id="transInput" rows="3" placeholder="Saisissez votre texte…"></textarea>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <h3>Mooré</h3>
+            <span id="mooreCount" class="count-pill">1 / 15</span>
+          </div>
+          <div id="mooreCats" class="chips"></div>
+          <div id="mooreCard" class="showcase"></div>
+          <div id="mooreDots" class="dots"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <h3>Dioula</h3>
+            <span id="dioulaCount" class="count-pill">1 / 12</span>
+          </div>
+          <div id="dioulaCats" class="chips"></div>
+          <div id="dioulaCard" class="showcase"></div>
+          <div id="dioulaDots" class="dots"></div>
+        </div>
+      </section>
+
+      <!-- TRANSLATE -->
+      <section id="view-translate" class="view" hidden>
+        <div class="card">
+          <div class="lang-bar">
+            <select id="srcLang" class="lang-sel">
+              <option>Français</option><option>Mooré</option><option>Dioula</option><option>Haoussa</option><option>Anglais</option>
+            </select>
+            <button id="swapLangBtn" class="swap-btn" aria-label="Inverser">⇄</button>
+            <select id="tgtLang" class="lang-sel">
+              <option>Mooré</option><option>Dioula</option><option>Haoussa</option><option>Français</option><option>Anglais</option>
+            </select>
+          </div>
+          <div id="specLabel" style="font-size:12px;color:var(--muted);margin:10px 0 6px;">Caractères spéciaux Mooré :</div>
+          <div id="specBar" class="spec-row"></div>
+          <textarea id="transInput" class="t-input" placeholder="Tapez votre texte ici…"></textarea>
           <div class="btn-row">
-            <button type="button" id="transMicBtn" class="btn-outline">🎤 Dicter</button>
-            <button type="button" id="transClearBtn" class="btn-outline">Effacer</button>
-            <button type="button" id="transGoBtn" class="btn-primary">Traduire</button>
+            <button id="dictateBtn" class="btn-soft">🎤 Dicter</button>
+            <button id="clearTransBtn" class="btn-soft">Effacer</button>
+            <button id="doTransBtn" class="btn-primary">Traduire</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><h3>Résultat</h3></div>
+          <div id="transResult" class="t-result">La traduction s'affichera ici.</div>
+          <div class="btn-row" style="grid-template-columns:1fr 1fr 1fr;">
+            <button id="speakTransBtn" class="btn-soft">🔊 Écouter</button>
+            <button id="copyTransBtn" class="btn-soft">📋 Copier</button>
+            <button id="favTransBtn" class="btn-soft">⭐ Favori</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><h3>Traductions récentes</h3></div>
+          <div id="transHistory"></div>
+        </div>
+      </section>
+
+      <!-- LEARN / QUIZ -->
+      <section id="view-learn" class="view" hidden>
+        <div class="quiz-hero">
+          <div class="kicker">BURKINA FASO • APPRENTISSAGE</div>
+          <h3>QUIZ BURKINA 🇧🇫</h3>
+          <p>Apprenez le mooré, le dioula et le haoussa avec des défis interactifs.</p>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><h3>1. Langue d'apprentissage :</h3></div>
+          <div id="learnLangChips" class="chips" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <h3>Progression</h3>
+            <span id="progLevel" class="count-pill">Niveau 1</span>
+          </div>
+          <div class="prog-bar"><div id="progFill" class="prog-fill" style="width:12%;"></div></div>
+          <div id="progText" style="font-size:13px;color:var(--muted);">0 mot maîtrisé • Score total : 0</div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><h3 id="quizTitle">Grand Défi Quiz • Mooré</h3></div>
+          <div id="quizCatChips" class="chips"></div>
+          <div id="quizFormatChips" class="chips"></div>
+          <button id="launchQuizBtn" class="btn-primary">▶ Lancer le Vrai Quiz</button>
+          <div id="quizBox" style="margin-top:14px;" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><h3>Modules de Leçons Thématiques</h3></div>
+          <div id="lessonModules"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><h3>Personnalités du Burkina Faso</h3></div>
+          <div id="persGrid" class="pers-grid"></div>
+        </div>
+      </section>
+
+      <!-- NEWS STRICT 24H -->
+      <section id="view-news" class="view" hidden>
+        <div class="card">
+          <div class="news-status">
+            <span id="newsStatusText"><span class="live-dot"></span>Direct AIB & RTB (moins de 24h)</span>
+            <button id="refreshNewsBtn" class="chip" style="min-height:32px;padding:0 11px;">↻ Actualiser</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+            Toute actualité publiée il y a plus de 24 heures disparaît automatiquement.
+          </div>
+          <div class="news-links">
+            <a class="news-link-btn nl-aib" href="https://www.facebook.com/share/1ErsffNdsd/?mibextid=wwXIfr" target="_blank" rel="noopener">AIB Facebook →</a>
+            <a class="news-link-btn nl-rtb" href="https://www.youtube.com/@rtburkina" target="_blank" rel="noopener">RTB YouTube →</a>
+          </div>
+        </div>
+
+        <div id="newsFilterChips" class="chips" style="margin-bottom:0;"></div>
+        <div id="newsList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="view-profile" class="view" hidden>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="top-logo" style="width:52px;height:52px;font-size:20px;">👤</div>
+            <div style="min-width:0;flex:1;">
+              <strong id="profName" style="display:block;font-size:17px;">Utilisateur</strong>
+              <span id="profEmail" style="font-size:13px;color:var(--muted);word-break:break-all;"></span>
+            </div>
           </div>
         </div>
         <div class="card">
-          <h3>Résultat</h3>
-          <div id="transOutput" class="result-box">La traduction s'affichera ici.</div>
-          <div class="btn-row">
-            <button type="button" id="transListenBtn" class="btn-outline">🔊 Écouter</button>
-            <button type="button" id="transCopyBtn" class="btn-outline">📋 Copier</button>
-            <button type="button" id="transFavBtn" class="btn-outline">⭐ Favori</button>
-          </div>
+          <div class="sec-head"><h3>Statistiques</h3></div>
+          <div id="profStats" style="font-size:14px;color:var(--muted);line-height:1.8;"></div>
         </div>
         <div class="card">
-          <h3>Traductions récentes</h3>
-          <div id="recentTransList" class="stack-sm"></div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Version : <strong id="verLabel">v3.3.0-simli-live24h</strong></div>
+          <button id="logoutBtn" class="btn-outline" style="color:#b91c1c;border-color:#fecaca;">Se déconnecter</button>
         </div>
-      </div>
-      <div id="dictTransPane" hidden>
-        <div class="card">
-          <input id="dictSearch" type="search" placeholder="Rechercher un mot…" />
-          <div id="dictList" class="stack-sm" style="margin-top:12px"></div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
-    <!-- APPRENDRE -->
-    <section class="tab-panel" data-tab="learn" hidden>
-      <div id="learnHub">
-        <button type="button" id="heroQuizBtn" class="hero-quiz">
-          <div style="flex:1">
-            <span class="hero-quiz-pill">🎬 FORMAT INTERACTIF</span>
-            <div class="hero-quiz-title">QUIZ BURKINA 🇧🇫</div>
-            <div class="hero-quiz-sub">Apprends la culture, les salutations, la cuisine et les langues nationales !</div>
-          </div>
-          <span class="hero-quiz-play">▶</span>
-        </button>
-        <div class="section-title">Apprentissage Linguistique &amp; Vocabulaire</div>
-        <p class="small muted" style="margin:0 0 8px">Grand quiz complet : vocabulaire, salutations, commerce et révision détaillée.</p>
-        <span class="step-label">1. Langue d'apprentissage :</span>
-        <div class="chip-row" id="learnLangChips">
-          <button type="button" class="chip active" data-lang="Mooré">Mooré</button>
-          <button type="button" class="chip" data-lang="Dioula">Dioula</button>
-          <button type="button" class="chip" data-lang="Haoussa">Haoussa</button>
-        </div>
-        <div class="card prog-card">
-          <div style="flex:1">
-            <div id="progLangLabel" class="small" style="font-weight:800;color:var(--primary)">PROGRESSION EN MOORÉ</div>
-            <div id="progLevel" style="font-size:20px;font-weight:800">Niveau 2</div>
-            <div class="prog-bar"><div id="progBarFill" class="prog-bar-fill"></div></div>
-            <div id="progWords" class="small muted">12 mots maîtrisés</div>
-          </div>
-          <div class="prog-score-box"><div id="progScore" class="prog-score-num">0</div><div class="small muted">pts</div></div>
-        </div>
-        <div class="quiz-config-card">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-            <div class="lesson-ico" style="background:var(--primary);color:#fff">❓</div>
-            <div><div id="quizCardTitle" style="font-weight:800;font-size:15px">Grand Défi Quiz • Mooré</div><div class="small muted">QCM, salutations, famille &amp; marché</div></div>
-          </div>
-          <span class="step-label" style="margin-top:0">Thème du Quiz :</span>
-          <div class="chip-row" id="quizCatChips"></div>
-          <span class="step-label">Format de la session :</span>
-          <div class="format-row" id="quizFormatRow">
-            <button type="button" class="format-btn" data-count="5">⚡ Express (5)</button>
-            <button type="button" class="format-btn active" data-count="10">🎯 Défi (10)</button>
-            <button type="button" class="format-btn" data-count="15">👑 Marathon (15)</button>
-          </div>
-          <button type="button" id="startQuizBtn" class="btn-primary" style="width:100%">▶ Lancer le Vrai Quiz (10 questions)</button>
-        </div>
-        <div class="card">
-          <h3>Modules de Leçons Thématiques</h3>
-          <div id="lessonsList" class="stack-sm"></div>
-          <div id="lessonOutput" class="result-box" style="margin-top:12px" hidden></div>
-        </div>
-        <div class="card">
-          <h3>Personnalités du Burkina Faso</h3>
-          <div id="personalitiesList" class="stack-sm"></div>
-        </div>
-      </div>
-      <div id="activeQuizView" class="card" hidden>
-        <div class="card-head"><h3>Quiz en cours</h3><button type="button" id="exitQuizBtn" class="btn-outline btn-sm">← Quitter</button></div>
-        <div id="quizArea"></div>
-      </div>
-    </section>
+    <!-- Floating Chat Button (Home only) -->
+    <button id="chatFab">✨ Chat</button>
 
-    <!-- ACTUS -->
-    <section class="tab-panel" data-tab="news" hidden>
-      <div class="card">
-        <div class="card-head"><h3>AIB &amp; RTB • En direct</h3><button type="button" id="newsRefreshBtn" class="btn-outline btn-sm">↻ Actualiser</button></div>
-        <div class="source-grid">
-          <a class="source-card is-aib" href="https://www.facebook.com/share/1ErsffNdsd/?mibextid=wwXIfr" target="_blank" rel="noopener"><strong>AIB Officiel</strong><span>Facebook →</span></a>
-          <a class="source-card is-rtb" href="https://www.youtube.com/@rtburkina" target="_blank" rel="noopener"><strong>RTB YouTube</strong><span>Chaîne officielle →</span></a>
-        </div>
-      </div>
-      <div class="chip-row" id="newsSourceFilters"></div>
-      <div id="newsArticlesList" class="stack-sm"></div>
-    </section>
+    <nav class="tabbar">
+      <button class="tab-btn active" data-tab="home"><span class="ico">🏠</span><span>Accueil</span></button>
+      <button class="tab-btn" data-tab="translate"><span class="ico">🌐</span><span>Traduire</span></button>
+      <button class="tab-btn" data-tab="learn"><span class="ico">🎓</span><span>Apprendre</span></button>
+      <button class="tab-btn" data-tab="news"><span class="ico">📰</span><span>Actus</span></button>
+      <button class="tab-btn" data-tab="profile"><span class="ico">👤</span><span>Profil</span></button>
+    </nav>
+  </div>
 
-    <!-- PROFIL -->
-    <section class="tab-panel" data-tab="profile" hidden>
-      <div class="card">
-        <h3>Connexion Sam AI</h3>
-        <div id="authMessage" class="auth-msg" hidden></div>
-        <div id="authFormSection">
-          <p class="small muted">Connectez-vous pour utiliser l’IA et synchroniser vos données.</p>
-          <button type="button" id="googleSignInBtn" class="btn-primary" style="width:100%">Continuer avec Google</button>
-          <div class="divider">ou par e-mail</div>
-          <input id="emailInput" type="email" autocomplete="email" placeholder="Adresse e-mail" />
-          <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Mot de passe" style="margin-top:8px" />
-          <div class="btn-row" style="margin-top:10px">
-            <button type="button" id="emailLoginBtn" class="btn-outline">Se connecter</button>
-            <button type="button" id="emailSignupBtn" class="btn-outline">Créer un compte</button>
-          </div>
-        </div>
-        <div id="authUserBox" class="user-box" hidden>
-          <div class="user-avatar">👤</div>
-          <div><strong id="authUserName">Utilisateur Sam AI</strong><div id="authUserEmail" class="small muted"></div></div>
-        </div>
-        <button type="button" id="signOutBtn" class="btn-outline" style="width:100%;margin-top:10px" hidden>Se déconnecter</button>
+  <!-- CHAT MODAL -->
+  <div id="chatModal" class="modal-backdrop" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>✨ Sam AI Chat</h3>
+        <button id="chatVoiceCallBtn" class="icon-btn" aria-label="Appel vocal">📞</button>
+        <button id="chatVideoCallBtn" class="icon-btn" aria-label="Appel vidéo">📹</button>
+        <button id="closeChatBtn" class="icon-btn" aria-label="Fermer">✕</button>
       </div>
-      <div class="card">
-        <h3>Apparence &amp; Langue</h3>
-        <label class="toggle-row"><span>Mode sombre</span><input id="darkModeToggle" type="checkbox" /></label>
-        <div class="toggle-row" style="margin-top:10px">
-          <span>Langue de l’application</span>
-          <select id="appLangSelect" style="width:auto">
-            <option value="fr">Français</option>
-            <option value="moore">Mooré</option>
-            <option value="en">English</option>
-          </select>
-        </div>
-      </div>
-      <div class="card"><h3>Mes favoris</h3><div id="favoritesList" class="stack-sm"></div></div>
-    </section>
-  </main>
-
-  <button type="button" id="chatFab" class="chat-fab" aria-label="Ouvrir le chat Sam AI">✨ Chat</button>
-
-  <nav class="bottom-nav">
-    <button type="button" class="nav-item active" data-tab="home"><span class="nav-ico">🏠</span><span class="nav-label">Accueil</span></button>
-    <button type="button" class="nav-item" data-tab="translate"><span class="nav-ico">🌐</span><span class="nav-label">Traduire</span></button>
-    <button type="button" class="nav-item" data-tab="learn"><span class="nav-ico">🎓</span><span class="nav-label">Apprendre</span></button>
-    <button type="button" class="nav-item" data-tab="news"><span class="nav-ico">📰</span><span class="nav-label">Actus</span></button>
-    <button type="button" class="nav-item" data-tab="profile"><span class="nav-ico">👤</span><span class="nav-label">Profil</span></button>
-  </nav>
-
-  <!-- FICHE MOT -->
-  <div id="wordModal" class="modal" hidden>
-    <div class="modal-card">
-      <button type="button" id="wordModalClose" class="icon-btn modal-close" aria-label="Fermer">✕</button>
-      <div id="wordModalImgWrap" class="modal-img"></div>
-      <h2 id="wordModalTitle"></h2>
-      <div id="wordModalPron" class="small muted"></div>
-      <div id="wordModalFr" class="modal-fr"></div>
-      <p id="wordModalInfo" class="small muted"></p>
-      <div class="btn-row">
-        <button type="button" id="wordModalListen" class="btn-outline">🔊 Écouter</button>
-        <button type="button" id="wordModalAsk" class="btn-primary">Demander à Sam AI</button>
-      </div>
+      <div id="chatLog" class="chat-log"></div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" placeholder="Posez une question à Sam AI…" autocomplete="off" />
+        <button type="submit" class="chat-send">➤</button>
+      </form>
     </div>
   </div>
 
-  <!-- CHAT SAM AI (avec 📞 Appel Vocal & 📹 Appel Vidéo) -->
-  <div id="chatModal" class="modal" hidden>
-    <div class="chat-sheet">
-      <div class="chat-header">
-        <div><strong>Sam AI • Chat</strong><div class="small muted">Français • Mooré • Dioula • Haoussa</div></div>
-        <div class="chat-header-actions">
-          <button type="button" id="chatVoiceCallBtn" class="icon-btn" aria-label="Appel vocal" title="Appel vocal">📞</button>
-          <button type="button" id="chatVideoCallBtn" class="icon-btn" aria-label="Appel vidéo" title="Appel vidéo">📹</button>
-          <button type="button" id="chatCloseBtn" class="icon-btn" aria-label="Fermer">✕</button>
-        </div>
+  <!-- SUMMARY MODAL -->
+  <div id="summaryModal" class="modal-backdrop" hidden>
+    <div class="sheet compact">
+      <div class="sheet-head">
+        <h3 id="sumTitle">Résumé IA</h3>
+        <button id="closeSumBtn" class="icon-btn" aria-label="Fermer">✕</button>
       </div>
-      <div id="chatMessages" class="chat-messages"></div>
-      <div class="chat-input-bar">
-        <button type="button" id="chatMicBtn" class="icon-btn" aria-label="Dicter">🎤</button>
-        <input id="chatInput" type="text" placeholder="Posez votre question…" />
-        <button type="button" id="chatSendBtn" class="btn-primary btn-sm">Envoyer</button>
-      </div>
+      <div id="sumBody" style="padding:16px;overflow-y:auto;font-size:15px;line-height:1.5;"></div>
     </div>
   </div>
 
-  <!-- APPEL VOCAL & VIDÉO SAM AI -->
-  <div id="callModal" class="call-modal" hidden>
+  <!-- VOICE & VIDEO CALL MODAL (REAL SIMLI WEBRTC) -->
+  <div id="callModal" hidden>
     <div class="call-top">
-      <span id="callBadge" class="call-badge">APPEL VOCAL • EN DIRECT</span>
+      <span id="callModePill" class="call-pill">VOCAL • SAM AI</span>
       <span id="callTimer" class="call-timer">00:00</span>
     </div>
 
     <div class="call-stage">
-      <div id="callSelfWrap" class="call-self-wrap" hidden>
-        <video id="callSelfVideo" autoplay playsinline muted></video>
+      <div id="callAvatarWrap" class="avatar-wrap">
+        <div class="avatar-inner">
+          <video id="simliVideo" autoplay playsinline webkit-playsinline muted hidden></video>
+          <audio id="simliAudio" autoplay playsinline></audio>
+          <img id="callAvatarImg" src="./img_sam_pose_wave.jpg" alt="Sam AI Avatar" />
+          <div id="callAvatarFallbackSvg" class="avatar-svg-fb">
+            <svg width="86" height="86" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="36" r="20" fill="#ff7a00" opacity=".9"/>
+              <path d="M18 88c2-19 16-30 32-30s30 11 32 30" fill="#ff3d1f" opacity=".88"/>
+            </svg>
+            <span>Sam AI</span>
+          </div>
+        </div>
       </div>
-      <div id="callAvatarWrap" class="call-avatar-wrap">
-        <img id="callSamImg" src="./img_sam_pose_wave.jpg" alt="Sam AI" />
+
+      <div id="simliBadge" class="simli-badge loading">Connexion avatar Simli…</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <button id="simliUnmuteBtn" class="mini-chip-btn" hidden>🔊 Activer le son de l'avatar</button>
+        <button id="simliRetryBtn" class="mini-chip-btn" hidden>🔄 Reconnecter l'avatar</button>
       </div>
+
+      <div id="callPipWrap" hidden>
+        <video id="callUserVideo" autoplay playsinline webkit-playsinline muted></video>
+      </div>
+
       <div class="call-name">SAM AI</div>
-      <div id="callStatus" class="call-status">Connexion…</div>
-      <div class="call-transcript">
-        <div id="callUserText" class="call-user-text"></div>
-        <div id="callBotText">Bonjour ! Je suis Sam AI.</div>
-      </div>
+      <div id="callState" class="call-state">Préparation…</div>
     </div>
 
-    <div>
-      <div class="call-text-bar">
-        <input id="callTextInput" type="text" placeholder="Ou écrivez à Sam pendant l'appel…" />
-        <button type="button" id="callTextSendBtn" class="btn-primary btn-sm">Envoyer</button>
-      </div>
-      <div class="call-controls">
-        <button type="button" id="callMuteBtn" class="call-btn" aria-label="Couper micro">🎤</button>
-        <button type="button" id="callCamBtn" class="call-btn" aria-label="Caméra">📹</button>
-        <button type="button" id="callFlipBtn" class="call-btn" aria-label="Inverser caméra" hidden>🔄</button>
-        <button type="button" id="callLookBtn" class="call-btn" aria-label="Montrer à Sam" title="Montrer à Sam" hidden>📸</button>
-        <button type="button" id="callSpeakBtn" class="call-btn" aria-label="Parler maintenant" title="Parler">💬</button>
-        <button type="button" id="callHangupBtn" class="call-btn is-hangup" aria-label="Raccrocher">✕</button>
-      </div>
+    <div class="call-subtitle">
+      <div id="callYouTxt" class="you">Touchez 💬 ou parlez librement</div>
+      <div id="callAiTxt">Bonjour ! Je suis prêt à discuter avec vous.</div>
     </div>
+
+    <form id="callTextForm" class="call-input-row">
+      <input id="callTextInput" type="text" placeholder="Ou écrivez à Sam pendant l'appel…" autocomplete="off" />
+      <button type="submit">Envoyer</button>
+    </form>
+
+    <div class="call-controls">
+      <button id="callMuteBtn" class="c-btn" aria-label="Micro">🎤</button>
+      <button id="callCamToggleBtn" class="c-btn" aria-label="Caméra">📹</button>
+      <button id="callFlipBtn" class="c-btn" aria-label="Inverser caméra">🔄</button>
+      <button id="callSnapBtn" class="c-btn" aria-label="Montrer à Sam">📸</button>
+      <button id="callSpeakBtn" class="c-btn" aria-label="Parler">💬</button>
+    </div>
+
+    <button id="callHangupBtn" class="hangup-btn" aria-label="Raccrocher">✕</button>
   </div>
 
-  <div id="toast" class="toast" hidden></div>
-
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
-      signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged
+      getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+      getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
-    const APP_VERSION = "3.2.0-voice-video";
-    const DEFAULT_PROXY_BASE = "https://sam-ai-proxy.samsamai469.workers.dev";
+    const APP_VERSION = "v3.3.0-simli-live24h";
+    const PROXY_BASE = "https://sam-ai-proxy.samsamai469.workers.dev";
+    const SIMLI_WS_BASE = "wss://api.simli.ai";
     const SIMLI_FACE_ID = "f735e62c-dce7-4c0b-8e85-1c7e21774c45";
+    const RTB_YT_CHANNEL_ID = "UCZl9utbYlPMssMhgrGUqXZA";
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const FUTURE_SKEW_MS = 2 * 60 * 60 * 1000;
+    const NEWS_CACHE_KEY = "sam_ai_news_24h_v33";
+    const HISTORY_KEY = "sam_ai_trans_hist_v3";
+    const FAV_KEY = "sam_ai_trans_fav_v3";
+    const PROGRESS_KEY = "sam_ai_progress_v3";
+
     const FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"];
-    const SPECIAL_CHARS = { "Mooré": ["ẽ","ĩ","õ","ʋ","ɛ","ɩ","ũ"], "Dioula": ["ɛ","ɔ","ɲ","ŋ"], "Haoussa": ["ɓ","ɗ","ƙ","ƴ","Ɓ","Ɗ","Ƙ","Ƴ"] };
-    const LANGUAGES = ["Français", "Mooré", "Dioula", "Haoussa", "Anglais"];
-    const MOORE_CATS = ["Toutes", "Famille", "Aliments", "Animaux", "Vêtements", "Métiers", "Maison", "Nature"];
-    const DIOULA_CATS = ["Tous", "Famille", "Nourriture", "Objets & Métiers", "Animaux", "Vêtements"];
-    const SAM_POSES = {
-      wave: "img_sam_pose_wave.jpg", neutral: "img_sam_pose_neutral.jpg",
-      explain: "img_sam_pose_explain.jpg", laugh: "img_sam_pose_laugh.jpg", nap: "img_sam_pose_nap.jpg"
+    const CHAT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash-lite"];
+    const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+
+    const SPECIAL_CHARS = {
+      "Mooré": ["ẽ", "ĩ", "õ", "ʋ", "ɛ", "ɩ", "ũ"],
+      "Dioula": ["ɛ", "ɔ", "ɲ", "ŋ"],
+      "Haoussa": ["ɓ", "ɗ", "ƙ", "ƴ", "Ɓ", "Ɗ", "Ƙ", "Ƴ"]
     };
 
     const MOORE_ITEMS = [
-      { id: 101, word: "M'ma", pron: "Oum-ma", cat: "Famille", fr: "Mère / Maman", info: "Mère burkinabè et son enfant au foyer familial.", img: "img_burkinabe_mother_1786879056257.jpg", emoji: "👩🏾" },
-      { id: 102, word: "M'ba", pron: "Em-ba", cat: "Famille", fr: "Père / Papa", info: "Père de famille burkinabè bienveillant et respecté.", img: "img_burkinabe_father_1786953039606.jpg", emoji: "👨🏾" },
-      { id: 103, word: "Biiga", pron: "Bii-ga", cat: "Famille", fr: "Enfant", info: "Enfant burkinabè joyeux et plein de vie.", img: "img_burkinabe_child_1786953052232.jpg", emoji: "🧒🏾" },
-      { id: 104, word: "Saamba", pron: "Saam-ba", cat: "Famille", fr: "Famille / Parents", info: "Famille burkinabè unie et chaleureuse.", img: "img_burkinabe_family_1786879044801.jpg", emoji: "👪" },
-      { id: 701, word: "Koom", pron: "Koum", cat: "Aliments", fr: "Eau (Source de vie)", info: "Eau fraîche et pure, première boisson offerte à chaque invité au Faso.", img: "img_burkinabe_water_1786881881442.jpg", emoji: "💧" },
-      { id: 702, word: "Rii", pron: "Rii", cat: "Aliments", fr: "Manger / Repas", info: "Personne burkinabè savourant un bon repas chaud.", img: "img_burkinabe_eating_rice_1786881902148.jpg", emoji: "🍚" },
-      { id: 703, word: "Sagbo", pron: "Sag-bo", cat: "Aliments", fr: "Tô (Plat traditionnel de mil/maïs)", info: "Plat traditionnel national burkinabè.", img: "img_burkinabe_sagbo_1786953068024.jpg", emoji: "🍲" },
-      { id: 705, word: "Gõse", pron: "Gonn-sé", cat: "Nature", fr: "Dormir / Se reposer", info: "Moment de repos paisible.", img: "img_burkinabe_sleeping_peace_1786881948233.jpg", emoji: "😴" },
-      { id: 502, word: "Yiri", pron: "Yi-ri", cat: "Maison", fr: "Maison / Concession", info: "Concession familiale traditionnelle au Burkina Faso.", img: "img_burkinabe_house_1786881867414.jpg", emoji: "🏡" },
-      { id: 504, word: "Kooda", pron: "Kou-da", cat: "Métiers", fr: "Agriculteur / Cultivateur", info: "Cultivateur burkinabè.", img: "img_burkinabe_farmer_1786879067110.jpg", emoji: "🌾" },
-      { id: 505, word: "Saba", pron: "Sa-ba", cat: "Métiers", fr: "Forgeron artisan", info: "Artisan forgeron.", img: "img_burkinabe_blacksmith_1786881777979.jpg", emoji: "⚒️" },
-      { id: 401, word: "Faso Dan Fani", pron: "Fa-so Dan Fa-ni", cat: "Vêtements", fr: "Pagne tissé traditionnel burkinabè", info: "Pagne en coton tissé à la main.", img: "img_faso_dan_fani_1786953081141.jpg", emoji: "🧵" },
-      { id: 301, word: "Wéefo", pron: "Wé-fo", cat: "Animaux", fr: "Cheval (Étalon du Faso)", info: "L'Étalon, symbole du Burkina Faso.", img: "img_burkinabe_horse_weefo_1786881763857.jpg", emoji: "🐎" },
-      { id: 302, word: "Bua", pron: "Bou-a", cat: "Animaux", fr: "Chèvre", info: "Chèvre paisible dans la cour du village.", img: "img_burkinabe_goat_1786881820618.jpg", emoji: "🐐" },
-      { id: 901, word: "Koodo", pron: "Kou-do", cat: "Nature", fr: "Champ de sorgho / Mil", info: "Champ de sorgho et mil doré.", img: "img_burkinabe_sorghum_field_1786881963412.jpg", emoji: "🌿" }
+      { word: "M'ma", pron: "Oum-ma", cat: "Famille", fr: "Mère / Maman", file: "img_burkinabe_mother_1786879056257.jpg", info: "Mère burkinabè et son enfant au foyer familial." },
+      { word: "M'ba", pron: "Em-ba", cat: "Famille", fr: "Père / Papa", file: "img_burkinabe_father_1786953039606.jpg", info: "Père de famille burkinabè bienveillant et respecté." },
+      { word: "Biiga", pron: "Bii-ga", cat: "Famille", fr: "Enfant", file: "img_burkinabe_child_1786953052232.jpg", info: "Enfant burkinabè joyeux et plein de vie." },
+      { word: "Saamba", pron: "Saam-ba", cat: "Famille", fr: "Famille / Parents", file: "img_burkinabe_family_1786879044801.jpg", info: "Famille burkinabè unie et chaleureuse." },
+      { word: "Koom", pron: "Koum", cat: "Aliments", fr: "Eau (Source de vie)", file: "img_burkinabe_water_1786881881442.jpg", info: "Première boisson offerte à chaque invité au Faso." },
+      { word: "Rii", pron: "Rii", cat: "Aliments", fr: "Manger / Repas", file: "img_burkinabe_eating_rice_1786881902148.jpg", info: "Savourer un bon repas chaud." },
+      { word: "Sagbo", pron: "Sag-bo", cat: "Aliments", fr: "Tô (Plat traditionnel)", file: "img_burkinabe_sagbo_1786953068024.jpg", info: "Plat national de pâte de mil/maïs." },
+      { word: "Gõse", pron: "Gonn-sé", cat: "Nature", fr: "Dormir / Se reposer", file: "img_burkinabe_sleeping_peace_1786881948233.jpg", info: "Moment de repos paisible." },
+      { word: "Yiri", pron: "Yi-ri", cat: "Maison", fr: "Maison / Concession", file: "img_burkinabe_house_1786881867414.jpg", info: "Maison traditionnelle au Burkina Faso." },
+      { word: "Kooda", pron: "Kou-da", cat: "Métiers", fr: "Agriculteur / Cultivateur", file: "img_burkinabe_farmer_1786879067110.jpg", info: "Cultivateur travaillant la terre." },
+      { word: "Saba", pron: "Sa-ba", cat: "Métiers", fr: "Forgeron artisan", file: "img_burkinabe_blacksmith_1786881777979.jpg", info: "Artisan forgeron façonnant le métal." },
+      { word: "Faso Dan Fani", pron: "Fa-so Dan Fa-ni", cat: "Vêtements", fr: "Pagne tissé traditionnel", file: "img_faso_dan_fani_1786953081141.jpg", info: "Symbole national de l'identité burkinabè." },
+      { word: "Wéefo", pron: "Wé-fo", cat: "Animaux", fr: "Cheval (Étalon du Faso)", file: "img_burkinabe_horse_weefo_1786881763857.jpg", info: "Symbole de courage et de fierté." },
+      { word: "Bua", pron: "Bou-a", cat: "Animaux", fr: "Chèvre", file: "img_burkinabe_goat_1786881820618.jpg", info: "Chèvre dans la cour d'un village." },
+      { word: "Koodo", pron: "Kou-do", cat: "Nature", fr: "Champ de sorgho / Mil", file: "img_burkinabe_sorghum_field_1786881963412.jpg", info: "Champ doré au cœur des terroirs." }
     ];
+    const MOORE_CATS = ["Toutes", "Famille", "Aliments", "Animaux", "Vêtements", "Métiers", "Maison", "Nature"];
+
     const DIOULA_ITEMS = [
-      { id: "d3", word: "Den", pron: "Dèn", cat: "Famille", fr: "Enfant", info: "Enfant burkinabè.", img: "img_burkinabe_child_1786953052232.jpg", emoji: "🧒🏾" },
-      { id: "d7", word: "Ba", pron: "Ba", cat: "Famille", fr: "Mère / Maman", info: "Mère burkinabè.", img: "img_burkinabe_mother_1786879056257.jpg", emoji: "👩🏾" },
-      { id: "d10", word: "Fa", pron: "Fa", cat: "Famille", fr: "Père / Papa", info: "Père burkinabè.", img: "img_burkinabe_father_1786953039606.jpg", emoji: "👨🏾" },
-      { id: "d4", word: "Dumuni", pron: "Dou-mou-ni", cat: "Nourriture", fr: "Nourriture / Repas", info: "Repas partagé au Burkina Faso.", img: "img_burkinabe_eating_rice_1786881902148.jpg", emoji: "🍚" },
-      { id: "d5", word: "Ji", pron: "Dji", cat: "Nourriture", fr: "Eau", info: "Eau fraîche offerte à l'invité.", img: "img_burkinabe_water_1786881881442.jpg", emoji: "💧" },
-      { id: "d14", word: "Tô", pron: "Tô", cat: "Nourriture", fr: "Tô (Plat traditionnel)", info: "Plat traditionnel burkinabè.", img: "img_burkinabe_sagbo_1786953068024.jpg", emoji: "🍲" },
-      { id: "d6", word: "So", pron: "So", cat: "Famille", fr: "Maison / Concession", info: "Concession familiale.", img: "img_burkinabe_house_1786881867414.jpg", emoji: "🏡" },
-      { id: "d8", word: "Sènɛkɛla", pron: "Sè-nè-kè-la", cat: "Objets & Métiers", fr: "Cultivateur / Agriculteur", info: "Cultivateur burkinabè.", img: "img_burkinabe_farmer_1786879067110.jpg", emoji: "🌾" },
-      { id: "d9", word: "Numun", pron: "Nou-moun", cat: "Objets & Métiers", fr: "Forgeron", info: "Artisan forgeron.", img: "img_burkinabe_blacksmith_1786881777979.jpg", emoji: "⚒️" },
-      { id: "d11", word: "Sô", pron: "Sô", cat: "Animaux", fr: "Cheval (Étalon)", info: "Étalon symbole du Faso.", img: "img_burkinabe_horse_weefo_1786881763857.jpg", emoji: "🐎" },
-      { id: "d12", word: "Ba (Sagaba)", pron: "Ba", cat: "Animaux", fr: "Chèvre", info: "Chèvre paisible.", img: "img_burkinabe_goat_1786881820618.jpg", emoji: "🐐" },
-      { id: "d13", word: "Faso Dan Fani", pron: "Fa-so Dan Fa-ni", cat: "Vêtements", fr: "Pagne tissé burkinabè", info: "Pagne en coton tissé à la main.", img: "img_faso_dan_fani_1786953081141.jpg", emoji: "🧵" }
+      { word: "Den", pron: "Dèn", cat: "Famille", fr: "Enfant", file: "img_burkinabe_child_1786953052232.jpg" },
+      { word: "Ba", pron: "Ba", cat: "Famille", fr: "Mère / Maman", file: "img_burkinabe_mother_1786879056257.jpg" },
+      { word: "Fa", pron: "Fa", cat: "Famille", fr: "Père / Papa", file: "img_burkinabe_father_1786953039606.jpg" },
+      { word: "Dumuni", pron: "Dou-mou-ni", cat: "Nourriture", fr: "Nourriture / Repas", file: "img_burkinabe_eating_rice_1786881902148.jpg" },
+      { word: "Ji", pron: "Dji", cat: "Nourriture", fr: "Eau", file: "img_burkinabe_water_1786881881442.jpg" },
+      { word: "Tô", pron: "Tô", cat: "Nourriture", fr: "Tô (Plat traditionnel)", file: "img_burkinabe_sagbo_1786953068024.jpg" },
+      { word: "So", pron: "So", cat: "Famille", fr: "Maison / Concession", file: "img_burkinabe_house_1786881867414.jpg" },
+      { word: "Sènɛkɛla", pron: "Sè-nè-kè-la", cat: "Objets & Métiers", fr: "Cultivateur / Agriculteur", file: "img_burkinabe_farmer_1786879067110.jpg" },
+      { word: "Numun", pron: "Nou-moun", cat: "Objets & Métiers", fr: "Forgeron", file: "img_burkinabe_blacksmith_1786881777979.jpg" },
+      { word: "Sô", pron: "Sô", cat: "Animaux", fr: "Cheval (Étalon)", file: "img_burkinabe_horse_weefo_1786881763857.jpg" },
+      { word: "Ba (Sagaba)", pron: "Ba", cat: "Animaux", fr: "Chèvre", file: "img_burkinabe_goat_1786881820618.jpg" },
+      { word: "Faso Dan Fani", pron: "Fa-so Dan Fa-ni", cat: "Vêtements", fr: "Pagne tissé burkinabè", file: "img_faso_dan_fani_1786953081141.jpg" }
     ];
-    const QUIZ_CATEGORIES = [
-      { id: "all", label: "Tous", icon: "🌍" }, { id: "Salutations", label: "Salutations", icon: "🤝" },
-      { id: "Famille", label: "Famille", icon: "👨‍👩‍👧" }, { id: "Commerce", label: "Commerce", icon: "🛍️" },
-      { id: "Nourriture", label: "Nourriture", icon: "🍲" }, { id: "Nombres", label: "Nombres", icon: "🔢" }
-    ];
+    const DIOULA_CATS = ["Tous", "Famille", "Nourriture", "Objets & Métiers", "Animaux", "Vêtements"];
+
     const PERSONALITIES = [
-      { name: "Thomas Sankara", role: "Père de la Révolution burkinabè", img: "img_thomas_sankara.png", initials: "TS" },
-      { name: "Joseph Ki-Zerbo", role: "Historien & intellectuel panafricain", img: "img_joseph_ki_zerbo.jpg", initials: "JK" },
-      { name: "Idrissa Ouédraogo", role: "Cinéaste, Étalon de Yennenga", img: "img_idrissa_ouedraogo.jpg", initials: "IO" },
-      { name: "Hugues Fabrice Zango", role: "Champion du monde de triple saut", img: "img_hugues_fabrice_zongo.jpg", initials: "HZ" }
+      { name: "Thomas Sankara", role: "Leader révolutionnaire (1949–1987)", file: "img_thomas_sankara.png" },
+      { name: "Joseph Ki-Zerbo", role: "Historien & penseur", file: "img_joseph_ki_zerbo.jpg" },
+      { name: "Idrissa Ouédraogo", role: "Cinéaste • FESPACO", file: "img_idrissa_ouedraogo.jpg" },
+      { name: "Hugues Fabrice Zango", role: "Champion triple saut", file: "img_hugues_fabrice_zongo.jpg" }
     ];
-    const LESSON_LEVELS = [
-      { id: "beginner", title: "Niveau Débutant", sub: "Salutations, politesse, chiffres et vocabulaire essentiel", icon: "📖" },
-      { id: "intermediate", title: "Niveau Intermédiaire", sub: "Conversations quotidiennes, marché et famille", icon: "🎓" },
-      { id: "advanced", title: "Niveau Avancé", sub: "Proverbes, expressions régionales et subtilités culturelles", icon: "🧠" }
-    ];
-    const BUILTIN_QUIZ = {
+
+    const QUIZ_CATEGORIES = ["Tous", "Salutations", "Famille", "Commerce", "Nourriture", "Nombres"];
+    const QUIZ_BANK = {
       "Mooré": [
-        { q: "Que signifie « Ne y yibeogo » ?", options: ["Bonjour (le matin)", "Bonsoir", "Merci", "Au revoir"], answer: 0, exp: "Salutation du matin en mooré.", cat: "Salutations" },
-        { q: "Que signifie « Koom » en mooré ?", options: ["Eau", "Maison", "Cheval", "Forgeron"], answer: 0, exp: "« Koom » signifie l'eau.", cat: "Nourriture" },
-        { q: "Comment dit-on « Mère / Maman » en mooré ?", options: ["M'ba", "M'ma", "Biiga", "Yiri"], answer: 1, exp: "« M'ma » veut dire mère / maman.", cat: "Famille" },
-        { q: "Que veut dire « Sagbo » ?", options: ["Dormir", "Le Tô traditionnel", "Forgeron", "Manger"], answer: 1, exp: "« Sagbo » est le tô burkinabè.", cat: "Nourriture" },
-        { q: "Que signifie « Barka » en mooré ?", options: ["Eau", "Maison", "Merci", "Enfant"], answer: 2, exp: "« Barka » signifie merci.", cat: "Salutations" },
-        { q: "Comment dit-on « Père / Papa » en mooré ?", options: ["M'ba", "M'ma", "Saamba", "Kooda"], answer: 0, exp: "« M'ba » veut dire père.", cat: "Famille" },
-        { q: "Que signifie « Yiri » ?", options: ["Cheval", "Maison / Concession", "Eau", "Marché"], answer: 1, exp: "« Yiri » désigne la maison.", cat: "Famille" },
-        { q: "Comment dit-on « Un » en mooré ?", options: ["A ye", "A yi", "A tã", "A naas"], answer: 0, exp: "« A ye » = 1, « A yi » = 2.", cat: "Nombres" },
-        { q: "Que signifie « Raaga » ?", options: ["Rivière", "Marché", "Route", "Soleil"], answer: 1, exp: "« Raaga » désigne le marché.", cat: "Commerce" },
-        { q: "Que représente le « Wéefo » ?", options: ["La chèvre", "Le cheval (Étalon)", "Le champ", "Le pagne"], answer: 1, exp: "Étalon du Faso.", cat: "Famille" }
+        { cat: "Salutations", q: "Que signifie « Ne yibeogo » ?", opts: ["Bonjour (le matin)", "Bonsoir", "Merci", "Au revoir"], a: 0 },
+        { cat: "Salutations", q: "Comment dit-on « Merci » en mooré ?", opts: ["Barka", "Koom", "Yiri", "Biiga"], a: 0 },
+        { cat: "Famille", q: "Que signifie « M'ma » ?", opts: ["Mère / Maman", "Père", "Enfant", "Ami"], a: 0 },
+        { cat: "Famille", q: "Que signifie « Biiga » ?", opts: ["Enfant", "Maison", "Cheval", "Eau"], a: 0 },
+        { cat: "Nourriture", q: "Que signifie « Koom » ?", opts: ["Eau", "Riz", "Maison", "Chèvre"], a: 0 },
+        { cat: "Nourriture", q: "Comment appelle-t-on le tô ?", opts: ["Sagbo", "Yiri", "Saba", "Bua"], a: 0 },
+        { cat: "Commerce", q: "Que signifie « Raaga » ?", opts: ["Marché", "École", "Champ", "Route"], a: 0 },
+        { cat: "Nombres", q: "Comment dit-on « Un » en mooré ?", opts: ["Yembre", "Yiibu", "Tãabo", "Naase"], a: 0 },
+        { cat: "Famille", q: "Que signifie « M'ba » ?", opts: ["Père / Papa", "Mère", "Enfant", "Oncle"], a: 0 },
+        { cat: "Salutations", q: "Que signifie « Ne zãabré » ?", opts: ["Bonsoir", "Bonjour", "Merci", "Bonne nuit"], a: 0 }
       ],
       "Dioula": [
-        { q: "Que signifie « I ni sɔgɔma » ?", options: ["Bonjour (le matin)", "Bonsoir", "Merci", "Au revoir"], answer: 0, exp: "Bonjour le matin en dioula.", cat: "Salutations" },
-        { q: "Que signifie « Ji » en dioula ?", options: ["Feu", "Eau", "Maison", "Enfant"], answer: 1, exp: "« Ji » signifie eau.", cat: "Nourriture" },
-        { q: "Comment dit-on « Enfant » en dioula ?", options: ["Ba", "Fa", "Den", "So"], answer: 2, exp: "« Den » signifie enfant.", cat: "Famille" },
-        { q: "Que signifie « Dumuni » ?", options: ["Nourriture / Repas", "Cheval", "Pagne", "Forgeron"], answer: 0, exp: "Le repas.", cat: "Nourriture" },
-        { q: "Comment dit-on « Merci » en dioula ?", options: ["I ni ce", "I ka kɛnɛ", "K'an bɛn", "Ji"], answer: 0, exp: "« I ni ce » signifie merci.", cat: "Salutations" },
-        { q: "Que signifie « So » en dioula ?", options: ["Chèvre", "Maison / Concession", "Mère", "Père"], answer: 1, exp: "La maison.", cat: "Famille" },
-        { q: "Que signifie « Lɔgɔ » ?", options: ["Marché", "Eau", "Soleil", "Nuit"], answer: 0, exp: "Le marché.", cat: "Commerce" },
-        { q: "Comment dit-on « Un » en dioula ?", options: ["Kelen", "Fila", "Saba", "Naani"], answer: 0, exp: "« Kelen » = 1.", cat: "Nombres" },
-        { q: "Que signifie « Sènɛkɛla » ?", options: ["Forgeron", "Cultivateur", "Enfant", "Cheval"], answer: 1, exp: "L'agriculteur.", cat: "Commerce" },
-        { q: "Comment dit-on « Mère » en dioula ?", options: ["Ba", "Fa", "Den", "So"], answer: 0, exp: "« Ba » = mère.", cat: "Famille" }
+        { cat: "Salutations", q: "Comment dit-on « Bonjour » (matin) ?", opts: ["I ni sɔgɔma", "I ni wula", "I ni su", "I ni ce"], a: 0 },
+        { cat: "Salutations", q: "Comment dit-on « Merci » en dioula ?", opts: ["I ni ce", "Ji", "So", "Ba"], a: 0 },
+        { cat: "Famille", q: "Que signifie « Den » ?", opts: ["Enfant", "Père", "Mère", "Maison"], a: 0 },
+        { cat: "Famille", q: "Que signifie « Fa » ?", opts: ["Père", "Enfant", "Cheval", "Eau"], a: 0 },
+        { cat: "Nourriture", q: "Que signifie « Ji » ?", opts: ["Eau", "Nourriture", "Maison", "Chèvre"], a: 0 },
+        { cat: "Nourriture", q: "Que signifie « Dumuni » ?", opts: ["Nourriture / Repas", "Eau", "Marché", "Champ"], a: 0 },
+        { cat: "Commerce", q: "Que signifie « Lɔgɔ » ?", opts: ["Marché", "Village", "Étalon", "Forgeron"], a: 0 },
+        { cat: "Nombres", q: "Comment dit-on « Un » en dioula ?", opts: ["Kelen", "Fila", "Saba", "Naani"], a: 0 }
       ],
       "Haoussa": [
-        { q: "Que signifie « Sannu » en haoussa ?", options: ["Merci", "Bonjour / Salut", "Au revoir", "Eau"], answer: 1, exp: "Salutation courante.", cat: "Salutations" },
-        { q: "Comment dit-on « Merci » en haoussa ?", options: ["Na gode", "Ruwa", "Gida", "Yaro"], answer: 0, exp: "« Na gode » = merci.", cat: "Salutations" },
-        { q: "Que veut dire « Ruwa » en haoussa ?", options: ["Pain", "Maison", "Eau", "Livre"], answer: 2, exp: "L'eau.", cat: "Nourriture" },
-        { q: "Que signifie « Gida » en haoussa ?", options: ["Marché", "Maison", "Enfant", "Chemin"], answer: 1, exp: "La maison.", cat: "Famille" },
-        { q: "Comment dit-on « Marché » en haoussa ?", options: ["Kasuwa", "Ruwa", "Abinci", "Uwa"], answer: 0, exp: "Le marché.", cat: "Commerce" },
-        { q: "Que signifie « Abinci » ?", options: ["Eau", "Nourriture", "Maison", "Route"], answer: 1, exp: "La nourriture.", cat: "Nourriture" },
-        { q: "Comment dit-on « Un » en haoussa ?", options: ["Ɗaya", "Biyu", "Uku", "Huɗu"], answer: 0, exp: "« Ɗaya » = 1.", cat: "Nombres" },
-        { q: "Que veut dire « Uwa » ?", options: ["Père", "Mère", "Enfant", "Maison"], answer: 1, exp: "La mère.", cat: "Famille" },
-        { q: "Comment dit-on « Comment vas-tu ? » ?", options: ["Ina kwana ?", "Sai gobe", "Lafiya lau", "Barka"], answer: 0, exp: "Le matin.", cat: "Salutations" },
-        { q: "Que signifie « Uba » ?", options: ["Père", "Eau", "Marché", "Deux"], answer: 0, exp: "Le père.", cat: "Famille" }
+        { cat: "Salutations", q: "Comment dit-on « Bonjour » (matin) ?", opts: ["Ina kwana", "Nagode", "Sai anjima", "Barka"], a: 0 },
+        { cat: "Salutations", q: "Comment dit-on « Merci » en haoussa ?", opts: ["Nagode", "Ruwa", "Gida", "Yaro"], a: 0 },
+        { cat: "Famille", q: "Que signifie « Uwa » ?", opts: ["Mère", "Père", "Maison", "Eau"], a: 0 },
+        { cat: "Famille", q: "Que signifie « Uba » ?", opts: ["Père", "Enfant", "Mère", "Marché"], a: 0 },
+        { cat: "Nourriture", q: "Que signifie « Ruwa » ?", opts: ["Eau", "Pain", "Repas", "Pagne"], a: 0 },
+        { cat: "Commerce", q: "Que signifie « Kasuwa » ?", opts: ["Marché", "Route", "École", "Maison"], a: 0 },
+        { cat: "Nombres", q: "Comment dit-on « Un » en haoussa ?", opts: ["Ɗaya", "Biyu", "Uku", "Huɗu"], a: 0 }
       ]
     };
-    const TAB_LABELS = {
-      fr: { home: "Accueil", translate: "Traduire", learn: "Apprendre", news: "Actus", profile: "Profil", sub: "Assistant intelligent & Traducteur" },
-      moore: { home: "Yiri", translate: "Gom-lebgre", learn: "Zãmsg", news: "Kibay", profile: "Ned tɩɩr", sub: "Bãng-m-meng la gom-biisi" },
-      en: { home: "Home", translate: "Translate", learn: "Learn", news: "News", profile: "Profile", sub: "Smart assistant & Translator" }
-    };
 
-    function safeRead(key, fb) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch { return fb; } }
-    const state = {
-      tab: "home", mooreCat: "Toutes", mooreIdx: 0, dioulaCat: "Tous", dioulaIdx: 0,
-      transMode: "direct", learnLang: "Mooré", quizCat: "all", quizCount: 10, quizActive: false,
-      quizQuestions: [], quizIndex: 0, quizScore: 0, quizAnswered: false,
-      learnedWords: Number(localStorage.getItem("sam_learned_words") || 12),
-      totalScore: Number(localStorage.getItem("sam_quiz_total") || 0),
-      appLang: localStorage.getItem("sam_app_lang") || "fr",
-      darkMode: localStorage.getItem("sam_dark") === "1",
-      user: null, chatMessages: safeRead("sam_chat_history", []),
-      recentTranslations: safeRead("sam_recent_trans", []), favorites: safeRead("sam_favorites", []),
-      lastTranslation: null, newsArticles: [], newsSourceFilter: "Tout", newsLoaded: false, newsLoading: false, isBusy: false,
-      call: { active: false, mode: "voice", muted: false, camOn: false, speaking: false, thinking: false, seconds: 0, timerId: null, stream: null, rec: null, history: [], facingMode: "user", simliReady: false }
-    };
+    const LESSON_MODULES = [
+      { level: "Niveau Débutant", title: "Salutations & Politesse", desc: "Dire bonjour, merci et demander des nouvelles", icon: "👋" },
+      { level: "Niveau Intermédiaire", title: "Famille & Vie Quotidienne", desc: "Nommer les proches, les repas et la maison", icon: "🏠" },
+      { level: "Niveau Avancé", title: "Commerce & Expressions du Faso", desc: "Négocier au marché et proverbes burkinabè", icon: "🛒" }
+    ];
 
-    let CFG = {}, PROXY_BASE = DEFAULT_PROXY_BASE, auth = null, googleProvider = null;
     const $ = (id) => document.getElementById(id);
-    const on = (id, evt, handler) => { const el = $(id); if (el) el.addEventListener(evt, handler); };
-    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-    const stripHtml = (s) => { const d = document.createElement("div"); d.innerHTML = String(s ?? ""); return (d.textContent || "").trim(); };
-    const renderMd = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
-    const fmtDuration = (sec) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-
-    function toast(msg) {
+    const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    const stripHtml = (s) => { const d = document.createElement("div"); d.innerHTML = String(s || ""); return (d.textContent || "").replace(/\s+/g, " ").trim(); };
+    const renderMd = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+    const toast = (msg) => {
       const el = $("toast"); if (!el) return;
       el.textContent = msg; el.hidden = false;
-      clearTimeout(toast._t); toast._t = setTimeout(() => { el.hidden = true; }, 2600);
-    }
-    function findFirebaseConfig(obj, seen = new Set()) {
-      if (!obj || typeof obj !== "object" || seen.has(obj)) return null;
-      seen.add(obj);
-      if (typeof obj.apiKey === "string" && obj.apiKey && (obj.authDomain || obj.projectId)) return obj;
-      for (const val of Object.values(obj)) {
-        if (val && typeof val === "object") { const f = findFirebaseConfig(val, seen); if (f) return f; }
-      }
-      return null;
-    }
-    function applyTheme() {
-      document.documentElement.classList.toggle("dark", state.darkMode);
-      if ($("darkModeToggle")) $("darkModeToggle").checked = state.darkMode;
-    }
-    function pickBestFrenchVoice() {
-      const voices = window.speechSynthesis?.getVoices?.() || [];
-      return voices.find((v) => v.lang?.toLowerCase().startsWith("fr-fr") && /amelie|marie|thomas|siri|enhanced/i.test(v.name))
-        || voices.find((v) => v.lang?.toLowerCase().startsWith("fr")) || null;
-    }
-    function speakText(text, lang = "fr-FR", onEnd = null) {
-      if (!("speechSynthesis" in window) || !text) { if (onEnd) onEnd(); return; }
-      try {
-        window.speechSynthesis.cancel();
-        const clean = String(text).replace(/\*\*/g, "").replace(/[#*_`]/g, "").trim();
-        const u = new SpeechSynthesisUtterance(clean);
-        u.lang = lang; u.rate = 0.96;
-        const v = pickBestFrenchVoice(); if (v) u.voice = v;
-        u.onend = () => { if (onEnd) onEnd(); };
-        u.onerror = () => { if (onEnd) onEnd(); };
-        window.speechSynthesis.speak(u);
-      } catch { if (onEnd) onEnd(); }
-    }
-    function startDictation(targetInput) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { toast("Utilisez le micro du clavier iPhone."); return; }
-      try {
-        const rec = new SR(); rec.lang = "fr-FR"; rec.interimResults = false; toast("Parlez maintenant…");
-        rec.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript || ""; if (targetInput && t) targetInput.value = (targetInput.value ? targetInput.value + " " : "") + t; };
-        rec.onerror = () => toast("Dictée interrompue.");
-        rec.start();
-      } catch { toast("Autorisez le micro dans Safari."); }
-    }
-    function formatAuthError(err) {
-      const code = err?.code || "";
-      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return "E-mail ou mot de passe incorrect.";
-      if (code === "auth/email-already-in-use") return "Un compte existe déjà avec cet e-mail.";
-      if (code === "auth/weak-password") return "Mot de passe trop court (6+ caractères).";
-      if (code === "auth/invalid-email") return "Adresse e-mail invalide.";
-      if (code === "auth/unauthorized-domain") return "Domaine non autorisé dans Firebase Console.";
-      if (code === "auth/popup-blocked") return "Popup bloquée. Redirection Google…";
-      if (code === "auth/popup-closed-by-user") return "Connexion annulée.";
-      if (code === "auth/network-request-failed") return "Problème de connexion Internet.";
-      return err?.message || "Erreur de connexion.";
-    }
-    function showAuthMessage(msg, isErr = false) {
-      const box = $("authMessage"); if (!box) return;
-      box.textContent = msg; box.className = "auth-msg " + (isErr ? "is-error" : "is-ok"); box.hidden = !msg;
-    }
-    function updateAuthUI() {
-      const u = state.user;
-      if ($("authUserBox")) $("authUserBox").hidden = !u;
-      if ($("signOutBtn")) $("signOutBtn").hidden = !u;
-      if ($("authFormSection")) $("authFormSection").hidden = !!u;
-      if (u) {
-        if ($("authUserName")) $("authUserName").textContent = u.displayName || "Utilisateur Sam AI";
-        if ($("authUserEmail")) $("authUserEmail").textContent = u.email || "";
-      }
-    }
-    async function getIdToken(forceRefresh = false) {
-      if (!auth?.currentUser) return null;
-      try { return await auth.currentUser.getIdToken(forceRefresh); } catch { return null; }
-    }
-    function buildThinkingConfig(model) {
-      const lower = String(model).toLowerCase();
-      if (lower.includes("2.5")) return { thinkingBudget: 0 };
-      if (lower.includes("gemini-3")) return { thinkingLevel: "MINIMAL" };
-      return null;
-    }
-    function extractTextFromGeminiJson(data) {
-      const parts = data?.candidates?.[0]?.content?.parts;
-      if (!Array.isArray(parts)) return "";
-      return parts.map((p) => (typeof p?.text === "string" ? p.text : "")).join("");
-    }
-    async function callGemini({ prompt, systemInstruction = "", history = [], imageBase64 = null, imageMime = "image/jpeg", onChunk = null, maxTokens = 512, fast = false }) {
-      if (!auth?.currentUser) {
-        endCall(); switchTab("profile"); showAuthMessage("Connectez-vous pour utiliser l'IA Sam AI.", true);
-        throw new Error("Connectez-vous dans Profil pour utiliser l'IA.");
-      }
-      let token = await getIdToken(false);
-      if (!token) throw new Error("Session expirée. Reconnectez-vous.");
-      const contents = [];
-      for (const h of history) {
-        if (h?.text) contents.push({ role: h.role === "assistant" ? "model" : "user", parts: [{ text: String(h.text) }] });
-      }
-      const userParts = [{ text: String(prompt) }];
-      if (imageBase64) userParts.push({ inlineData: { mimeType: imageMime, data: imageBase64 } });
-      contents.push({ role: "user", parts: userParts });
-
-      const uniqueModels = [...new Set(fast ? FAST_MODELS : [localStorage.getItem("sam_fast_model"), ...FAST_MODELS].filter(Boolean))];
-      let lastErr = null;
-      for (const model of uniqueModels) {
-        const genCfg = { maxOutputTokens: maxTokens, temperature: fast ? 0.25 : 0.6 };
-        const tc = buildThinkingConfig(model);
-        if (tc) genCfg.thinkingConfig = tc;
-        const bodyObj = { contents, generationConfig: genCfg };
-        if (systemInstruction) bodyObj.systemInstruction = { parts: [{ text: systemInstruction }] };
-        const bodyJson = JSON.stringify(bodyObj);
-        const streamUrl = `${PROXY_BASE}/gemini/models/${model}:streamGenerateContent?alt=sse`;
-        const jsonUrl = `${PROXY_BASE}/gemini/models/${model}:generateContent`;
-        for (let attempt = 0; attempt < 2; attempt++) {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), fast ? 12000 : 25000);
-          try {
-            if (onChunk && !imageBase64) {
-              const resp = await fetch(streamUrl, {
-                method: "POST", signal: ctrl.signal,
-                headers: { "Authorization": `Bearer ${token}`, "Accept": "text/event-stream", "Content-Type": "application/json" },
-                body: bodyJson
-              });
-              if (resp.status === 401 && attempt === 0) {
-                clearTimeout(timer); const r = await getIdToken(true);
-                if (r && r !== token) { token = r; continue; }
-              }
-              if (resp.ok && (resp.headers.get("content-type") || "").includes("text/event-stream") && resp.body) {
-                const reader = resp.body.getReader(), dec = new TextDecoder();
-                let buf = "", full = "";
-                while (true) {
-                  const { done, value } = await reader.read();
-                  if (done) break;
-                  buf += dec.decode(value, { stream: true });
-                  const lines = buf.split(/\r?\n/); buf = lines.pop() || "";
-                  for (const line of lines) {
-                    if (!line.startsWith("data:")) continue;
-                    const payload = line.slice(5).trim();
-                    if (!payload || payload === "[DONE]") continue;
-                    try { const c = extractTextFromGeminiJson(JSON.parse(payload)); if (c) { full += c; onChunk(full); } } catch {}
-                  }
-                }
-                clearTimeout(timer);
-                if (full.trim()) { localStorage.setItem("sam_fast_model", model); return full; }
-              }
-            }
-            const resp2 = await fetch(jsonUrl, {
-              method: "POST", signal: ctrl.signal,
-              headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
-              body: bodyJson
-            });
-            clearTimeout(timer);
-            if (resp2.status === 401 && attempt === 0) {
-              const r = await getIdToken(true);
-              if (r && r !== token) { token = r; continue; }
-            }
-            const raw2 = await resp2.text();
-            if (!resp2.ok) { lastErr = new Error(`${resp2.status} (${model}) : ${raw2.slice(0, 140)}`); break; }
-            const text2 = extractTextFromGeminiJson(JSON.parse(raw2));
-            if (text2.trim()) { if (onChunk) onChunk(text2); localStorage.setItem("sam_fast_model", model); return text2; }
-            lastErr = new Error(`Réponse vide (${model}).`); break;
-          } catch (err) { clearTimeout(timer); lastErr = err; break; }
-        }
-      }
-      throw lastErr || new Error("Service IA indisponible.");
-    }
-
-    // === APPEL VOCAL & VIDÉO ===
-    function setSamPose(poseKey) {
-      const img = $("callSamImg"); if (!img) return;
-      const file = SAM_POSES[poseKey] || SAM_POSES.neutral;
-      img.dataset.step = "0"; img.src = `./${file}`;
-      img.onerror = function () {
-        const s = Number(img.dataset.step || 0);
-        if (s === 0) { img.dataset.step = "1"; img.src = `./images/${file}`; }
-        else if (s === 1) { img.dataset.step = "2"; img.src = `./logo.png`; }
-        else { img.onerror = null; }
-      };
-    }
-    function setCallStatus(text, pose = "neutral", speaking = false) {
-      if ($("callStatus")) $("callStatus").textContent = text;
-      if ($("callAvatarWrap")) $("callAvatarWrap").classList.toggle("is-speaking", speaking);
-      setSamPose(pose);
-    }
-    function setCallTranscript(userText, botText) {
-      if (userText !== null && $("callUserText")) $("callUserText").textContent = userText ? `Vous : « ${userText} »` : "";
-      if (botText !== null && $("callBotText")) $("callBotText").innerHTML = renderMd(botText);
-    }
-    async function checkSimliProxy() {
-      const token = await getIdToken(false); if (!token) return;
-      try {
-        const resp = await fetch(`${PROXY_BASE}/simli/token`, {
-          method: "POST",
-          headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ faceId: SIMLI_FACE_ID, handleSilence: true, maxSessionLength: 600, maxIdleTime: 180 })
-        });
-        if (resp.ok) { state.call.simliReady = true; if ($("callBadge")) $("callBadge").textContent = "VIDÉO • SAM AI"; }
-      } catch { state.call.simliReady = false; }
-    }
-    async function startCallCamera() {
-      if (!navigator.mediaDevices?.getUserMedia) { toast("Caméra indisponible dans ce navigateur."); return false; }
-      try {
-        stopCallCamera();
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: state.call.facingMode, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false
-        });
-        state.call.stream = stream; state.call.camOn = true;
-        const v = $("callSelfVideo"); if (v) { v.srcObject = stream; v.play().catch(() => {}); }
-        if ($("callSelfWrap")) $("callSelfWrap").hidden = false;
-        if ($("callCamBtn")) $("callCamBtn").classList.add("is-active");
-        if ($("callFlipBtn")) $("callFlipBtn").hidden = false;
-        if ($("callLookBtn")) $("callLookBtn").hidden = false;
-        return true;
-      } catch { state.call.camOn = false; toast("Autorisez la caméra dans Réglages → Safari."); return false; }
-    }
-    function stopCallCamera() {
-      if (state.call.stream) { state.call.stream.getTracks().forEach((t) => t.stop()); state.call.stream = null; }
-      state.call.camOn = false;
-      if ($("callSelfVideo")) $("callSelfVideo").srcObject = null;
-      if ($("callSelfWrap")) $("callSelfWrap").hidden = true;
-      if ($("callCamBtn")) $("callCamBtn").classList.remove("is-active");
-      if ($("callFlipBtn")) $("callFlipBtn").hidden = true;
-      if ($("callLookBtn")) $("callLookBtn").hidden = true;
-    }
-    function stopCallRecognition() {
-      if (state.call.rec) { try { state.call.rec.onend = null; state.call.rec.stop(); } catch {} state.call.rec = null; }
-    }
-    function listenCallTurn() {
-      if (!state.call.active || state.call.muted || state.call.thinking || state.call.speaking) return;
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { setCallStatus("Appuyez sur 💬 ou écrivez ci-dessous", "neutral", false); return; }
-      stopCallRecognition();
-      try {
-        const rec = new SR(); rec.lang = "fr-FR"; rec.interimResults = false; rec.maxAlternatives = 1;
-        state.call.rec = rec; setCallStatus("Je vous écoute…", "neutral", false);
-        rec.onresult = (ev) => { const txt = (ev.results?.[0]?.[0]?.transcript || "").trim(); if (txt) handleCallPrompt(txt); };
-        rec.onerror = (ev) => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") setCallStatus("Micro bloqué • autorisez-le ou écrivez", "nap", false); };
-        rec.onend = () => { if (state.call.active && !state.call.muted && !state.call.thinking && !state.call.speaking) setTimeout(listenCallTurn, 450); };
-        rec.start();
-      } catch { setCallStatus("Appuyez sur 💬 pour parler", "neutral", false); }
-    }
-    function captureVideoFrameBase64() {
-      const v = $("callSelfVideo"); if (!v || !state.call.camOn || !v.videoWidth) return null;
-      const c = document.createElement("canvas"), scale = Math.min(1, 480 / v.videoWidth);
-      c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
-      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-      return c.toDataURL("image/jpeg", 0.72).split(",")[1] || null;
-    }
-    async function handleCallPrompt(userText, imageBase64 = null) {
-      if (!state.call.active || state.call.thinking) return;
-      stopCallRecognition(); window.speechSynthesis?.cancel?.();
-      state.call.thinking = true;
-      setCallStatus(imageBase64 ? "J'observe l'image…" : "Sam réfléchit…", "explain", false);
-      setCallTranscript(userText, "…");
-      try {
-        const reply = await callGemini({
-          fast: true, maxTokens: 160, imageBase64,
-          systemInstruction: "Tu es Sam AI en appel vocal/vidéo en direct au Burkina Faso (français, mooré, dioula, haoussa). Réponds en 1 à 2 phrases courtes, naturelles et chaleureuses, comme à l'oral. Sans astérisques ni markdown.",
-          history: state.call.history.slice(-6), prompt: userText
-        });
-        if (!state.call.active) return;
-        state.call.history.push({ role: "user", text: userText }, { role: "assistant", text: reply });
-        state.call.thinking = false; state.call.speaking = true;
-        setCallStatus("Sam parle…", /haha|merci|bravo|bienvenue|super/i.test(reply) ? "laugh" : "explain", true);
-        setCallTranscript(null, reply);
-        speakText(reply, "fr-FR", () => {
-          state.call.speaking = false;
-          if (state.call.active) { setCallStatus("À vous !", "neutral", false); listenCallTurn(); }
-        });
-      } catch (err) {
-        state.call.thinking = false; state.call.speaking = false;
-        setCallStatus("Erreur • réessayez", "nap", false);
-        setCallTranscript(null, `Erreur : ${err.message}`);
-      }
-    }
-    async function startCall(mode = "voice") {
-      if (!auth?.currentUser) { switchTab("profile"); showAuthMessage("Connectez-vous pour passer un appel.", true); return; }
-      if ($("chatModal")) $("chatModal").hidden = true;
-      state.call.active = true; state.call.mode = mode; state.call.muted = false;
-      state.call.speaking = false; state.call.thinking = false; state.call.seconds = 0; state.call.history = [];
-      if ($("callModal")) $("callModal").hidden = false;
-      if ($("callBadge")) $("callBadge").textContent = mode === "video" ? "APPEL VIDÉO • EN DIRECT" : "APPEL VOCAL • EN DIRECT";
-      if ($("callTimer")) $("callTimer").textContent = "00:00";
-      if ($("callMuteBtn")) { $("callMuteBtn").textContent = "🎤"; $("callMuteBtn").classList.remove("is-muted"); }
-      setCallTranscript("", "Bonjour ! Je suis Sam AI. De quoi voulez-vous parler ?");
-      setCallStatus("Connexion…", "wave", false);
-      clearInterval(state.call.timerId);
-      state.call.timerId = setInterval(() => { state.call.seconds++; if ($("callTimer")) $("callTimer").textContent = fmtDuration(state.call.seconds); }, 1000);
-      if (mode === "video") { await startCallCamera(); checkSimliProxy(); } else stopCallCamera();
-      state.call.speaking = true; setCallStatus("Sam vous accueille…", "wave", true);
-      speakText("Bonjour ! Je suis Sam AI. Je vous écoute.", "fr-FR", () => { state.call.speaking = false; if (state.call.active) listenCallTurn(); });
-    }
-    function endCall() {
-      state.call.active = false; state.call.thinking = false; state.call.speaking = false;
-      clearInterval(state.call.timerId); state.call.timerId = null;
-      stopCallRecognition(); stopCallCamera(); window.speechSynthesis?.cancel?.();
-      if ($("callModal")) $("callModal").hidden = true;
-    }
-
-    window.__samImgFallback = function (img, fileName, fallbackText) {
-      const step = Number(img.dataset.step || 0);
-      if (step === 0) { img.dataset.step = "1"; img.src = `./images/${fileName}`; }
-      else if (step === 1 && fileName === "logo.png") { img.dataset.step = "2"; img.src = `./sam_ai_logo.png`; }
-      else {
-        const p = img.parentElement; if (!p) return; img.remove();
-        const fb = document.createElement("div");
-        fb.className = fileName === "logo.png" ? "logo-fallback" : "media-fallback";
-        fb.textContent = fallbackText || "S"; p.appendChild(fb);
-      }
+      clearTimeout(window.__tt); window.__tt = setTimeout(() => { el.hidden = true; }, 3200);
     };
+    window.addEventListener("error", (e) => { if (e?.message) toast("Info : " + String(e.message).slice(0, 80)); });
 
-    function switchTab(tab) {
-      state.tab = tab;
-      document.querySelectorAll(".tab-panel").forEach((p) => { p.hidden = p.dataset.tab !== tab; });
-      document.querySelectorAll(".nav-item").forEach((b) => { b.classList.toggle("active", b.dataset.tab === tab); });
-      if ($("backBtn")) $("backBtn").hidden = true;
-      if ($("chatFab")) $("chatFab").hidden = (tab !== "home");
-      updateHeader(); if (tab === "news" && !state.newsLoaded) loadLiveNews();
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-    function updateHeader() {
-      const l = TAB_LABELS[state.appLang] || TAB_LABELS.fr;
-      const titles = { home: "SAM AI", translate: l.translate, learn: l.learn, news: l.news, profile: l.profile };
-      if ($("pageTitle")) $("pageTitle").textContent = titles[state.tab] || "SAM AI";
-      if ($("pageSubtitle")) $("pageSubtitle").textContent = l.sub;
-      document.querySelectorAll(".nav-item").forEach((btn) => { const lbl = btn.querySelector(".nav-label"); if (lbl && l[btn.dataset.tab]) lbl.textContent = l[btn.dataset.tab]; });
+    function findFirebaseConfig(mod) {
+      if (!mod) return null;
+      const ok = (o) => o && typeof o === "object" && o.apiKey && o.projectId && o.authDomain;
+      if (ok(mod.firebaseConfig)) return mod.firebaseConfig;
+      if (ok(mod.FIREBASE_CONFIG)) return mod.FIREBASE_CONFIG;
+      if (ok(mod.default)) return mod.default;
+      for (const k of Object.keys(mod)) if (ok(mod[k])) return mod[k];
+      return null;
     }
 
-    function renderCarouselSection({ lang, cats, selectedCat, items, idx, catElId, cardElId, counterElId, dotsElId, dotColor, onCat, onStep }) {
-      const catEl = $(catElId);
-      if (catEl) {
-        catEl.innerHTML = cats.map((c) => `<button type="button" class="chip ${c === selectedCat ? "active" : ""}" data-cat="${esc(c)}">${c === selectedCat ? "✓ " : ""}${esc(c)}</button>`).join("");
-        catEl.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => onCat(b.dataset.cat)));
-      }
-      const filtered = items.filter((it) => selectedCat === cats[0] || it.cat === selectedCat);
-      const safeIdx = filtered.length ? ((idx % filtered.length) + filtered.length) % filtered.length : 0;
-      const item = filtered[safeIdx], cardEl = $(cardElId);
-      if (cardEl && item) {
-        cardEl.innerHTML = `
-          <div class="showcase-card" data-id="${esc(item.id)}">
-            <img src="./${esc(item.img)}" alt="${esc(item.fr)}" onerror="window.__samImgFallback(this, '${esc(item.img)}', '${esc(item.emoji)}')" />
-            <div class="showcase-overlay">
-              <div><span class="showcase-badge">${esc(lang)} • ${esc(item.cat)}</span><div class="showcase-word">${esc(item.word)}</div><div class="showcase-sub">[${esc(item.pron)}] • ${esc(item.fr)}</div></div>
-              <button type="button" class="showcase-audio" aria-label="Écouter">🔊</button>
-            </div>
-          </div>`;
-        const wrap = cardEl.querySelector(".showcase-card");
-        wrap.addEventListener("click", (e) => { if (e.target.closest(".showcase-audio")) { e.stopPropagation(); speakText(item.fr, "fr-FR"); return; } openWordModal(item, lang); });
-        let sx = 0;
-        wrap.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
-        wrap.addEventListener("touchend", (e) => { const dx = e.changedTouches[0].clientX - sx; if (dx > 40) onStep(-1); else if (dx < -40) onStep(1); }, { passive: true });
-      }
-      if ($(counterElId)) $(counterElId).textContent = `${lang} : ${filtered.length ? safeIdx + 1 : 0} / ${filtered.length}`;
-      const dotsEl = $(dotsElId);
-      if (dotsEl) {
-        const max = 6, start = Math.max(0, safeIdx - 2), end = Math.min(filtered.length, start + max);
-        let html = "";
-        for (let i = start; i < end; i++) html += `<span class="dot ${i === safeIdx ? "active" : ""}" style="${i === safeIdx ? `background:${dotColor}` : ""}"></span>`;
-        dotsEl.innerHTML = html;
-      }
-    }
-    function renderHome() {
-      renderCarouselSection({
-        lang: "Mooré", cats: MOORE_CATS, selectedCat: state.mooreCat, items: MOORE_ITEMS, idx: state.mooreIdx,
-        catElId: "mooreCategories", cardElId: "mooreShowcase", counterElId: "mooreCounter", dotsElId: "mooreDots", dotColor: "#FF3B1D",
-        onCat: (c) => { state.mooreCat = c; state.mooreIdx = 0; renderHome(); }, onStep: (d) => { state.mooreIdx += d; renderHome(); }
-      });
-      renderCarouselSection({
-        lang: "Dioula", cats: DIOULA_CATS, selectedCat: state.dioulaCat, items: DIOULA_ITEMS, idx: state.dioulaIdx,
-        catElId: "dioulaCategories", cardElId: "dioulaShowcase", counterElId: "dioulaCounter", dotsElId: "dioulaDots", dotColor: "#00897B",
-        onCat: (c) => { state.dioulaCat = c; state.dioulaIdx = 0; renderHome(); }, onStep: (d) => { state.dioulaIdx += d; renderHome(); }
-      });
-    }
-    function openWordModal(item, lang) {
-      $("wordModalImgWrap").innerHTML = `<img src="./${esc(item.img)}" alt="${esc(item.fr)}" onerror="window.__samImgFallback(this, '${esc(item.img)}', '${esc(item.emoji)}')" />`;
-      $("wordModalTitle").textContent = item.word; $("wordModalPron").textContent = `${lang} • [${item.pron}]`;
-      $("wordModalFr").textContent = item.fr; $("wordModalInfo").textContent = item.info || "";
-      $("wordModalListen").onclick = () => speakText(item.fr, "fr-FR");
-      $("wordModalAsk").onclick = () => { $("wordModal").hidden = true; openChat(); $("chatInput").value = `Explique le mot ${lang} "${item.word}" (${item.fr}) avec 2 exemples.`; sendChatMessage(); };
-      $("wordModal").hidden = false;
-    }
-    function renderSpecialChars() {
-      const src = $("srcLang")?.value || "Mooré", tgt = $("tgtLang")?.value || "Français";
-      const active = SPECIAL_CHARS[src] ? src : SPECIAL_CHARS[tgt] ? tgt : null;
-      const bar = $("specialCharsBar"), lbl = $("specialCharsLabel"); if (!bar || !lbl) return;
-      if (!active) { bar.innerHTML = ""; lbl.hidden = true; return; }
-      lbl.hidden = false; lbl.textContent = `Caractères spéciaux ${active} :`;
-      bar.innerHTML = SPECIAL_CHARS[active].map((ch) => `<button type="button" class="char-btn" data-ch="${esc(ch)}">${esc(ch)}</button>`).join("");
-      bar.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-        const ta = $("transInput"); if (!ta) return;
-        const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? ta.value.length;
-        ta.value = ta.value.slice(0, s) + b.dataset.ch + ta.value.slice(e); ta.focus(); ta.setSelectionRange(s + 1, s + 1);
-      }));
-    }
-    function renderRecentTranslations() {
-      const box = $("recentTransList"); if (!box) return;
-      if (!state.recentTranslations.length) { box.innerHTML = `<div class="muted small">Aucune traduction enregistrée.</div>`; return; }
-      box.innerHTML = state.recentTranslations.slice(0, 8).map((r) => `
-        <div class="history-item"><div class="history-meta">${esc(r.src)} → ${esc(r.tgt)}</div><div class="history-src">${esc(r.input)}</div><div class="history-res">${renderMd(r.output)}</div></div>`).join("");
-    }
-    function renderDictionary() {
-      const q = ($("dictSearch")?.value || "").trim().toLowerCase();
-      const combined = [...MOORE_ITEMS.map((i) => ({ ...i, lang: "Mooré" })), ...DIOULA_ITEMS.map((i) => ({ ...i, lang: "Dioula" }))]
-        .filter((i) => !q || i.word.toLowerCase().includes(q) || i.fr.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q));
-      const box = $("dictList"); if (!box) return;
-      box.innerHTML = combined.map((i) => `
-        <div class="dict-row"><div class="dict-thumb"><img src="./${esc(i.img)}" alt="${esc(i.fr)}" loading="lazy" onerror="window.__samImgFallback(this, '${esc(i.img)}', '${esc(i.emoji)}')" /></div>
-        <div class="dict-info"><div class="dict-top"><strong>${esc(i.word)}</strong> <span class="badge">${esc(i.lang)}</span></div><div class="small muted">[${esc(i.pron)}] • ${esc(i.fr)}</div></div></div>`).join("");
-    }
-    async function runTranslation() {
-      const input = ($("transInput")?.value || "").trim(); if (!input) { toast("Saisissez un texte."); return; }
-      const src = $("srcLang").value, tgt = $("tgtLang").value, out = $("transOutput");
-      out.textContent = "Traduction rapide…";
-      try {
-        const text = await callGemini({
-          fast: true, maxTokens: 220,
-          systemInstruction: `Traduis immédiatement de ${src} vers ${tgt} (langues du Burkina Faso). Format strict et très court :\nTraduction\n[prononciation]`,
-          prompt: input, onChunk: (p) => { out.innerHTML = renderMd(p); }
-        });
-        out.innerHTML = renderMd(text);
-        state.lastTranslation = { src, tgt, input, output: text };
-        state.recentTranslations.unshift({ src, tgt, input, output: text, ts: Date.now() });
-        state.recentTranslations = state.recentTranslations.slice(0, 20);
-        localStorage.setItem("sam_recent_trans", JSON.stringify(state.recentTranslations)); renderRecentTranslations();
-      } catch (err) { out.textContent = `Erreur : ${err.message}`; }
-    }
-    function renderLearn() {
-      if ($("learnHub")) $("learnHub").hidden = state.quizActive;
-      if ($("activeQuizView")) $("activeQuizView").hidden = !state.quizActive;
-      if (state.quizActive) { renderActiveQuiz(); return; }
-      const chips = $("learnLangChips"); if (chips) chips.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.learnLang));
-      const level = Math.floor(state.learnedWords / 10) + 1, pct = Math.max(10, ((state.learnedWords % 10) / 10) * 100);
-      if ($("progLangLabel")) $("progLangLabel").textContent = `PROGRESSION EN ${state.learnLang.toUpperCase()}`;
-      if ($("progLevel")) $("progLevel").textContent = `Niveau ${level}`;
-      if ($("progBarFill")) $("progBarFill").style.width = `${pct}%`;
-      if ($("progWords")) $("progWords").textContent = `${state.learnedWords} mots maîtrisés`;
-      if ($("progScore")) $("progScore").textContent = `${state.totalScore}`;
-      if ($("quizCardTitle")) $("quizCardTitle").textContent = `Grand Défi Quiz • ${state.learnLang}`;
-      const qCats = $("quizCatChips");
-      if (qCats) {
-        qCats.innerHTML = QUIZ_CATEGORIES.map((c) => `<button type="button" class="chip ${c.id === state.quizCat ? "active" : ""}" data-qcat="${esc(c.id)}">${c.icon} ${esc(c.label)}</button>`).join("");
-        qCats.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.quizCat = b.dataset.qcat; renderLearn(); }));
-      }
-      const fmt = $("quizFormatRow"); if (fmt) fmt.querySelectorAll("button").forEach((b) => b.classList.toggle("active", Number(b.dataset.count) === state.quizCount));
-      if ($("startQuizBtn")) $("startQuizBtn").textContent = `▶ Lancer le Vrai Quiz (${state.quizCount} questions)`;
-      const lBox = $("lessonsList");
-      if (lBox) {
-        lBox.innerHTML = LESSON_LEVELS.map((l) => `
-          <button type="button" class="lesson-row" data-lvl="${esc(l.id)}"><div class="lesson-ico">${l.icon}</div><div style="flex:1"><div class="lesson-title">${esc(l.title)}</div><div class="small muted">${esc(l.sub)}</div></div><span class="arrow">→</span></button>`).join("");
-        lBox.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { const lv = LESSON_LEVELS.find((x) => x.id === b.dataset.lvl); if (lv) loadLesson(lv); }));
-      }
-      const pBox = $("personalitiesList");
-      if (pBox) {
-        pBox.innerHTML = PERSONALITIES.map((p) => `
-          <button type="button" class="person-card" data-name="${esc(p.name)}"><div class="person-avatar"><img src="./${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="window.__samImgFallback(this, '${esc(p.img)}', '${esc(p.initials)}')" /></div>
-          <div class="person-meta"><div class="person-name">${esc(p.name)}</div><span class="pill-inline">${esc(p.role)}</span></div></button>`).join("");
-        pBox.querySelectorAll("button").forEach((c) => c.addEventListener("click", () => { openChat(); $("chatInput").value = `Présente brièvement ${c.dataset.name} et son rôle pour le Burkina Faso.`; sendChatMessage(); }));
-      }
-    }
-    function startQuizSession() {
-      const bank = BUILTIN_QUIZ[state.learnLang] || BUILTIN_QUIZ["Mooré"];
-      const filtered = state.quizCat === "all" ? bank : bank.filter((q) => q.cat === state.quizCat);
-      const pool = filtered.length >= 3 ? filtered : bank, qs = [];
-      for (let i = 0; i < Math.min(state.quizCount, 15); i++) qs.push(pool[i % pool.length]);
-      state.quizQuestions = qs; state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = false; state.quizActive = true; renderLearn();
-    }
-    function renderActiveQuiz() {
-      const box = $("quizArea"); if (!box) return;
-      if (state.quizIndex >= state.quizQuestions.length) {
-        state.totalScore += state.quizScore * 10; state.learnedWords += state.quizScore;
-        localStorage.setItem("sam_quiz_total", String(state.totalScore)); localStorage.setItem("sam_learned_words", String(state.learnedWords));
-        box.innerHTML = `<div class="quiz-result"><div class="quiz-score">${state.quizScore} / ${state.quizQuestions.length}</div><div class="muted small">Bravo ! +${state.quizScore * 10} pts en ${esc(state.learnLang)}.</div>
-          <div class="btn-row" style="margin-top:12px"><button type="button" class="btn-outline" id="quizBackHubBtn">Retour</button><button type="button" class="btn-primary" id="quizRetryBtn">Recommencer</button></div></div>`;
-        on("quizBackHubBtn", "click", () => { state.quizActive = false; renderLearn(); }); on("quizRetryBtn", "click", startQuizSession); return;
-      }
-      const q = state.quizQuestions[state.quizIndex];
-      box.innerHTML = `<div class="quiz-progress">Question ${state.quizIndex + 1} / ${state.quizQuestions.length} • Score : ${state.quizScore}</div><div class="quiz-question">${esc(q.q)}</div>
-        <div class="quiz-options">${q.options.map((opt, idx) => `<button type="button" class="quiz-opt" data-idx="${idx}">${esc(opt)}</button>`).join("")}</div>
-        <div class="quiz-exp" id="quizExp" hidden></div><button type="button" class="btn-primary" id="quizNextBtn" hidden style="margin-top:10px;width:100%">Question suivante →</button>`;
-      box.querySelectorAll(".quiz-opt").forEach((btn) => btn.addEventListener("click", () => {
-        if (state.quizAnswered) return; state.quizAnswered = true;
-        const picked = Number(btn.dataset.idx), ok = picked === Number(q.answer); if (ok) state.quizScore++;
-        box.querySelectorAll(".quiz-opt").forEach((b, i) => { if (i === Number(q.answer)) b.classList.add("correct"); else if (i === picked) b.classList.add("wrong"); b.disabled = true; });
-        const exp = $("quizExp"); exp.textContent = (ok ? "Correct ! " : "Pas tout à fait. ") + (q.exp || ""); exp.hidden = false; $("quizNextBtn").hidden = false;
-      }));
-      on("quizNextBtn", "click", () => { state.quizIndex++; state.quizAnswered = false; renderActiveQuiz(); });
-    }
-    async function loadLesson(level) {
-      const out = $("lessonOutput"); if (!out) return;
-      out.hidden = false; out.textContent = `Chargement du module « ${level.title} » en ${state.learnLang}…`;
-      try {
-        const text = await callGemini({
-          fast: true, maxTokens: 480,
-          systemInstruction: `Tu es un professeur de ${state.learnLang} (Burkina Faso). Donne 5 expressions utiles (${level.title}) avec prononciation phonétique et traduction française, puis 1 court dialogue.`,
-          prompt: `Leçon ${level.title} en ${state.learnLang}.`, onChunk: (p) => { out.innerHTML = renderMd(p); }
-        });
-        out.innerHTML = renderMd(text);
-      } catch (err) { out.textContent = `Erreur : ${err.message}`; }
-    }
-    async function fetchRssViaJson(feedUrl, sourceName) {
-      try {
-        const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`); if (!r.ok) return [];
-        const data = await r.json(); if (!Array.isArray(data?.items)) return [];
-        return data.items.slice(0, 6).map((it) => ({
-          source: sourceName, title: stripHtml(it.title), desc: stripHtml(it.description || it.content).slice(0, 140),
-          link: it.link || "", date: it.pubDate ? new Date(it.pubDate).toLocaleDateString("fr-FR") : ""
-        })).filter((a) => a.title && a.link);
-      } catch { return []; }
-    }
-    async function fetchWpPosts(apiUrl, sourceName) {
-      try {
-        const r = await fetch(apiUrl); if (!r.ok) return [];
-        const arr = await r.json(); if (!Array.isArray(arr)) return [];
-        return arr.slice(0, 6).map((p) => ({
-          source: sourceName, title: stripHtml(p?.title?.rendered), desc: stripHtml(p?.excerpt?.rendered).slice(0, 140),
-          link: p?.link || "", date: p?.date ? new Date(p.date).toLocaleDateString("fr-FR") : ""
-        })).filter((a) => a.title && a.link);
-      } catch { return []; }
-    }
-    async function loadLiveNews(force = false) {
-      if (state.newsLoading || (state.newsLoaded && !force)) return;
-      state.newsLoading = true;
-      if ($("newsArticlesList")) $("newsArticlesList").innerHTML = `<div class="muted small">Chargement des dépêches en direct…</div>`;
-      try {
-        const results = await Promise.all([
-          fetchWpPosts("https://www.aib.media/wp-json/wp/v2/posts?_embed&per_page=6", "AIB"),
-          fetchWpPosts("https://www.rtb.bf/wp-json/wp/v2/posts?_embed&per_page=6", "RTB"),
-          fetchRssViaJson("https://news.google.com/rss/search?q=(site:aib.media+OR+site:rtb.bf+OR+site:lefaso.net+OR+site:burkina24.com)+when:7d&hl=fr&gl=BF&ceid=BF:fr", "Burkina Direct"),
-          fetchRssViaJson("https://www.rfi.fr/fr/rss", "RFI"),
-          fetchRssViaJson("https://www.france24.com/fr/rss", "France 24")
-        ]);
-        const seen = new Set();
-        state.newsArticles = results.flat().filter((a) => { const k = a.title.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-        state.newsLoaded = true; renderNewsArticles();
-      } finally { state.newsLoading = false; }
-    }
-    function renderNewsArticles() {
-      const fRow = $("newsSourceFilters"), sources = ["Tout", "AIB", "RTB", "Burkina Direct", "RFI", "France 24"];
-      if (fRow) {
-        fRow.innerHTML = sources.map((s) => `<button type="button" class="chip ${s === state.newsSourceFilter ? "active" : ""}" data-src="${esc(s)}">${esc(s)}</button>`).join("");
-        fRow.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.newsSourceFilter = b.dataset.src; renderNewsArticles(); }));
-      }
-      const box = $("newsArticlesList"); if (!box) return;
-      const list = state.newsArticles.filter((a) => state.newsSourceFilter === "Tout" || a.source === state.newsSourceFilter);
-      if (!list.length) { box.innerHTML = `<div class="card small muted">Aucune dépêche trouvée pour cette source. Appuyez sur ↻ Actualiser ou ouvrez AIB / RTB ci-dessus.</div>`; return; }
-      box.innerHTML = list.map((a, idx) => `
-        <article class="news-item"><div class="news-meta"><span class="badge">${esc(a.source)}</span><span class="small muted">${esc(a.date)}</span></div>
-        <div class="news-title">${esc(a.title)}</div>${a.desc ? `<div class="small muted news-desc">${esc(a.desc)}…</div>` : ""}
-        <div class="btn-row" style="margin-top:8px"><a class="btn-outline btn-sm" href="${esc(a.link)}" target="_blank" rel="noopener">Lire →</a><button type="button" class="btn-primary btn-sm" data-sum="${idx}">Résumer IA</button></div></article>`).join("");
-      box.querySelectorAll("[data-sum]").forEach((btn) => btn.addEventListener("click", () => {
-        const a = list[Number(btn.dataset.sum)]; if (!a) return;
-        openChat(); $("chatInput").value = `Résume en 3 points cet article (${a.source}) : ${a.title}. ${a.desc}`; sendChatMessage();
-      }));
-    }
-    function renderChat() {
-      const list = $("chatMessages"); if (!list) return;
-      if (!state.chatMessages.length) { list.innerHTML = `<div class="chat-empty">Bonjour ! Posez-moi une question ou lancez un appel vocal 📞 / vidéo 📹.</div>`; return; }
-      list.innerHTML = state.chatMessages.map((m) => `<div class="chat-bubble ${m.role === "user" ? "is-user" : "is-bot"}">${m.role === "user" ? esc(m.text) : renderMd(m.text)}</div>`).join("");
-      list.scrollTop = list.scrollHeight;
-    }
-    function openChat() { if ($("chatModal")) $("chatModal").hidden = false; renderChat(); }
-    async function sendChatMessage() {
-      const input = $("chatInput"), text = (input?.value || "").trim(); if (!text || state.isBusy) return;
-      state.isBusy = true; input.value = "";
-      const history = state.chatMessages.slice(-6);
-      state.chatMessages.push({ role: "user", text });
-      const botMsg = { role: "assistant", text: "…" }; state.chatMessages.push(botMsg); renderChat();
-      try {
-        const full = await callGemini({
-          fast: true, maxTokens: 512,
-          systemInstruction: "Tu es Sam AI, assistant intelligent du Burkina Faso (français, mooré, dioula, haoussa, anglais). Réponds clairement et directement.",
-          history, prompt: text, onChunk: (p) => { botMsg.text = p; renderChat(); }
-        });
-        botMsg.text = full; localStorage.setItem("sam_chat_history", JSON.stringify(state.chatMessages.slice(-30)));
-      } catch (err) { botMsg.text = `Erreur : ${err.message}`; } finally { state.isBusy = false; renderChat(); }
-    }
-    function renderFavorites() {
-      const box = $("favoritesList"); if (!box) return;
-      if (!state.favorites.length) { box.innerHTML = `<div class="muted small">Aucun favori enregistré.</div>`; return; }
-      box.innerHTML = state.favorites.map((f, i) => `
-        <div class="history-item"><div class="history-meta">${esc(f.src)} → ${esc(f.tgt)}</div><div class="history-src">${esc(f.input)}</div><div class="history-res">${renderMd(f.output)}</div>
-        <button type="button" class="text-btn" data-del="${i}">Retirer</button></div>`).join("");
-      box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
-        state.favorites.splice(Number(b.dataset.del), 1); localStorage.setItem("sam_favorites", JSON.stringify(state.favorites)); renderFavorites();
-      }));
-    }
-
-    function bindEvents() {
-      document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-      on("profileBtn", "click", () => switchTab("profile"));
-      on("infoBtn", "click", () => toast(`Sam AI v${APP_VERSION}`));
-      on("chatFab", "click", openChat);
-      on("chatVoiceCallBtn", "click", () => startCall("voice"));
-      on("chatVideoCallBtn", "click", () => startCall("video"));
-      on("chatCloseBtn", "click", () => { $("chatModal").hidden = true; });
-      on("chatSendBtn", "click", sendChatMessage);
-      on("chatMicBtn", "click", () => startDictation($("chatInput")));
-      on("chatInput", "keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChatMessage(); } });
-      on("wordModalClose", "click", () => { $("wordModal").hidden = true; });
-
-      on("callHangupBtn", "click", endCall);
-      on("callMuteBtn", "click", () => {
-        state.call.muted = !state.call.muted;
-        if ($("callMuteBtn")) { $("callMuteBtn").textContent = state.call.muted ? "🔇" : "🎤"; $("callMuteBtn").classList.toggle("is-muted", state.call.muted); }
-        if (state.call.muted) { stopCallRecognition(); setCallStatus("Micro coupé", "neutral", false); } else listenCallTurn();
-      });
-      on("callCamBtn", "click", async () => { if (state.call.camOn) stopCallCamera(); else await startCallCamera(); });
-      on("callFlipBtn", "click", async () => { state.call.facingMode = state.call.facingMode === "user" ? "environment" : "user"; if (state.call.camOn) await startCallCamera(); });
-      on("callLookBtn", "click", () => {
-        const b64 = captureVideoFrameBase64(); if (!b64) { toast("Activez la caméra d'abord."); return; }
-        handleCallPrompt("Décris brièvement en français ce que tu vois sur cette image.", b64);
-      });
-      on("callSpeakBtn", "click", () => {
-        if (state.call.speaking) { window.speechSynthesis?.cancel?.(); state.call.speaking = false; }
-        state.call.muted = false;
-        if ($("callMuteBtn")) { $("callMuteBtn").textContent = "🎤"; $("callMuteBtn").classList.remove("is-muted"); }
-        listenCallTurn();
-      });
-      on("callTextSendBtn", "click", () => { const t = ($("callTextInput")?.value || "").trim(); if (!t) return; $("callTextInput").value = ""; handleCallPrompt(t); });
-      on("callTextInput", "keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("callTextSendBtn")?.click(); } });
-
-      on("moorePrev", "click", () => { state.mooreIdx--; renderHome(); }); on("mooreNext", "click", () => { state.mooreIdx++; renderHome(); });
-      on("dioulaPrev", "click", () => { state.dioulaIdx--; renderHome(); }); on("dioulaNext", "click", () => { state.dioulaIdx++; renderHome(); });
-
-      const transModeTabs = $("transModeTabs");
-      if (transModeTabs) transModeTabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-        state.transMode = b.dataset.mode; transModeTabs.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-        $("directTransPane").hidden = state.transMode !== "direct"; $("dictTransPane").hidden = state.transMode !== "dict";
-        if (state.transMode === "dict") renderDictionary();
-      }));
-      const srcSel = $("srcLang"), tgtSel = $("tgtLang");
-      if (srcSel && tgtSel) {
-        srcSel.innerHTML = LANGUAGES.map((l) => `<option ${l === "Français" ? "selected" : ""}>${esc(l)}</option>`).join("");
-        tgtSel.innerHTML = LANGUAGES.map((l) => `<option ${l === "Mooré" ? "selected" : ""}>${esc(l)}</option>`).join("");
-        srcSel.onchange = renderSpecialChars; tgtSel.onchange = renderSpecialChars;
-        on("swapLangsBtn", "click", () => { const t = srcSel.value; srcSel.value = tgtSel.value; tgtSel.value = t; renderSpecialChars(); });
-      }
-      on("transMicBtn", "click", () => startDictation($("transInput")));
-      on("transClearBtn", "click", () => { $("transInput").value = ""; $("transOutput").textContent = "La traduction s'affichera ici."; });
-      on("transGoBtn", "click", runTranslation);
-      on("transListenBtn", "click", () => speakText($("transOutput").textContent, "fr-FR"));
-      on("transCopyBtn", "click", async () => { try { await navigator.clipboard.writeText($("transOutput").textContent); toast("Copié !"); } catch {} });
-      on("transFavBtn", "click", () => {
-        if (!state.lastTranslation) { toast("Aucune traduction."); return; }
-        state.favorites.unshift(state.lastTranslation); state.favorites = state.favorites.slice(0, 30);
-        localStorage.setItem("sam_favorites", JSON.stringify(state.favorites)); renderFavorites(); toast("Ajouté aux favoris !");
-      });
-      on("dictSearch", "input", renderDictionary);
-
-      const learnChips = $("learnLangChips");
-      if (learnChips) learnChips.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.learnLang = b.dataset.lang; $("lessonOutput").hidden = true; renderLearn(); }));
-      const fmt = $("quizFormatRow"); if (fmt) fmt.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.quizCount = Number(b.dataset.count); renderLearn(); }));
-      on("heroQuizBtn", "click", startQuizSession); on("startQuizBtn", "click", startQuizSession);
-      on("exitQuizBtn", "click", () => { state.quizActive = false; renderLearn(); });
-      on("newsRefreshBtn", "click", () => loadLiveNews(true));
-
-      on("darkModeToggle", "change", (e) => { state.darkMode = e.target.checked; localStorage.setItem("sam_dark", state.darkMode ? "1" : "0"); applyTheme(); });
-      const langSel = $("appLangSelect"); if (langSel) { langSel.value = state.appLang; langSel.onchange = (e) => { state.appLang = e.target.value; localStorage.setItem("sam_app_lang", state.appLang); updateHeader(); }; }
-
-      on("googleSignInBtn", "click", async () => {
-        if (!auth || !googleProvider) { showAuthMessage("Config Firebase introuvable.", true); return; }
-        try { showAuthMessage("Connexion Google…"); await signInWithPopup(auth, googleProvider); showAuthMessage("Connecté !"); }
-        catch (err) {
-          if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") { await signInWithRedirect(auth, googleProvider); return; }
-          showAuthMessage(formatAuthError(err), true);
+    function wireImgFallback(imgEl, file, emoji = "🇧🇫") {
+      if (!imgEl) return;
+      imgEl.addEventListener("error", () => {
+        const s = Number(imgEl.dataset.step || 0);
+        if (s === 0) { imgEl.dataset.step = "1"; imgEl.src = "./images/" + file; }
+        else if (s === 1 && file === "logo.png") { imgEl.dataset.step = "2"; imgEl.src = "./sam_ai_logo.png"; }
+        else {
+          imgEl.style.display = "none";
+          const sp = document.createElement("span");
+          sp.className = "img-fb";
+          sp.textContent = emoji;
+          imgEl.parentNode?.appendChild(sp);
         }
       });
-      on("emailLoginBtn", "click", async () => {
-        if (!auth) { showAuthMessage("Config Firebase introuvable.", true); return; }
-        const email = ($("emailInput").value || "").trim(), pass = $("passwordInput").value || "";
-        if (!email || !pass) { showAuthMessage("Entrez e-mail et mot de passe.", true); return; }
-        try { showAuthMessage("Connexion…"); await signInWithEmailAndPassword(auth, email, pass); showAuthMessage("Connecté !"); }
-        catch (err) { showAuthMessage(formatAuthError(err), true); }
-      });
-      on("emailSignupBtn", "click", async () => {
-        if (!auth) { showAuthMessage("Config Firebase introuvable.", true); return; }
-        const email = ($("emailInput").value || "").trim(), pass = $("passwordInput").value || "";
-        if (!email || pass.length < 6) { showAuthMessage("E-mail valide et 6+ caractères requis.", true); return; }
-        try { showAuthMessage("Création…"); await createUserWithEmailAndPassword(auth, email, pass); showAuthMessage("Compte créé !"); }
-        catch (err) { showAuthMessage(formatAuthError(err), true); }
-      });
-      on("signOutBtn", "click", async () => { if (!auth) return; await signOut(auth); showAuthMessage("Déconnecté."); });
     }
 
-    async function initFirebase() {
-      try { CFG = await import("./config.js"); } catch { showAuthMessage("Fichier config.js manquant.", true); return; }
-      PROXY_BASE = String(CFG.PROXY_BASE_URL || CFG.SAM_AI_PROXY_URL || CFG.CONFIG?.PROXY_BASE_URL || DEFAULT_PROXY_BASE).replace(/\/+$/, "");
-      const fbConfig = findFirebaseConfig(CFG); if (!fbConfig) { showAuthMessage("Config Firebase introuvable.", true); return; }
+    // Call avatar fallback chain
+    const callImgEl = $("callAvatarImg");
+    if (callImgEl) {
+      callImgEl.addEventListener("error", () => {
+        if (simliFirstVideo) return;
+        const fb = Number(callImgEl.dataset.fb || 0);
+        const file = (callImgEl.getAttribute("src") || "").replace(/^\.\/(images\/)?/, "");
+        if (fb === 0 && file) {
+          callImgEl.dataset.fb = "1";
+          callImgEl.src = "./images/" + file;
+        } else {
+          callImgEl.dataset.fb = "done";
+          callImgEl.style.display = "none";
+          const svg = $("callAvatarFallbackSvg");
+          if (svg) svg.style.display = "flex";
+        }
+      });
+    }
+
+    wireImgFallback($("authLogoImg"), "logo.png", "S");
+    wireImgFallback($("topLogoImg"), "logo.png", "S");
+
+    let auth = null, currentUser = null, activeTab = "home";
+    let mooreCat = "Toutes", mooreIdx = 0;
+    let dioulaCat = "Tous", dioulaIdx = 0, dioulaAuto = null;
+    let learnLang = "Mooré", quizCat = "Tous", quizCount = 5, quizActive = null;
+    let chatHistory = [];
+    let newsArticles = [], newsFilter = "ALL", newsLastCheck = 0, newsLoading = false, newsAutoTimer = null, newsPruneTimer = null;
+
+    // Simli & Call state
+    let callOpen = false, callMode = "voice", callTimerInt = null, callSeconds = 0;
+    let callMuted = false, callFacing = "user", callStream = null, callBusy = false, callRec = null, callHistory = [];
+    let simliPc = null, simliWs = null, simliConnected = false, simliFirstVideo = false;
+    let simliKeepaliveInt = null, simliStopFlag = false, simliSpeakEndAt = 0, simliTtsOk = true;
+
+    function speakText(text) {
       try {
-        const app = getApps().length ? getApps()[0] : initializeApp(fbConfig);
-        auth = getAuth(app); googleProvider = new GoogleAuthProvider();
-        googleProvider.setCustomParameters({ prompt: "select_account" });
-        getRedirectResult(auth).catch((e) => { if (e) showAuthMessage(formatAuthError(e), true); });
-        onAuthStateChanged(auth, (u) => { state.user = u; updateAuthUI(); });
-      } catch (e) { showAuthMessage(formatAuthError(e), true); }
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text || "").replace(/\*\*/g, ""));
+        u.lang = "fr-FR"; u.rate = 1.02;
+        const vs = speechSynthesis.getVoices() || [];
+        const best = vs.find((v) => /fr/i.test(v.lang) && /Amelie|Thomas|Audrey|Marie|Enhanced|Premium/i.test(v.name))
+          || vs.find((v) => /^fr-FR/i.test(v.lang)) || vs.find((v) => /^fr/i.test(v.lang));
+        if (best) u.voice = best;
+        speechSynthesis.speak(u);
+      } catch {}
     }
 
-    setInterval(() => {
-      if (state.tab === "home" && $("wordModal").hidden && $("chatModal").hidden && $("callModal").hidden) {
-        state.mooreIdx++; state.dioulaIdx++; renderHome();
-      }
-    }, 4500);
+    function readJson(k, fb) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? fb; } catch { return fb; } }
+    function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
-    applyTheme(); bindEvents(); switchTab("home");
-    renderHome(); renderSpecialChars(); renderRecentTranslations();
-    renderLearn(); renderFavorites(); updateAuthUI(); initFirebase();
-  </script>
-</body>
-</html>
+    async function getIdToken(force = false) {
+      if (!auth?.currentUser) return "";
+      return await auth.currentUser.getIdToken(force);
+    }
+
+    async function proxyFetch(path, opts = {}, timeoutMs = 15000) {
+      const token = await getIdToken(false);
+      if (!token) throw new Error("Non connecté");
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        let r = await fetch(PROXY_BASE + path, {
+          ...opts, signal: ctrl.signal,
+          headers: { ...(opts.headers || {}), Authorization: "Bearer " + token }
+        });
+        if (r.status === 401) {
+          const t2 = await getIdToken(true);
+          r = await fetch(PROXY_BASE + path, {
+            ...opts, signal: ctrl.signal,
+            headers: { ...(opts.headers || {}), Authorization: "Bearer " + t2 }
+          });
+        }
+        return r;
+      } finally { clearTimeout(tid); }
+    }
+
+    function thinkingCfg(model) {
+      if (model.startsWith("gemini-3")) return { thinkingConfig: { thinkingLevel: "MINIMAL" } };
+      if (model.includes("2.5")) return { thinkingConfig: { thinkingBudget: 0 } };
+      return {};
+    }
+
+    async function generateFast(promptText, systemText = "", maxTokens = 240, models = FAST_MODELS, inlineImageB64 = "") {
+      let lastErr = null;
+      for (const m of models) {
+        try {
+          const parts = [];
+          if (inlineImageB64) parts.push({ inlineData: { mimeType: "image/jpeg", data: inlineImageB64 } });
+          parts.push({ text: promptText });
+          const body = {
+            contents: [{ role: "user", parts }],
+            generationConfig: { maxOutputTokens: maxTokens, temperature: 0.35, ...thinkingCfg(m) }
+          };
+          if (systemText) body.systemInstruction = { parts: [{ text: systemText }] };
+          const r = await proxyFetch(`/gemini/models/${m}:generateContent`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+          }, 12000);
+          if (!r.ok) { lastErr = new Error(`HTTP ${r.status}`); continue; }
+          const j = await r.json();
+          const txt = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+          if (txt) return txt;
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error("Réponse vide");
+    }
+
+    async function streamGemini(contents, systemText, onDelta, models = CHAT_MODELS) {
+      let lastErr = null;
+      for (const m of models) {
+        try {
+          const body = {
+            contents,
+            generationConfig: { maxOutputTokens: 700, temperature: 0.6, ...thinkingCfg(m) }
+          };
+          if (systemText) body.systemInstruction = { parts: [{ text: systemText }] };
+          const r = await proxyFetch(`/gemini/models/${m}:streamGenerateContent?alt=sse`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+          }, 22000);
+          if (!r.ok || !r.body) { lastErr = new Error(`HTTP ${r.status}`); continue; }
+          const reader = r.body.getReader();
+          const dec = new TextDecoder();
+          let buf = "", full = "";
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            const lines = buf.split("\n");
+            buf = lines.pop() || "";
+            for (const line of lines) {
+              if (!line.startsWith("data:")) continue;
+              const raw = line.slice(5).trim();
+              if (!raw || raw === "[DONE]") continue;
+              try {
+                const j = JSON.parse(raw);
+                const chunk = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+                if (chunk) { full += chunk; onDelta(full); }
+              } catch {}
+            }
+          }
+          if (full.trim()) return full.trim();
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error("Stream indisponible");
+    }
+
+    // --- TABS ---
+    const TAB_TITLES = { home: "Accueil", translate: "Traduire", learn: "Apprendre", news: "Actus AIB & RTB", profile: "Profil" };
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "view-" + tab; });
+      document.querySelectorAll(".tab-btn").forEach((b) => { b.classList.toggle("active", b.dataset.tab === tab); });
+      const tt = $("topTitle"); if (tt) tt.textContent = TAB_TITLES[tab] || "Sam AI";
+      const fab = $("chatFab"); if (fab) fab.hidden = tab !== "home";
+      if (tab === "news") {
+        pruneNewsCache();
+        renderNews();
+        refreshNews();
+      }
+      if (tab === "profile") renderProfile();
+    }
+    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    on("headerProfileBtn", "click", () => switchTab("profile"));
+    on("headerInfoBtn", "click", () => toast("Sam AI " + APP_VERSION));
+
+    // --- HOME CAROUSELS ---
+    function filteredMoore() { return mooreCat === "Toutes" ? MOORE_ITEMS : MOORE_ITEMS.filter((x) => x.cat === mooreCat); }
+    function filteredDioula() { return dioulaCat === "Tous" ? DIOULA_ITEMS : DIOULA_ITEMS.filter((x) => x.cat === dioulaCat); }
+
+    function renderCarousel(kind) {
+      const isM = kind === "moore";
+      const cats = isM ? MOORE_CATS : DIOULA_CATS;
+      const curCat = isM ? mooreCat : dioulaCat;
+      const items = isM ? filteredMoore() : filteredDioula();
+      let idx = isM ? mooreIdx : dioulaIdx;
+      if (!items.length) return;
+      idx = ((idx % items.length) + items.length) % items.length;
+      if (isM) mooreIdx = idx; else dioulaIdx = idx;
+      const it = items[idx];
+
+      const catBox = $(isM ? "mooreCats" : "dioulaCats");
+      if (catBox) {
+        catBox.innerHTML = cats.map((c) => `<button class="chip ${c === curCat ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+        catBox.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
+          if (isM) { mooreCat = btn.dataset.cat; mooreIdx = 0; } else { dioulaCat = btn.dataset.cat; dioulaIdx = 0; }
+          renderCarousel(kind);
+        }));
+      }
+      const cnt = $(isM ? "mooreCount" : "dioulaCount");
+      if (cnt) cnt.textContent = `${idx + 1} / ${items.length}`;
+
+      const card = $(isM ? "mooreCard" : "dioulaCard");
+      if (card) {
+        card.innerHTML = `
+          <img src="./${esc(it.file)}" alt="${esc(it.word)}" />
+          <div class="showcase-grad"></div>
+          <button class="nav-arrow prev" aria-label="Précédent">‹</button>
+          <button class="nav-arrow next" aria-label="Suivant">›</button>
+          <div class="showcase-meta">
+            <div class="w">${esc(it.word)}</div>
+            <div class="f">${esc(it.fr)}</div>
+            <div class="p">Prononciation : ${esc(it.pron)}</div>
+          </div>
+          <button class="audio-fab" aria-label="Écouter">🔊</button>
+        `;
+        wireImgFallback(card.querySelector("img"), it.file, "🇧🇫");
+        card.querySelector(".prev").addEventListener("click", () => { if (isM) mooreIdx--; else dioulaIdx--; renderCarousel(kind); });
+        card.querySelector(".next").addEventListener("click", () => { if (isM) mooreIdx++; else dioulaIdx++; renderCarousel(kind); });
+        card.querySelector(".audio-fab").addEventListener("click", () => speakText(`${it.word}. ${it.fr}.`));
+        let sx = 0;
+        card.ontouchstart = (e) => { sx = e.touches[0].clientX; };
+        card.ontouchend = (e) => {
+          const dx = e.changedTouches[0].clientX - sx;
+          if (Math.abs(dx) > 40) { if (isM) mooreIdx += dx < 0 ? 1 : -1; else dioulaIdx += dx < 0 ? 1 : -1; renderCarousel(kind); }
+        };
+      }
+      const dots = $(isM ? "mooreDots" : "dioulaDots");
+      if (dots) {
+        dots.innerHTML = items.map((_, i) => `<button class="dot ${i === idx ? "active" : ""}" aria-label="${i + 1}"></button>`).join("");
+        dots.querySelectorAll(".dot").forEach((d, i) => d.addEventListener("click", () => {
+          if (isM) mooreIdx = i; else dioulaIdx = i; renderCarousel(kind);
+        }));
+      }
+    }
+
+    function startHomeAuto() {
+      if (dioulaAuto) clearInterval(dioulaAuto);
+      dioulaAuto = setInterval(() => {
+        if (activeTab === "home" && !callOpen && $("chatModal")?.hidden) { dioulaIdx++; renderCarousel("dioula"); }
+      }, 4500);
+    }
+
+    // --- TRANSLATE ---
+    function renderSpecBar() {
+      const src = $("srcLang")?.value || "Français";
+      const tgt = $("tgtLang")?.value || "Mooré";
+      const key = SPECIAL_CHARS[tgt] ? tgt : (SPECIAL_CHARS[src] ? src : "Mooré");
+      const lbl = $("specLabel"); if (lbl) lbl.textContent = `Caractères spéciaux ${key} :`;
+      const bar = $("specBar"); if (!bar) return;
+      bar.innerHTML = (SPECIAL_CHARS[key] || []).map((ch) => `<button class="spec-btn" type="button">${esc(ch)}</button>`).join("");
+      bar.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+        const inp = $("transInput"); if (!inp) return;
+        const s = inp.selectionStart ?? inp.value.length;
+        inp.value = inp.value.slice(0, s) + b.textContent + inp.value.slice(inp.selectionEnd ?? s);
+        inp.focus();
+      }));
+    }
+    on("srcLang", "change", renderSpecBar);
+    on("tgtLang", "change", renderSpecBar);
+    on("swapLangBtn", "click", () => {
+      const a = $("srcLang"), b = $("tgtLang");
+      if (a && b) { const t = a.value; a.value = b.value; b.value = t; renderSpecBar(); }
+    });
+    on("clearTransBtn", "click", () => { if ($("transInput")) $("transInput").value = ""; if ($("transResult")) $("transResult").textContent = "La traduction s'affichera ici."; });
+    on("dictateBtn", "click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast("Dictée non disponible sur ce navigateur.");
+      try {
+        const rec = new SR(); rec.lang = "fr-FR"; rec.interimResults = false;
+        rec.onresult = (e) => { if ($("transInput")) $("transInput").value = e.results[0][0].transcript; toast("Texte dicté"); };
+        rec.onerror = () => toast("Micro indisponible");
+        rec.start(); toast("Parlez maintenant…");
+      } catch { toast("Micro refusé"); }
+    });
+
+    function renderTransHistory() {
+      const box = $("transHistory"); if (!box) return;
+      const list = readJson(HISTORY_KEY, []);
+      if (!list.length) { box.innerHTML = `<div style="font-size:13px;color:var(--muted);">Aucune traduction récente.</div>`; return; }
+      box.innerHTML = list.slice(0, 10).map((h) => `
+        <div class="hist-item">
+          <div class="meta">${esc(h.src)} → ${esc(h.tgt)}</div>
+          <div>${esc(h.q)}</div>
+          <strong>${esc(h.a)}</strong>
+        </div>`).join("");
+    }
+
+    on("doTransBtn", "click", async () => {
+      const txt = ($("transInput")?.value || "").trim();
+      if (!txt) return toast("Écrivez un texte à traduire.");
+      const src = $("srcLang")?.value || "Français";
+      const tgt = $("tgtLang")?.value || "Mooré";
+      const resEl = $("transResult");
+      if (resEl) resEl.textContent = "Traduction rapide…";
+      try {
+        const out = await generateFast(
+          `Traduis de ${src} vers ${tgt} : "${txt}"`,
+          "Tu es un traducteur expert du Burkina Faso (Mooré, Dioula, Haoussa, Français, Anglais). Réponds UNIQUEMENT par la traduction directe et naturelle, sans explication ni astérisques.",
+          220, FAST_MODELS
+        );
+        if (resEl) resEl.textContent = out;
+        const list = readJson(HISTORY_KEY, []);
+        list.unshift({ src, tgt, q: txt, a: out, t: Date.now() });
+        writeJson(HISTORY_KEY, list.slice(0, 20));
+        renderTransHistory();
+      } catch (e) {
+        if (resEl) resEl.textContent = "Erreur : " + (e?.message || "réseau");
+      }
+    });
+    on("speakTransBtn", "click", () => speakText($("transResult")?.textContent || ""));
+    on("copyTransBtn", "click", async () => {
+      try { await navigator.clipboard.writeText($("transResult")?.textContent || ""); toast("Copié !"); }
+      catch { toast("Impossible de copier"); }
+    });
+    on("favTransBtn", "click", () => {
+      const q = ($("transInput")?.value || "").trim(), a = ($("transResult")?.textContent || "").trim();
+      if (!q || !a || a.includes("s'affichera")) return toast("Rien à sauvegarder.");
+      const favs = readJson(FAV_KEY, []);
+      favs.unshift({ q, a, t: Date.now() });
+      writeJson(FAV_KEY, favs.slice(0, 30));
+      toast("Ajouté aux favoris ⭐");
+    });
+
+    // --- LEARN / QUIZ ---
+    function getProg() { return readJson(PROGRESS_KEY, { score: 0, mastered: 0 }); }
+    function saveProg(p) { writeJson(PROGRESS_KEY, p); renderProg(); }
+    function renderProg() {
+      const p = getProg();
+      const lvl = 1 + Math.floor(p.score / 50);
+      const pct = Math.min(100, (p.score % 50) * 2 || (p.score > 0 ? 100 : 12));
+      if ($("progLevel")) $("progLevel").textContent = `Niveau ${lvl}`;
+      if ($("progFill")) $("progFill").style.width = `${pct}%`;
+      if ($("progText")) $("progText").textContent = `${p.mastered} mot(s) maîtrisé(s) • Score total : ${p.score}`;
+    }
+
+    function renderLearnControls() {
+      const lbox = $("learnLangChips");
+      if (lbox) {
+        lbox.innerHTML = ["Mooré", "Dioula", "Haoussa"].map((l) => `<button class="chip ${l === learnLang ? "active" : ""}" data-l="${l}">${l}</button>`).join("");
+        lbox.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { learnLang = b.dataset.l; renderLearnControls(); }));
+      }
+      if ($("quizTitle")) $("quizTitle").textContent = `Grand Défi Quiz • ${learnLang}`;
+      const cbox = $("quizCatChips");
+      if (cbox) {
+        cbox.innerHTML = QUIZ_CATEGORIES.map((c) => `<button class="chip ${c === quizCat ? "active" : ""}" data-c="${c}">${c}</button>`).join("");
+        cbox.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { quizCat = b.dataset.c; renderLearnControls(); }));
+      }
+      const fbox = $("quizFormatChips");
+      const formats = [{ n: 5, l: "⚡ Express (5)" }, { n: 10, l: "🎯 Défi (10)" }, { n: 15, l: "👑 Marathon (15)" }];
+      if (fbox) {
+        fbox.innerHTML = formats.map((f) => `<button class="chip ${f.n === quizCount ? "active" : ""}" data-n="${f.n}">${f.l}</button>`).join("");
+        fbox.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { quizCount = Number(b.dataset.n); renderLearnControls(); }));
+      }
+      const lmods = $("lessonModules");
+      if (lmods) {
+        lmods.innerHTML = LESSON_MODULES.map((m) => `
+          <button class="lesson-row" data-t="${esc(m.title)}">
+            <span class="lesson-ico">${m.icon}</span>
+            <span><strong style="display:block;font-size:14px;">${esc(m.level)} • ${esc(m.title)}</strong>
+            <span style="font-size:12px;color:var(--muted);">${esc(m.desc)}</span></span>
+          </button>`).join("");
+        lmods.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+          openChatWithPrompt(`Donne-moi une mini-leçon rapide et claire en ${learnLang} sur le thème : ${b.dataset.t} (4 expressions avec prononciation et traduction française).`);
+        }));
+      }
+      const pgrid = $("persGrid");
+      if (pgrid) {
+        pgrid.innerHTML = PERSONALITIES.map((p) => `
+          <div class="pers-card">
+            <div class="pers-img"><img src="./${esc(p.file)}" alt="${esc(p.name)}" /></div>
+            <div class="pers-info"><strong>${esc(p.name)}</strong><span>${esc(p.role)}</span></div>
+          </div>`).join("");
+        pgrid.querySelectorAll("img").forEach((img, i) => wireImgFallback(img, PERSONALITIES[i].file, "🇧🇫"));
+      }
+      renderProg();
+    }
+
+    function buildQuizQuestions() {
+      const pool = QUIZ_BANK[learnLang] || QUIZ_BANK["Mooré"];
+      let filtered = quizCat === "Tous" ? [...pool] : pool.filter((q) => q.cat === quizCat);
+      if (filtered.length < 3) filtered = [...pool];
+      const out = [];
+      for (let i = 0; i < quizCount; i++) {
+        const base = filtered[i % filtered.length];
+        const correctTxt = base.opts[base.a];
+        const shuffled = [...base.opts].sort(() => Math.random() - 0.5);
+        out.push({ q: base.q, opts: shuffled, a: shuffled.indexOf(correctTxt) });
+      }
+      return out;
+    }
+
+    function renderQuizStep() {
+      const box = $("quizBox"); if (!box || !quizActive) return;
+      box.hidden = false;
+      if (quizActive.idx >= quizActive.items.length) {
+        box.innerHTML = `
+          <div style="text-align:center;padding:12px 0;">
+            <div style="font-size:34px;">🏆</div>
+            <h4 style="margin:6px 0;">Bravo ! ${quizActive.score} / ${quizActive.items.length}</h4>
+            <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Progression enregistrée pour ${esc(learnLang)}.</p>
+            <button id="restartQuizBtn" class="btn-primary">Rejouer</button>
+          </div>`;
+        on("restartQuizBtn", "click", () => { quizActive = { items: buildQuizQuestions(), idx: 0, score: 0, locked: false }; renderQuizStep(); });
+        return;
+      }
+      const cur = quizActive.items[quizActive.idx];
+      box.innerHTML = `
+        <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">
+          Question ${quizActive.idx + 1} / ${quizActive.items.length} • Score : ${quizActive.score}
+        </div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:10px;">${esc(cur.q)}</div>
+        ${cur.opts.map((o, i) => `<button class="quiz-opt" data-i="${i}">${esc(o)}</button>`).join("")}
+      `;
+      box.querySelectorAll(".quiz-opt").forEach((b) => b.addEventListener("click", () => {
+        if (quizActive.locked) return;
+        quizActive.locked = true;
+        const pick = Number(b.dataset.i);
+        box.querySelectorAll(".quiz-opt").forEach((ob, oi) => {
+          if (oi === cur.a) ob.classList.add("correct");
+          else if (oi === pick) ob.classList.add("wrong");
+        });
+        if (pick === cur.a) {
+          quizActive.score++;
+          const p = getProg(); p.score += 10; p.mastered += 1; saveProg(p);
+        }
+        setTimeout(() => { quizActive.idx++; quizActive.locked = false; renderQuizStep(); }, 750);
+      }));
+    }
+    on("launchQuizBtn", "click", () => {
+      quizActive = { items: buildQuizQuestions(), idx: 0, score: 0, locked: false };
+      renderQuizStep();
+    });
+
+    // --- NEWS STRICT 24H REAL-TIME AIB & RTB ---
+    function normTitle(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 48); }
+    function parseDateMs(raw) {
+      if (!raw) return 0;
+      let s = String(raw).trim();
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(s)) s += "Z";
+      else if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s)) s = s.replace(" ", "T") + "Z";
+      const t = Date.parse(s);
+      return Number.isFinite(t) ? t : 0;
+    }
+    function isFresh24h(ts, now = Date.now()) {
+      return Number.isFinite(ts) && ts >= (now - DAY_MS) && ts <= (now + FUTURE_SKEW_MS);
+    }
+    function fmtRel(ts, now = Date.now()) {
+      const m = Math.floor(Math.max(0, now - ts) / 60000);
+      if (m < 1) return "À l'instant";
+      if (m < 60) return `Il y a ${m} min`;
+      const h = Math.floor(m / 60), rm = m % 60;
+      return rm > 0 ? `Il y a ${h}h ${rm}m` : `Il y a ${h}h`;
+    }
+    function fmtExp(ts, now = Date.now()) {
+      const rem = Math.max(0, (ts + DAY_MS) - now);
+      const h = Math.floor(rem / 3600000), m = Math.floor((rem % 3600000) / 60000);
+      return h > 0 ? `Expire dans ${h}h${String(m).padStart(2, "0")}` : `Expire dans ${m} min`;
+    }
+    async function fetchTO(url, ms = 8500) {
+      const c = new AbortController(), id = setTimeout(() => c.abort(), ms);
+      try { return await fetch(url, { signal: c.signal, cache: "no-store" }); } finally { clearTimeout(id); }
+    }
+    async function fetchTextCors(url, ms = 8500) {
+      try { const r = await fetchTO(url, ms); if (r.ok) { const t = await r.text(); if (t.trim()) return t; } } catch {}
+      try { const r = await fetchTO("https://api.allorigins.win/raw?url=" + encodeURIComponent(url), ms + 2500); if (r.ok) { const t = await r.text(); if (t.trim()) return t; } } catch {}
+      return "";
+    }
+    async function fetchWpPosts(baseUrl, source, isAib) {
+      const now = Date.now();
+      const after = new Date(now - DAY_MS - 3600000).toISOString();
+      const raw = await fetchTextCors(`${baseUrl}?_embed=wp:featuredmedia&per_page=15&orderby=date&order=desc&after=${encodeURIComponent(after)}&_t=${now}`, 8500);
+      if (!raw || !raw.trim().startsWith("[")) return [];
+      try {
+        return JSON.parse(raw).map((p) => {
+          const ts = parseDateMs(p.date_gmt || p.date);
+          const title = stripHtml(p.title?.rendered);
+          const link = p.link || "";
+          if (!title || !link || !isFresh24h(ts, now)) return null;
+          const summary = stripHtml(p.excerpt?.rendered || p.content?.rendered).slice(0, 210);
+          const img = p._embedded?.["wp:featuredmedia"]?.[0]?.source_url || "";
+          return { id: `${source}_${p.id || link}`, source, title, summary: summary || (isAib ? "Dépêche officielle AIB." : "Article officiel RTB."), link, img, ts, isVideo: false };
+        }).filter(Boolean);
+      } catch { return []; }
+    }
+    function parseRssXml(xml, source, requireKw = "") {
+      if (!xml) return [];
+      const now = Date.now(), out = [];
+      const doc = new DOMParser().parseFromString(xml, "text/xml");
+      const items = Array.from(doc.querySelectorAll("item"));
+      if (items.length) {
+        for (const it of items) {
+          const rawTitle = stripHtml(it.querySelector("title")?.textContent || "");
+          const link = (it.querySelector("link")?.textContent || "").trim();
+          const pub = it.querySelector("pubDate")?.textContent || it.getElementsByTagName("dc:date")[0]?.textContent || "";
+          const desc = stripHtml(it.querySelector("description")?.textContent || "");
+          const srcTag = stripHtml(it.querySelector("source")?.textContent || "");
+          const srcUrl = it.querySelector("source")?.getAttribute("url") || "";
+          if (requireKw) {
+            const hay = `${srcTag} ${srcUrl} ${link} ${rawTitle}`.toLowerCase();
+            const kw = requireKw.toLowerCase();
+            if (!hay.includes(kw) && !(kw === "aib" && hay.includes("agence d'information")) && !(kw === "rtb" && hay.includes("radiodiffusion"))) continue;
+          }
+          const ts = parseDateMs(pub);
+          if (!rawTitle || !link || !isFresh24h(ts, now)) continue;
+          const title = rawTitle.replace(/\s*-\s*(AIB|Agence d'Information du Burkina|aib\.media|aib\.bf|RTB|Radiodiffusion Télévision du Burkina).*$/i, "").trim() || rawTitle;
+          const img = it.getElementsByTagName("media:content")[0]?.getAttribute("url") || it.querySelector("enclosure")?.getAttribute("url") || "";
+          out.push({ id: `${source}_rss_${link}`, source, title, summary: desc.slice(0, 210), link, img, ts, isVideo: false });
+        }
+      } else {
+        for (const e of Array.from(doc.querySelectorAll("entry"))) {
+          const vid = (e.getElementsByTagName("yt:videoId")[0]?.textContent || "").trim();
+          const title = stripHtml(e.querySelector("title")?.textContent || "");
+          const pub = e.querySelector("published")?.textContent || e.querySelector("updated")?.textContent || "";
+          const desc = stripHtml(e.getElementsByTagName("media:description")[0]?.textContent || "");
+          const link = vid ? `https://www.youtube.com/watch?v=${vid}` : (e.querySelector("link")?.getAttribute("href") || "");
+          const img = e.getElementsByTagName("media:thumbnail")[0]?.getAttribute("url") || (vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : "");
+          const ts = parseDateMs(pub);
+          if (!title || !link || !isFresh24h(ts, now)) continue;
+          out.push({ id: `${source}_yt_${vid || link}`, source: vid ? "RTB TV" : source, title, summary: desc.slice(0, 200) || "Journal télévisé / reportage RTB.", link, img, ts, isVideo: !!vid });
+        }
+      }
+      return out;
+    }
+    async function fetchRss2Json(feedUrl, source) {
+      try {
+        const r = await fetchTO(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}&_t=${Date.now()}`, 8500);
+        if (!r.ok) return [];
+        const j = await r.json();
+        const now = Date.now();
+        return (j.items || []).map((it) => {
+          const ts = parseDateMs(it.pubDate);
+          const title = stripHtml(it.title).replace(/\s*-\s*(AIB|RTB|aib\.media|rtb\.bf).*$/i, "").trim();
+          const link = it.link || "";
+          if (!title || !link || !isFresh24h(ts, now)) return null;
+          return { id: `${source}_r2j_${link}`, source, title, summary: stripHtml(it.description).slice(0, 210), link, img: it.thumbnail || it.enclosure?.link || "", ts, isVideo: false };
+        }).filter(Boolean);
+      } catch { return []; }
+    }
+
+    function pruneNewsCache() {
+      const now = Date.now();
+      const seen = new Set();
+      newsArticles = newsArticles
+        .filter((a) => a && isFresh24h(a.ts, now))
+        .sort((a, b) => b.ts - a.ts)
+        .filter((a) => {
+          const k = normTitle(a.title);
+          if (!k || seen.has(k)) return false;
+          seen.add(k); return true;
+        });
+      writeJson(NEWS_CACHE_KEY, { checked: newsLastCheck, items: newsArticles });
+    }
+    function loadNewsCache() {
+      const raw = readJson(NEWS_CACHE_KEY, null);
+      if (raw && Array.isArray(raw.items)) {
+        newsLastCheck = raw.checked || 0;
+        newsArticles = raw.items;
+        pruneNewsCache();
+      }
+    }
+    function renderNews() {
+      pruneNewsCache();
+      const now = Date.now();
+      const aibCount = newsArticles.filter((a) => a.source === "AIB").length;
+      const rtbCount = newsArticles.filter((a) => a.source === "RTB").length;
+      const tvCount = newsArticles.filter((a) => a.source === "RTB TV").length;
+      const hhmm = newsLastCheck ? new Date(newsLastCheck).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "--:--";
+      const st = $("newsStatusText");
+      if (st) {
+        st.innerHTML = newsLoading
+          ? `<span class="live-dot"></span>Actualisation AIB & RTB…`
+          : `<span class="live-dot"></span>${newsArticles.length} actu(s) &lt;24h • Màj ${hhmm}`;
+      }
+      const fc = $("newsFilterChips");
+      if (fc) {
+        const opts = [
+          { k: "ALL", l: `Toutes (${newsArticles.length})` },
+          { k: "AIB", l: `AIB (${aibCount})` },
+          { k: "RTB", l: `RTB (${rtbCount})` },
+          { k: "RTB TV", l: `RTB TV (${tvCount})` }
+        ];
+        fc.innerHTML = opts.map((o) => `<button class="chip ${newsFilter === o.k ? "active" : ""}" data-f="${o.k}">${o.l}</button>`).join("");
+        fc.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { newsFilter = b.dataset.f; renderNews(); }));
+      }
+      const list = $("newsList"); if (!list) return;
+      const shown = newsFilter === "ALL" ? newsArticles : newsArticles.filter((a) => a.source === newsFilter);
+      if (!shown.length) {
+        list.innerHTML = `<div class="card news-empty">${newsLoading
+          ? "Chargement des dernières dépêches AIB et RTB (< 24h)…"
+          : "Aucune nouvelle dépêche AIB ou RTB publiée ces dernières 24 heures.<br/>Les anciennes actualités sont masquées automatiquement."}</div>`;
+        return;
+      }
+      list.innerHTML = shown.map((a, idx) => {
+        const cls = a.source === "RTB TV" ? "rtbtv" : (a.source === "RTB" ? "rtb" : "");
+        return `
+          <article class="news-card">
+            ${a.img ? `<img class="news-thumb" src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()" />` : ""}
+            <div class="news-body">
+              <div class="news-meta">
+                <span class="src-badge ${cls}">${esc(a.source)}</span>
+                <span class="age-txt">${esc(fmtRel(a.ts, now))}</span>
+                <span class="exp-badge">⏱ ${esc(fmtExp(a.ts, now))}</span>
+              </div>
+              <h4>${esc(a.title)}</h4>
+              ${a.summary ? `<p>${esc(a.summary)}</p>` : ""}
+              <div class="news-actions">
+                <a class="news-read" href="${esc(a.link)}" target="_blank" rel="noopener">Lire →</a>
+                <button class="news-sum" data-idx="${idx}">✨ Résumer IA</button>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+      list.querySelectorAll(".news-sum").forEach((b) => b.addEventListener("click", () => summarizeArticle(shown[Number(b.dataset.idx)])));
+    }
+
+    async function refreshNews() {
+      if (newsLoading) return;
+      newsLoading = true;
+      renderNews();
+      const t = Date.now();
+      const jobs = [
+        fetchWpPosts("https://www.aib.media/wp-json/wp/v2/posts", "AIB", true),
+        fetchWpPosts("https://www.aib.bf/wp-json/wp/v2/posts", "AIB", true),
+        fetchWpPosts("https://www.rtb.bf/wp-json/wp/v2/posts", "RTB", false),
+        fetchRss2Json("https://www.aib.media/feed/", "AIB"),
+        fetchRss2Json("https://www.aib.bf/feed/", "AIB"),
+        fetchRss2Json("https://www.rtb.bf/feed/", "RTB"),
+        fetchTextCors(`https://www.youtube.com/feeds/videos.xml?channel_id=${RTB_YT_CHANNEL_ID}&_t=${t}`, 8500)
+          .then((x) => parseRssXml(x, "RTB TV")),
+        fetchTextCors(`https://news.google.com/rss/search?q=${encodeURIComponent('(site:aib.media OR site:aib.bf OR "Agence d\'Information du Burkina") when:1d')}&hl=fr&gl=BF&ceid=BF:fr&_t=${t}`, 8500)
+          .then((x) => parseRssXml(x, "AIB", "aib")),
+        fetchTextCors(`https://news.google.com/rss/search?q=${encodeURIComponent('(site:rtb.bf OR "Radiodiffusion Télévision du Burkina") when:1d')}&hl=fr&gl=BF&ceid=BF:fr&_t=${t}`, 8500)
+          .then((x) => parseRssXml(x, "RTB", "rtb")),
+        fetchTextCors(`https://www.bing.com/news/search?q=${encodeURIComponent('site:aib.media OR "Agence d\'Information du Burkina"')}&qft=interval%3d%227%22&format=rss&setlang=fr-fr&_t=${t}`, 8000)
+          .then((x) => parseRssXml(x, "AIB", "aib"))
+      ];
+      const results = await Promise.allSettled(jobs);
+      const merged = [];
+      for (const res of results) if (res.status === "fulfilled" && Array.isArray(res.value)) merged.push(...res.value);
+      newsArticles = [...merged, ...newsArticles];
+      newsLastCheck = Date.now();
+      newsLoading = false;
+      renderNews();
+    }
+    on("refreshNewsBtn", "click", refreshNews);
+
+    async function summarizeArticle(art) {
+      if (!art) return;
+      $("sumTitle").textContent = `Résumé IA • ${art.source}`;
+      $("sumBody").innerHTML = "Génération du résumé…";
+      $("summaryModal").hidden = false;
+      try {
+        const prompt = `Résume en 3 points très clairs cette actualité de ${art.source} :\nTitre : ${art.title}\nExtrait : ${art.summary || "Voir titre."}`;
+        const out = await generateFast(prompt, "Tu es Sam AI, journaliste synthétique du Burkina Faso. Sois factuel, clair et concis en français.", 320, FAST_MODELS);
+        $("sumBody").innerHTML = renderMd(out);
+      } catch (e) {
+        $("sumBody").textContent = "Erreur résumé : " + (e?.message || "indisponible");
+      }
+    }
+    on("closeSumBtn", "click", () => { $("summaryModal").hidden = true; });
+
+    function startNewsTimers() {
+      if (newsPruneTimer) clearInterval(newsPruneTimer);
+      if (newsAutoTimer) clearInterval(newsAutoTimer);
+      newsPruneTimer = setInterval(() => { if (activeTab === "news") renderNews(); else pruneNewsCache(); }, 30000);
+      newsAutoTimer = setInterval(() => { if (activeTab === "news" && !newsLoading) refreshNews(); }, 120000);
+    }
+
+    // --- CHAT ---
+    function appendChat(role, text) {
+      const log = $("chatLog"); if (!log) return null;
+      const d = document.createElement("div");
+      d.className = "msg " + role;
+      d.innerHTML = role === "ai" ? renderMd(text) : esc(text);
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    }
+    function openChat() {
+      $("chatModal").hidden = false;
+      if (!$("chatLog").children.length) appendChat("ai", "Bonjour ! Je suis **Sam AI**. Posez-moi une question, demandez une traduction ou lancez un **appel vocal 📞 / vidéo 📹** ci-dessus !");
+    }
+    function openChatWithPrompt(text) {
+      openChat();
+      $("chatInput").value = text;
+      $("chatForm").dispatchEvent(new Event("submit", { cancelable: true }));
+    }
+    on("chatFab", "click", openChat);
+    on("closeChatBtn", "click", () => { $("chatModal").hidden = true; });
+
+    on("chatForm", "submit", async (e) => {
+      e.preventDefault();
+      const inp = $("chatInput"), txt = (inp?.value || "").trim();
+      if (!txt) return;
+      inp.value = "";
+      appendChat("user", txt);
+      chatHistory.push({ role: "user", parts: [{ text: txt }] });
+      const aiEl = appendChat("ai", "…");
+      try {
+        const reply = await streamGemini(
+          chatHistory.slice(-10),
+          "Tu es Sam AI, assistant intelligent burkinabè chaleureux et concis. Tu aides avec le mooré, le dioula, le haoussa, le français et la culture du Burkina Faso.",
+          (partial) => { if (aiEl) { aiEl.innerHTML = renderMd(partial); $("chatLog").scrollTop = $("chatLog").scrollHeight; } }
+        );
+        chatHistory.push({ role: "model", parts: [{ text: reply }] });
+      } catch (err) {
+        if (aiEl) aiEl.textContent = "Erreur : " + (err?.message || "connexion impossible");
+      }
+    });
+
+    // --- REAL SIMLI WEBRTC VIDEO AVATAR ---
+    function setSimliStatus(label, kind = "loading") {
+      const b = $("simliBadge");
+      if (b) { b.textContent = label; b.className = "simli-badge " + kind; }
+      const rb = $("simliRetryBtn");
+      if (rb) rb.hidden = kind !== "error";
+    }
+    function setCallPose(pose) {
+      if (simliFirstVideo) return;
+      const img = $("callAvatarImg"); if (!img) return;
+      const map = {
+        wave: "./img_sam_pose_wave.jpg", neutral: "./img_sam_pose_neutral.jpg",
+        explain: "./img_sam_pose_explain.jpg", laugh: "./img_sam_pose_laugh.jpg", nap: "./img_sam_pose_nap.jpg"
+      };
+      if (img.dataset.pose !== pose && img.dataset.fb !== "done") {
+        img.dataset.pose = pose; img.dataset.fb = "0"; img.src = map[pose] || map.neutral;
+      }
+    }
+    function stopSimli() {
+      simliStopFlag = true; simliConnected = false; simliFirstVideo = false; simliSpeakEndAt = 0;
+      if (simliKeepaliveInt) { clearInterval(simliKeepaliveInt); simliKeepaliveInt = null; }
+      if (simliWs) { try { simliWs.close(1000, "Closed"); } catch {} simliWs = null; }
+      if (simliPc) { try { simliPc.close(); } catch {} simliPc = null; }
+      const v = $("simliVideo"); if (v) { try { v.srcObject = null; } catch {} v.hidden = true; }
+      const a = $("simliAudio"); if (a) { try { a.srcObject = null; } catch {} }
+      const ub = $("simliUnmuteBtn"); if (ub) ub.hidden = true;
+      $("callAvatarWrap")?.classList.remove("live-video");
+      const img = $("callAvatarImg"), svg = $("callAvatarFallbackSvg");
+      if (img && img.dataset.fb !== "done") img.style.display = "block";
+      else if (svg) svg.style.display = "flex";
+    }
+    function resample24kTo16kPcm(u8) {
+      const inS = Math.floor(u8.byteLength / 2);
+      if (inS <= 1) return new Uint8Array(0);
+      const v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      const outS = Math.max(1, Math.floor((inS * 2) / 3));
+      const out = new Uint8Array(outS * 2), ov = new DataView(out.buffer);
+      for (let i = 0; i < outS; i++) {
+        const p = i * 1.5, i0 = Math.min(inS - 1, Math.floor(p)), i1 = Math.min(inS - 1, i0 + 1);
+        const s0 = v.getInt16(i0 * 2, true), s1 = v.getInt16(i1 * 2, true);
+        ov.setInt16(i * 2, Math.max(-32768, Math.min(32767, Math.round(s0 + (s1 - s0) * (p - i0)))), true);
+      }
+      return out;
+    }
+    function b64ToUint8(b64) {
+      const bin = atob(b64), arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+    function sendPcmToSimli(pcm24k) {
+      if (!simliConnected || !simliWs || simliWs.readyState !== WebSocket.OPEN || !pcm24k.byteLength) return false;
+      const pcm16k = resample24kTo16kPcm(pcm24k);
+      if (!pcm16k.byteLength) return false;
+      const durMs = Math.floor((pcm16k.byteLength * 1000) / 32000);
+      simliSpeakEndAt = Math.max(Date.now(), simliSpeakEndAt) + durMs;
+      const maxChunk = 4800;
+      for (let off = 0; off < pcm16k.byteLength; off += maxChunk) {
+        const end = off + ((Math.min(pcm16k.byteLength, off + maxChunk) - off) & ~1);
+        if (end > off) simliWs.send(pcm16k.slice(off, end));
+      }
+      return true;
+    }
+    async function speakCallReply(text) {
+      const clean = String(text || "").replace(/\*\*/g, "").replace(/[#_`]/g, "").trim();
+      if (!clean) return;
+      if (simliConnected && simliWs?.readyState === WebSocket.OPEN && simliTtsOk) {
+        try {
+          const r = await proxyFetch(`/gemini/models/${TTS_MODEL}:generateContent`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: clean }] }],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } }
+              }
+            })
+          }, 12000);
+          if (r.ok) {
+            const j = await r.json();
+            const part = j.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+            if (part) {
+              const raw = b64ToUint8(part.inlineData.data);
+              if (raw.byteLength > 200 && sendPcmToSimli(raw)) return;
+            }
+          } else if (r.status === 400 || r.status === 403 || r.status === 404) {
+            simliTtsOk = false;
+          }
+        } catch {}
+      }
+      await new Promise((resolve) => {
+        try {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = "fr-FR"; u.rate = 1.02;
+          const vs = speechSynthesis.getVoices() || [];
+          const best = vs.find((v) => /fr/i.test(v.lang) && /Amelie|Thomas|Audrey|Marie|Enhanced|Premium/i.test(v.name))
+            || vs.find((v) => /^fr-FR/i.test(v.lang)) || vs.find((v) => /^fr/i.test(v.lang));
+          if (best) u.voice = best;
+          u.onend = () => resolve(); u.onerror = () => resolve();
+          speechSynthesis.speak(u);
+          setTimeout(resolve, Math.min(18000, Math.max(2800, clean.length * 85)));
+        } catch { resolve(); }
+      });
+    }
+
+    async function startSimliAvatar() {
+      stopSimli
