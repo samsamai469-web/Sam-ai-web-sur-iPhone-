@@ -2,140 +2,388 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#FF3B1D" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sam AI" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <title>Sam AI</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="dot"></span>
-      <span>Sam AI</span>
-    </div>
-    <span id="proxy-status" class="status-pill">Connexion...</span>
-  </header>
-
-  <main class="content">
-    <section class="view active" data-view="home">
-      <div class="hero">
-        <p class="eyebrow">Burkina Faso · IA & Mooré</p>
-        <h1>Bienvenue sur Sam AI</h1>
-        <p>Votre assistant intelligent et traducteur français–mooré, directement sur votre iPhone.</p>
-        <div class="hero-actions">
-          <button class="btn primary" data-go="chat">Discuter</button>
-          <button class="btn ghost" data-go="translate">Traduire</button>
+  <div class="app-shell">
+    <!-- Barre supérieure -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="topbar-back" class="icon-btn" type="button" aria-label="Retour" hidden>←</button>
+        <div class="brand-logo" aria-hidden="true">S</div>
+        <div class="brand-copy">
+          <div id="topbar-title" class="brand-title">SAM AI</div>
+          <div class="brand-sub">Assistant intelligent &amp; Traducteur Multimodal</div>
         </div>
       </div>
-
-      <div id="login-reminder" class="card warning-card" hidden>
-        <strong>Connexion requise</strong>
-        <p class="muted small">Connectez-vous avec votre compte Google ou email dans l'onglet Profil pour utiliser Sam AI.</p>
-        <button class="btn primary small-btn" data-go="profile">Se connecter</button>
+      <div class="topbar-actions">
+        <button id="topbar-profile" class="icon-btn" type="button" aria-label="Profil">👤</button>
+        <button id="topbar-about" class="icon-btn" type="button" aria-label="À propos">ℹ️</button>
       </div>
+    </header>
 
-      <h2 class="section-title">Essayer rapidement</h2>
-      <div class="chips">
-        <button class="chip" data-prompt="Comment dit-on bonjour et comment ça va en mooré ?">Bonjour en mooré</button>
-        <button class="chip" data-prompt="Résume-moi l'histoire du Burkina Faso en 5 points simples.">Histoire du Burkina</button>
-        <button class="chip" data-prompt="Aide-moi à rédiger un message professionnel poli en français.">Message pro</button>
-        <button class="chip" data-prompt="Explique-moi la différence entre utiliser ce et se.">Astuce français</button>
-      </div>
-    </section>
-
-    <section class="view chat-view" data-view="chat">
-      <div id="chat-messages" class="chat-messages"></div>
-      <form id="chat-form" class="chat-bar">
-        <input id="chat-input" type="text" placeholder="Écrivez à Sam AI..." autocomplete="off" />
-        <button id="chat-send" class="btn primary send-btn" type="submit">Envoyer</button>
-      </form>
-    </section>
-
-    <section class="view" data-view="translate">
-      <div class="card">
-        <div class="row-between">
-          <strong id="dir-label">Français → Mooré</strong>
-          <button id="dir-toggle" class="btn soft small-btn" type="button">Inverser</button>
-        </div>
-        <form id="trans-form" class="stack">
-          <textarea id="trans-input" rows="4" placeholder="Écrivez le texte à traduire..."></textarea>
-          <button id="trans-btn" class="btn primary" type="submit">Traduire</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="row-between">
-          <span class="muted small">Résultat</span>
-          <div class="inline-actions">
-            <button id="trans-speak" class="btn soft small-btn" type="button">Écouter</button>
-            <button id="trans-copy" class="btn soft small-btn" type="button">Copier</button>
+    <main class="content">
+      <!-- ONGLET 1 : ACCUEIL -->
+      <section id="view-home" class="view">
+        <div class="welcome-banner">
+          <div class="bf-stripe" aria-hidden="true">
+            <span class="bf-red"></span>
+            <span class="bf-star">★</span>
+            <span class="bf-green"></span>
+          </div>
+          <div class="welcome-copy">
+            <span id="greet-badge" class="welcome-badge">Burkina Faso • Sam AI</span>
+            <h1 id="greet-title">Bonjour,</h1>
+            <p id="greet-sub">Matin radieux au Faso</p>
           </div>
         </div>
-        <p id="trans-output" class="output-text">La traduction apparaîtra ici.</p>
-      </div>
 
-      <h2 class="section-title">Historique récent</h2>
-      <div id="trans-history" class="stack"></div>
-    </section>
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Découvrir le Mooré</h2>
+              <p class="muted small">Vocabulaire visuel et culturel du Faso</p>
+            </div>
+            <span id="moore-counter" class="pill">1 / 15</span>
+          </div>
+          <div id="moore-chips" class="chips-row"></div>
+          <div class="showcase-card">
+            <div class="showcase-top">
+              <span id="moore-cat" class="pill">Famille</span>
+            </div>
+            <div id="moore-word" class="showcase-word">👩🏾 M'ma</div>
+            <div id="moore-pron" class="showcase-pron">Prononciation : Oum-ma</div>
+            <div id="moore-fr" class="showcase-fr">Mère / Maman</div>
+            <p id="moore-info" class="muted small"></p>
+            <div class="showcase-controls">
+              <button id="moore-prev" class="icon-pill" type="button" aria-label="Précédent">←</button>
+              <button id="moore-speak" class="btn-primary small-btn" type="button">🔊 Écouter</button>
+              <button id="moore-next" class="icon-pill" type="button" aria-label="Suivant">→</button>
+            </div>
+          </div>
+        </section>
 
-    <section class="view" data-view="profile">
-      <div id="firebase-missing" class="card warning-card" hidden>
-        <strong>Configuration Firebase Web à compléter</strong>
-        <p class="muted small">Ouvrez <code>config.js</code> sur GitHub et collez les 4 valeurs publiques de Firebase Console → <code>sam-traduction</code> → Paramètres du projet → Web (&lt;/&gt;).</p>
-      </div>
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Découvrir le Dioula</h2>
+              <p class="muted small">Mots essentiels du quotidien</p>
+            </div>
+            <span id="dioula-counter" class="pill">1 / 12</span>
+          </div>
+          <div id="dioula-chips" class="chips-row"></div>
+          <div class="showcase-card">
+            <div class="showcase-top">
+              <span id="dioula-cat" class="pill">Famille</span>
+            </div>
+            <div id="dioula-word" class="showcase-word">🧒🏾 Den</div>
+            <div id="dioula-pron" class="showcase-pron">Prononciation : Dèn</div>
+            <div id="dioula-fr" class="showcase-fr">Enfant</div>
+            <div class="showcase-controls">
+              <button id="dioula-prev" class="icon-pill" type="button" aria-label="Précédent">←</button>
+              <button id="dioula-speak" class="btn-primary small-btn" type="button">🔊 Écouter</button>
+              <button id="dioula-next" class="icon-pill" type="button" aria-label="Suivant">→</button>
+            </div>
+          </div>
+        </section>
+      </section>
 
-      <div id="auth-logged-out" class="card stack">
-        <h2>Se connecter</h2>
-        <button id="google-signin-btn" class="btn primary" type="button">Continuer avec Google</button>
-        <div class="divider">ou par email</div>
-        <input id="auth-email" type="email" placeholder="Votre email" autocomplete="email" />
-        <input id="auth-pass" type="password" placeholder="Mot de passe" autocomplete="current-password" />
-        <div class="hero-actions">
-          <button id="email-login-btn" class="btn soft" type="button">Connexion</button>
-          <button id="email-signup-btn" class="btn soft" type="button">Créer un compte</button>
+      <!-- ONGLET 2 : TRADUIRE -->
+      <section id="view-translate" class="view" hidden>
+        <div class="segmented">
+          <button id="subtab-direct" class="seg-btn active" type="button">Traduction Directe</button>
+          <button id="subtab-dict" class="seg-btn" type="button">Dictionnaire &amp; Lexique</button>
         </div>
-        <p id="auth-msg" class="msg" hidden></p>
-      </div>
 
-      <div id="auth-logged-in" class="card stack" hidden>
+        <div id="trans-direct-panel">
+          <section class="card">
+            <div class="lang-bar">
+              <select id="src-lang" aria-label="Langue source">
+                <option value="Français">Français</option>
+                <option value="Mooré">Mooré</option>
+                <option value="Dioula">Dioula</option>
+                <option value="Haoussa">Haoussa</option>
+                <option value="Anglais">Anglais</option>
+              </select>
+              <button id="swap-langs" class="icon-pill" type="button" aria-label="Inverser les langues">⇄</button>
+              <select id="dst-lang" aria-label="Langue cible">
+                <option value="Mooré" selected>Mooré</option>
+                <option value="Dioula">Dioula</option>
+                <option value="Haoussa">Haoussa</option>
+                <option value="Français">Français</option>
+                <option value="Anglais">Anglais</option>
+              </select>
+            </div>
+
+            <div id="special-chars-wrap" class="special-chars-wrap">
+              <div id="special-chars-label" class="muted small">Caractères spéciaux Mooré :</div>
+              <div id="special-chars-row" class="chips-row"></div>
+            </div>
+
+            <form id="trans-form" class="stack">
+              <textarea id="trans-input" rows="4" placeholder="Écrivez ou dictez votre texte à traduire..."></textarea>
+              <div class="row-actions">
+                <button id="trans-mic" class="btn-outline" type="button">🎤 Dicter</button>
+                <button id="trans-clear" class="btn-outline" type="button">Effacer</button>
+                <button id="trans-btn" class="btn-primary grow" type="submit">Traduire</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Résultat</h2>
+            </div>
+            <div id="trans-output" class="output-box">La traduction apparaîtra ici.</div>
+            <div class="card-actions compact">
+              <button id="trans-speak" class="btn-outline" type="button">🔊 Écouter</button>
+              <button id="trans-copy" class="btn-outline" type="button">📋 Copier</button>
+              <button id="trans-fav" class="btn-outline" type="button">⭐ Favori</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Traductions récentes</h2>
+            <div id="trans-history" class="stack-sm"></div>
+          </section>
+        </div>
+
+        <div id="trans-dict-panel" hidden>
+          <section class="card">
+            <input id="dict-search" type="search" placeholder="Rechercher un mot (ex: koom, bonjour, eau, den)..." />
+          </section>
+          <div id="dict-list" class="stack-sm"></div>
+        </div>
+      </section>
+
+      <!-- ONGLET 3 : APPRENDRE -->
+      <section id="view-learn" class="view" hidden>
+        <section class="card">
+          <h2>Choisir la langue</h2>
+          <div id="learn-lang-chips" class="chips-row"></div>
+          <div class="card-actions">
+            <button id="quiz-btn" class="btn-primary" type="button">✨ Lancer un quiz rapide</button>
+          </div>
+          <div id="quiz-box" class="output-box">Appuyez sur « Lancer un quiz rapide » pour commencer.</div>
+        </section>
+
+        <section class="card">
+          <h2>Leçons guidées</h2>
+          <div id="lessons-list" class="stack-sm"></div>
+          <div id="lesson-output" class="output-box">Touchez une leçon pour afficher le cours.</div>
+        </section>
+
+        <section class="card">
+          <h2>Figures du Burkina Faso</h2>
+          <div id="people-list" class="stack-sm"></div>
+        </section>
+      </section>
+
+      <!-- ONGLET 4 : ACTUALITÉS -->
+      <section id="view-news" class="view" hidden>
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>AIB &amp; RTB • En direct</h2>
+              <p class="muted small">Sources officielles du Burkina Faso</p>
+            </div>
+            <span class="live-badge">● LIVE BF</span>
+          </div>
+          <div class="news-banners">
+            <a class="news-banner aib" href="https://www.facebook.com/share/1ErsffNdsd/?mibextid=wwXIfr" target="_blank" rel="noopener">
+              <strong>AIB Officiel</strong>
+              <span>Facebook →</span>
+            </a>
+            <a class="news-banner rtb" href="https://www.youtube.com/@rtburkina" target="_blank" rel="noopener">
+              <strong>RTB YouTube</strong>
+              <span>Chaîne officielle →</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Guide médias Sam AI</h2>
+            <button id="news-ai-btn" class="btn-primary small-btn" type="button">Résumer</button>
+          </div>
+          <div id="news-ai-output" class="output-box">Touchez « Résumer » pour afficher les repères médias fiables du Burkina Faso.</div>
+        </section>
+      </section>
+
+      <!-- ONGLET 5 : PROFIL -->
+      <section id="view-profile" class="view" hidden>
+        <section class="card">
+          <div id="auth-logged-out" class="stack">
+            <h2>Connexion Sam AI</h2>
+            <p class="muted small">Connectez-vous pour utiliser l’IA et synchroniser vos annonces.</p>
+            <button id="google-signin-btn" class="btn-primary" type="button">Continuer avec Google</button>
+            <div class="divider">ou par e-mail</div>
+            <input id="auth-email" type="email" placeholder="Adresse e-mail" autocomplete="email" />
+            <input id="auth-pass" type="password" placeholder="Mot de passe" autocomplete="current-password" />
+            <div class="row-actions">
+              <button id="email-login-btn" class="btn-outline grow" type="button">Se connecter</button>
+              <button id="email-signup-btn" class="btn-outline grow" type="button">Créer un compte</button>
+            </div>
+            <div id="auth-msg" class="muted small"></div>
+          </div>
+
+          <div id="auth-logged-in" class="stack" hidden>
+            <div class="profile-head">
+              <div class="avatar">👤</div>
+              <div>
+                <h2 id="user-name">Utilisateur Sam AI</h2>
+                <div id="user-email" class="muted small"></div>
+              </div>
+            </div>
+            <button id="signout-btn" class="btn-outline" type="button">Se déconnecter</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Apparence</h2>
+          <label class="switch-row">
+            <span>Mode sombre</span>
+            <input id="theme-toggle" type="checkbox" />
+          </label>
+        </section>
+
+        <section class="card menu-card">
+          <button class="menu-row" type="button" data-open-sub="history" data-title="Historique"><span>🕒 Historique</span><span>›</span></button>
+          <button class="menu-row" type="button" data-open-sub="favorites" data-title="Favoris"><span>⭐ Favoris</span><span>›</span></button>
+          <button class="menu-row" type="button" data-open-sub="notifications" data-title="Notifications"><span>🔔 Notifications</span><span>›</span></button>
+          <button class="menu-row" type="button" data-open-sub="language" data-title="Langue de l’app"><span>🌍 Langue de l’interface</span><span>›</span></button>
+          <button class="menu-row" type="button" data-open-sub="storage" data-title="Stockage"><span>💾 Stockage local</span><span>›</span></button>
+          <button class="menu-row" type="button" data-open-sub="support" data-title="Support"><span>🛟 Support &amp; Avis</span><span>›</span></button>
+          <button class="menu-row" type="button" data-open-sub="about" data-title="À propos"><span>ℹ️ À propos de Sam AI</span><span>›</span></button>
+          <button id="admin-menu-btn" class="menu-row admin-row" type="button" data-open-sub="admin" data-title="Administration" hidden><span>🛡️ Administration (Annonces)</span><span>›</span></button>
+        </section>
+      </section>
+
+      <!-- SOUS-ÉCRANS PROFIL -->
+      <section id="subview-history" class="view" hidden>
+        <section class="card">
+          <h2>Historique récent</h2>
+          <div id="history-list" class="stack-sm"></div>
+        </section>
+      </section>
+
+      <section id="subview-favorites" class="view" hidden>
+        <section class="card">
+          <h2>Traductions favorites</h2>
+          <div id="favorites-list" class="stack-sm"></div>
+        </section>
+      </section>
+
+      <section id="subview-notifications" class="view" hidden>
+        <section class="card">
+          <h2>Annonces Sam AI</h2>
+          <div id="notif-list" class="stack-sm"></div>
+        </section>
+      </section>
+
+      <section id="subview-language" class="view" hidden>
+        <section class="card stack-sm">
+          <h2>Choisir la langue de l’interface</h2>
+          <button class="lang-choice" type="button" data-lang="fr">Français</button>
+          <button class="lang-choice" type="button" data-lang="moore">Mooré</button>
+          <button class="lang-choice" type="button" data-lang="dioula">Dioula</button>
+          <button class="lang-choice" type="button" data-lang="haoussa">Haoussa</button>
+        </section>
+      </section>
+
+      <section id="subview-storage" class="view" hidden>
+        <section class="card stack">
+          <h2>Stockage local</h2>
+          <div id="storage-size" class="output-box">0.0 Ko utilisés localement</div>
+          <button id="clear-chat-btn" class="btn-outline" type="button">Effacer l’historique Chat</button>
+          <button id="clear-trans-btn" class="btn-outline" type="button">Effacer l’historique Traductions</button>
+          <button id="clear-all-btn" class="btn-danger" type="button">Tout effacer localement</button>
+        </section>
+      </section>
+
+      <section id="subview-support" class="view" hidden>
+        <section class="card">
+          <h2>Contacter le support</h2>
+          <form id="support-form" class="stack">
+            <select id="support-type">
+              <option value="Suggestion">Suggestion</option>
+              <option value="Bug">Signaler un problème</option>
+              <option value="Traduction">Proposer une amélioration Mooré/Dioula</option>
+            </select>
+            <textarea id="support-text" rows="5" placeholder="Décrivez votre demande..."></textarea>
+            <button class="btn-primary" type="submit">Envoyer par e-mail</button>
+          </form>
+        </section>
+      </section>
+
+      <section id="subview-about" class="view" hidden>
+        <section class="card stack-sm">
+          <h2>Sam AI</h2>
+          <p class="muted">Assistant intelligent &amp; Traducteur Multimodal pour le Burkina Faso (Français, Mooré, Dioula, Haoussa, Anglais).</p>
+          <div class="list-item"><strong>Version Web iPhone :</strong> 2.0.0-web</div>
+          <div class="list-item"><strong>Remarque :</strong> Les appels vidéo/audio en temps réel Simli et les photos locales intégrées restent exclusifs à l’application Android.</div>
+        </section>
+      </section>
+
+      <section id="subview-admin" class="view" hidden>
+        <section class="card">
+          <h2>Publier une annonce officielle</h2>
+          <form id="admin-form" class="stack">
+            <input id="admin-title" type="text" placeholder="Titre (3 à 80 caractères)" maxlength="80" required />
+            <textarea id="admin-message" rows="4" placeholder="Message (5 à 500 caractères)" maxlength="500" required></textarea>
+            <select id="admin-cat">
+              <option value="info">Information</option>
+              <option value="important">Important</option>
+              <option value="update">Mise à jour</option>
+            </select>
+            <button class="btn-primary" type="submit">Publier sur Firestore</button>
+            <div id="admin-status" class="muted small"></div>
+          </form>
+        </section>
+      </section>
+    </main>
+
+    <!-- Bouton flottant Chat -->
+    <button id="fab-chat" class="fab-chat" type="button">✨ Chat</button>
+
+    <!-- Barre de navigation basse (5 onglets exacts) -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button class="nav-item active" type="button" data-tab="home"><span>🏠</span><span>Accueil</span></button>
+      <button class="nav-item" type="button" data-tab="translate"><span>🌐</span><span>Traduire</span></button>
+      <button class="nav-item" type="button" data-tab="learn"><span>🎓</span><span>Apprendre</span></button>
+      <button class="nav-item" type="button" data-tab="news"><span>📰</span><span>Actus</span></button>
+      <button class="nav-item" type="button" data-tab="profile"><span>👤</span><span>Profil</span></button>
+    </nav>
+  </div>
+
+  <!-- Fenêtre Chat IA -->
+  <div id="chat-modal" class="modal-backdrop" hidden>
+    <div class="chat-sheet">
+      <div class="chat-head">
         <div>
-          <div id="user-name" class="strong-text">Utilisateur Sam AI</div>
-          <div id="user-email" class="muted small"></div>
+          <strong>Sam AI • Chat</strong>
+          <div class="muted small">Français • Mooré • Dioula • Haoussa</div>
         </div>
-        <button id="signout-btn" class="btn soft" type="button">Se déconnecter</button>
+        <button id="chat-close" class="icon-btn" type="button" aria-label="Fermer">✕</button>
       </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <form id="chat-form" class="chat-form">
+        <button id="chat-mic" class="icon-pill" type="button" aria-label="Dictée vocale">🎤</button>
+        <input id="chat-input" type="text" placeholder="Posez votre question..." autocomplete="off" />
+        <button id="chat-send" class="btn-primary small-btn" type="submit">Envoyer</button>
+      </form>
+    </div>
+  </div>
 
-      <div class="card stack">
-        <div class="row-between">
-          <span>Apparence (clair / sombre)</span>
-          <button id="theme-toggle" class="btn soft small-btn" type="button">Changer</button>
-        </div>
-        <div class="row-between">
-          <span>Effacer l'historique du chat</span>
-          <button id="clear-chat-btn" class="btn soft small-btn" type="button">Effacer</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <strong>Installer sur iPhone (plein écran)</strong>
-        <p class="muted small">Dans Safari, touchez le bouton <strong>Partager</strong> puis <strong>« Sur l'écran d'accueil »</strong>. Sam AI s'ouvrira comme une vraie application, sans barre de navigation.</p>
-      </div>
-    </section>
-  </main>
-
-  <nav class="tabbar">
-    <button class="tab-btn active" data-tab="home" type="button">Accueil</button>
-    <button class="tab-btn" data-tab="chat" type="button">Chat</button>
-    <button class="tab-btn" data-tab="translate" type="button">Traduire</button>
-    <button class="tab-btn" data-tab="profile" type="button">Profil</button>
-  </nav>
-
-  <script type="module" src="app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
