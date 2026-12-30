@@ -11,57 +11,44 @@
   <link rel="apple-touch-icon" href="./logo.png" />
   <style>
     :root {
-      --bg: #F7F6F4;
-      --surface: #FFFFFF;
-      --text: #111318;
-      --muted: #667085;
-      --border: #E7E5E0;
-      --primary: #FF3B1D;
-      --primary-soft: rgba(255, 59, 29, 0.12);
+      --bg: #F7F6F4; --surface: #FFFFFF; --text: #111318; --muted: #667085;
+      --border: #E7E5E0; --primary: #FF3B1D; --primary-soft: rgba(255, 59, 29, 0.12);
       --shadow: 0 6px 22px rgba(17, 19, 24, 0.06);
     }
     html.dark {
-      --bg: #0A0B0D;
-      --surface: #15171C;
-      --text: #F5F6F8;
-      --muted: #9BA3B4;
-      --border: #262A33;
-      --primary-soft: rgba(255, 59, 29, 0.22);
+      --bg: #0A0B0D; --surface: #15171C; --text: #F5F6F8; --muted: #9BA3B4;
+      --border: #262A33; --primary-soft: rgba(255, 59, 29, 0.22);
       --shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
     }
     [hidden] { display: none !important; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
     .topbar {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: center; gap: 10px;
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       background: var(--surface); border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
     .brand-logo {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: var(--primary); overflow: hidden; flex-shrink: 0;
-      display: grid; place-items: center;
+      width: 38px; height: 38px; border-radius: 12px; background: var(--primary);
+      overflow: hidden; flex-shrink: 0; display: grid; place-items: center;
     }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .logo-fallback { color: #fff; font-weight: 800; font-size: 20px; }
     .brand-text { min-width: 0; }
-    .brand-title { font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title { font-weight: 900; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .topbar-actions { display: flex; gap: 8px; }
     .icon-btn, .icon-btn-sm {
-      width: 40px; height: 40px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      display: grid; place-items: center; font-size: 16px; cursor: pointer; flex-shrink: 0;
+      width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); display: grid; place-items: center;
+      font-size: 16px; cursor: pointer; flex-shrink: 0;
     }
-    .icon-btn-sm { width: 42px; height: 42px; border-radius: 12px; }
+    .icon-btn-sm { width: 32px; height: 32px; font-size: 15px; }
     .content { max-width: 680px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
@@ -74,43 +61,57 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 22px; overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow);
     }
-    .bf-flag { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 10px; }
-    .bf-flag .bf-red { background: #EF2B2D; }
-    .bf-flag .bf-yellow { background: #FCD116; }
-    .bf-flag .bf-green { background: #009E49; }
-    .bf-banner-body { padding: 16px; }
-    .bf-banner-body h2 { margin: 0 0 6px; font-size: 18px; }
-    .bf-banner-body p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
-    .seg-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 4px; border-radius: 14px; margin-bottom: 12px;
-    }
-    .seg-tabs button {
-      border: 0; background: transparent; color: var(--muted);
-      font-weight: 600; padding: 10px; border-radius: 10px; cursor: pointer; font-size: 14px;
-    }
-    .seg-tabs button.active { background: var(--primary); color: #fff; }
-    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+    .bf-flag { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 9px; }
+    .bf-flag .bf-red { background: #EF2B2D; } .bf-flag .bf-yellow { background: #FCD116; } .bf-flag .bf-green { background: #009E49; }
+    .bf-banner-body { padding: 14px 16px; }
+    .bf-banner-body h2 { margin: 0 0 4px; font-size: 17px; }
+    .bf-banner-body p { margin: 0; font-size: 13px; color: var(--muted); }
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; -webkit-overflow-scrolling: touch; }
     .chip {
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      padding: 8px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
       white-space: nowrap; cursor: pointer;
     }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .visual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .visual-card {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      border-radius: 18px; overflow: hidden; padding: 0; text-align: left; cursor: pointer;
-      box-shadow: var(--shadow);
+    .showcase-card {
+      position: relative; width: 100%; height: 185px; border-radius: 20px; overflow: hidden;
+      background: var(--primary-soft); box-shadow: var(--shadow); cursor: pointer; margin-top: 4px;
+      display: grid; place-items: center;
     }
-    .visual-media { aspect-ratio: 4/3; background: var(--primary-soft); display: grid; place-items: center; overflow: hidden; }
-    .visual-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .media-fallback { font-size: 38px; font-weight: 800; color: var(--primary); }
-    .visual-body { padding: 10px; }
-    .visual-word { font-weight: 800; font-size: 15px; }
-    .visual-pron { font-size: 11px; color: var(--primary); font-weight: 600; }
-    .visual-fr { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .showcase-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-fallback { font-size: 46px; font-weight: 800; color: var(--primary); }
+    .showcase-overlay {
+      position: absolute; inset: auto 0 0 0; padding: 14px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.78)); color: #fff;
+    }
+    .showcase-badge { display: inline-block; background: rgba(255,59,29,0.92); padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; margin-bottom: 3px; }
+    .showcase-word { font-size: 20px; font-weight: 800; line-height: 1.15; }
+    .showcase-sub { font-size: 12.5px; opacity: 0.92; }
+    .showcase-audio {
+      width: 40px; height: 40px; border-radius: 999px; border: 0;
+      background: rgba(255,255,255,0.92); font-size: 18px; cursor: pointer; flex-shrink: 0;
+    }
+    .carousel-controls {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 8px 0 18px;
+    }
+    .carousel-nav { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .dots { display: flex; gap: 4px; align-items: center; }
+    .dot { width: 6px; height: 5px; border-radius: 999px; background: var(--border); transition: width 0.2s; }
+    .dot.active { width: 16px; }
+    .chat-fab {
+      position: fixed; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 25;
+      border: 0; background: var(--primary); color: #fff; font-weight: 800; font-size: 14px;
+      padding: 13px 18px; border-radius: 18px; box-shadow: 0 8px 22px rgba(255,59,29,0.38);
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .seg-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface);
+      border: 1px solid var(--border); padding: 4px; border-radius: 14px; margin-bottom: 12px;
+    }
+    .seg-tabs button { border: 0; background: transparent; color: var(--muted); font-weight: 600; padding: 10px; border-radius: 10px; cursor: pointer; font-size: 14px; }
+    .seg-tabs button.active { background: var(--primary); color: #fff; }
     input, select, textarea {
       width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
       border-radius: 14px; padding: 12px; font-size: 15px; font-family: inherit;
@@ -118,72 +119,95 @@
     .lang-picker { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
     .char-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
     .char-btn {
-      min-width: 38px; height: 38px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-size: 16px; font-weight: 700; cursor: pointer;
+      min-width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer;
     }
     .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .btn-row > button { flex: 1; }
-    .btn-primary, .btn-outline {
-      border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
-    }
+    .btn-row > button, .btn-row > a { flex: 1; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-primary, .btn-outline { border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn-primary { border: 0; background: var(--primary); color: #fff; }
     .btn-outline { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
     .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 12px; }
     .result-box {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; font-size: 14px; line-height: 1.5;
-      white-space: pre-wrap; word-break: break-word; min-height: 54px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; font-size: 14px; line-height: 1.5; word-break: break-word; min-height: 54px;
     }
     .stack-sm { display: flex; flex-direction: column; gap: 10px; }
     .history-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
     .history-meta { font-size: 11px; color: var(--primary); font-weight: 700; }
     .history-src { font-size: 13px; font-weight: 600; margin-top: 2px; }
-    .history-res { font-size: 13px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; }
+    .history-res { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .text-btn { border: 0; background: transparent; color: var(--primary); font-weight: 600; padding: 6px 0 0; cursor: pointer; }
     .dict-row { display: flex; gap: 10px; align-items: center; background: var(--bg); padding: 8px; border-radius: 12px; border: 1px solid var(--border); }
     .dict-thumb { width: 48px; height: 48px; border-radius: 10px; overflow: hidden; background: var(--primary-soft); display: grid; place-items: center; flex-shrink: 0; }
     .dict-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .dict-thumb .media-fallback { font-size: 20px; }
     .dict-top { display: flex; align-items: center; gap: 6px; }
-    .badge { background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-    .lesson-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      border-radius: 14px; padding: 12px; text-align: left; cursor: pointer;
+    .badge { background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+
+    /* Learning / Quiz exact Android order */
+    .hero-quiz {
+      width: 100%; border: 0; text-align: left; cursor: pointer; border-radius: 22px; padding: 18px;
+      margin-bottom: 14px; color: #fff; box-shadow: 0 8px 24px rgba(183,28,28,0.28);
+      background: linear-gradient(120deg, #B71C1C, #D32F2F, #1B5E20);
+      display: flex; align-items: center; gap: 12px;
     }
+    .hero-quiz-pill { display: inline-block; background: rgba(0,0,0,0.35); padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 800; margin-bottom: 6px; }
+    .hero-quiz-title { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
+    .hero-quiz-sub { font-size: 12px; opacity: 0.92; line-height: 1.35; }
+    .hero-quiz-play { width: 48px; height: 48px; border-radius: 999px; background: #fff; color: #D32F2F; display: grid; place-items: center; font-size: 20px; font-weight: 900; flex-shrink: 0; }
+    .section-title { font-size: 19px; font-weight: 800; margin: 4px 0 4px; }
+    .step-label { font-size: 13px; font-weight: 700; color: var(--primary); margin: 12px 0 6px; display: block; }
+    .prog-card { display: flex; align-items: center; gap: 16px; }
+    .prog-bar { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+    .prog-bar-fill { height: 100%; background: var(--primary); border-radius: 999px; width: 20%; }
+    .prog-score-box { background: var(--primary-soft); border-radius: 16px; padding: 12px 16px; text-align: center; min-width: 72px; }
+    .prog-score-num { font-size: 22px; font-weight: 900; color: var(--primary); }
+    .quiz-config-card { background: var(--primary-soft); border: 1.5px solid rgba(255,59,29,0.45); border-radius: 22px; padding: 16px; margin-bottom: 14px; }
+    .format-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .format-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 12px; padding: 10px 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .format-btn.active { border: 2px solid var(--primary); color: var(--primary); font-weight: 800; }
+    .lesson-row {
+      display: flex; align-items: center; gap: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); border-radius: 14px; padding: 12px; text-align: left; cursor: pointer;
+    }
+    .lesson-ico { width: 38px; height: 38px; border-radius: 12px; background: var(--primary-soft); display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
     .lesson-title { font-weight: 700; font-size: 14px; }
     .arrow { color: var(--primary); font-weight: 800; }
     .person-card {
-      display: flex; align-items: center; gap: 12px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      border-radius: 14px; padding: 10px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); border-radius: 14px; padding: 10px; text-align: left; cursor: pointer;
     }
-    .person-avatar {
-      width: 52px; height: 52px; border-radius: 999px; overflow: hidden;
-      background: var(--primary-soft); display: grid; place-items: center; flex-shrink: 0;
-    }
+    .person-avatar { width: 52px; height: 52px; border-radius: 999px; overflow: hidden; background: var(--primary-soft); display: grid; place-items: center; flex-shrink: 0; }
     .person-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .person-avatar .media-fallback { font-size: 18px; }
     .person-name { font-weight: 700; font-size: 15px; }
     .pill-inline { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
     .quiz-progress { font-size: 12px; color: var(--primary); font-weight: 700; margin-bottom: 6px; }
-    .quiz-question { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+    .quiz-question { font-weight: 700; font-size: 16px; margin-bottom: 12px; }
     .quiz-options { display: flex; flex-direction: column; gap: 8px; }
-    .quiz-opt {
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      border-radius: 12px; padding: 12px; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer;
-    }
+    .quiz-opt { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 12px; padding: 13px; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer; }
     .quiz-opt.correct { background: #16a34a; color: #fff; border-color: #16a34a; }
     .quiz-opt.wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
     .quiz-exp { margin-top: 10px; font-size: 13px; color: var(--muted); background: var(--bg); padding: 10px; border-radius: 10px; }
-    .quiz-result { text-align: center; padding: 12px 0; }
-    .quiz-score { font-size: 30px; font-weight: 800; color: var(--primary); }
+    .quiz-result { text-align: center; padding: 14px 0; }
+    .quiz-score { font-size: 32px; font-weight: 900; color: var(--primary); }
+
+    /* News */
     .live-badge { background: rgba(239, 43, 45, 0.14); color: #dc2626; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-    .source-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .source-card { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; text-decoration: none; font-size: 14px; }
+    .source-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .source-card { display: flex; flex-direction: column; gap: 3px; padding: 12px; border-radius: 14px; text-decoration: none; font-size: 13.5px; }
     .source-card.is-aib { background: #EAF2FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
     .source-card.is-rtb { background: #FEECEC; color: #B91C1C; border: 1px solid #FECACA; }
+    .news-item { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .news-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .news-title { font-weight: 700; font-size: 14.5px; line-height: 1.35; }
+    .news-desc { margin-top: 4px; line-height: 1.35; }
+
+    /* Auth / Settings */
     .auth-msg { padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 10px; }
     .auth-msg.is-error { background: #FEE2E2; color: #991B1B; }
     .auth-msg.is-ok { background: #DCFCE7; color: #166534; }
@@ -205,53 +229,31 @@
     }
     .nav-item.active { color: var(--primary); }
     .nav-ico { font-size: 20px; }
-    .modal {
-      position: fixed; inset: 0; z-index: 50;
-      background: rgba(0, 0, 0, 0.55); display: flex; align-items: flex-end; justify-content: center;
-    }
-    .modal-card {
-      position: relative; width: 100%; max-width: 560px;
-      background: var(--surface); border-radius: 24px 24px 0 0;
-      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
-    }
+    .modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.55); display: flex; align-items: flex-end; justify-content: center; }
+    .modal-card { position: relative; width: 100%; max-width: 560px; background: var(--surface); border-radius: 24px 24px 0 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); }
     .modal-close { position: absolute; right: 14px; top: 14px; }
     .modal-img { height: 210px; border-radius: 16px; overflow: hidden; background: var(--primary-soft); display: grid; place-items: center; margin-bottom: 12px; }
     .modal-img img { width: 100%; height: 100%; object-fit: cover; }
     .modal-fr { font-size: 18px; font-weight: 700; margin: 6px 0; color: var(--primary); }
-    .chat-sheet {
-      width: 100%; max-width: 640px; height: 86vh;
-      background: var(--surface); border-radius: 24px 24px 0 0;
-      display: flex; flex-direction: column; overflow: hidden;
-    }
+    .chat-sheet { width: 100%; max-width: 640px; height: 86vh; background: var(--surface); border-radius: 24px 24px 0 0; display: flex; flex-direction: column; overflow: hidden; }
     .chat-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
     .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .chat-empty { color: var(--muted); font-size: 14px; text-align: center; margin-top: 24px; }
-    .chat-bubble { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .chat-bubble { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.45; word-break: break-word; }
     .chat-bubble.is-user { align-self: flex-end; background: var(--primary); color: #fff; }
     .chat-bubble.is-bot { align-self: flex-start; background: var(--bg); border: 1px solid var(--border); }
-    .chat-input-bar {
-      display: flex; align-items: center; gap: 8px;
-      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border); background: var(--surface);
-    }
+    .chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--surface); }
     .chat-input-bar input { flex: 1; }
     .small { font-size: 12px; }
     .muted { color: var(--muted); }
-    .toast {
-      position: fixed; left: 50%; transform: translateX(-50%);
-      bottom: calc(90px + env(safe-area-inset-bottom)); z-index: 80;
-      background: #111318; color: #fff; padding: 10px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 600; max-width: 90vw; text-align: center;
-    }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 80; background: #111318; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; max-width: 90vw; text-align: center; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <button type="button" id="backBtn" class="icon-btn" aria-label="Retour" hidden>←</button>
     <div class="brand">
-      <div class="brand-logo" id="brandLogoBox">
-        <img src="./logo.png" alt="Sam AI" onerror="window.__samImgFallback(this, 'logo.png', 'S')" />
-      </div>
+      <div class="brand-logo"><img src="./logo.png" alt="Sam AI" onerror="window.__samImgFallback(this, 'logo.png', 'S')" /></div>
       <div class="brand-text">
         <div id="pageTitle" class="brand-title">SAM AI</div>
         <div id="pageSubtitle" class="brand-sub">Assistant intelligent &amp; Traducteur</div>
@@ -264,23 +266,40 @@
   </header>
 
   <main class="content">
+    <!-- ACCUEIL (EXACT ANDROID ORDER: Banner -> Mooré Carousel -> Dioula Carousel + FAB Chat) -->
     <section class="tab-panel" data-tab="home">
       <div class="bf-banner">
         <div class="bf-flag"><span class="bf-red"></span><span class="bf-yellow"></span><span class="bf-green"></span></div>
         <div class="bf-banner-body">
           <h2>Bonjour • Ne y yibeogo • I ni sɔgɔma</h2>
-          <p>Explorez les langues nationales du Burkina Faso en images et discutez avec Sam AI.</p>
-          <button type="button" id="openChatFromHome" class="btn-primary">Ouvrir le Chat Sam AI</button>
+          <p>Explorez les langues nationales du Burkina Faso en images.</p>
         </div>
       </div>
-      <div class="seg-tabs" id="homeLangTabs">
-        <button type="button" class="active" data-lang="Mooré">Mooré (15)</button>
-        <button type="button" data-lang="Dioula">Dioula (12)</button>
+
+      <div class="chip-row" id="mooreCategories"></div>
+      <div id="mooreShowcase"></div>
+      <div class="carousel-controls">
+        <div class="carousel-nav">
+          <button type="button" id="moorePrev" class="icon-btn-sm" aria-label="Précédent">‹</button>
+          <span id="mooreCounter">Mooré : 1 / 15</span>
+          <button type="button" id="mooreNext" class="icon-btn-sm" aria-label="Suivant">›</button>
+        </div>
+        <div class="dots" id="mooreDots"></div>
       </div>
-      <div class="chip-row" id="homeCategories"></div>
-      <div class="visual-grid" id="visualGrid"></div>
+
+      <div class="chip-row" id="dioulaCategories"></div>
+      <div id="dioulaShowcase"></div>
+      <div class="carousel-controls">
+        <div class="carousel-nav">
+          <button type="button" id="dioulaPrev" class="icon-btn-sm" aria-label="Précédent">‹</button>
+          <span id="dioulaCounter">Dioula : 1 / 12</span>
+          <button type="button" id="dioulaNext" class="icon-btn-sm" aria-label="Suivant">›</button>
+        </div>
+        <div class="dots" id="dioulaDots"></div>
+      </div>
     </section>
 
+    <!-- TRADUIRE -->
     <section class="tab-panel" data-tab="translate" hidden>
       <div class="seg-tabs" id="transModeTabs">
         <button type="button" class="active" data-mode="direct">Traduction Directe</button>
@@ -295,7 +314,7 @@
           </div>
           <div id="specialCharsLabel" class="small muted" style="margin-top:10px"></div>
           <div id="specialCharsBar" class="char-bar"></div>
-          <textarea id="transInput" rows="4" placeholder="Saisissez votre texte…"></textarea>
+          <textarea id="transInput" rows="3" placeholder="Saisissez votre texte…"></textarea>
           <div class="btn-row">
             <button type="button" id="transMicBtn" class="btn-outline">🎤 Dicter</button>
             <button type="button" id="transClearBtn" class="btn-outline">Effacer</button>
@@ -324,37 +343,88 @@
       </div>
     </section>
 
+    <!-- APPRENDRE (EXACT ANDROID ORDER) -->
     <section class="tab-panel" data-tab="learn" hidden>
-      <div class="chip-row" id="learnLangChips">
-        <button type="button" class="chip active" data-lang="Mooré">Mooré</button>
-        <button type="button" class="chip" data-lang="Dioula">Dioula</button>
-        <button type="button" class="chip" data-lang="Haoussa">Haoussa</button>
+      <div id="learnHub">
+        <button type="button" id="heroQuizBtn" class="hero-quiz">
+          <div style="flex:1">
+            <span class="hero-quiz-pill">🎬 FORMAT INTERACTIF</span>
+            <div class="hero-quiz-title">QUIZ BURKINA 🇧🇫</div>
+            <div class="hero-quiz-sub">Apprends la culture, les salutations, la cuisine et les langues nationales !</div>
+          </div>
+          <span class="hero-quiz-play">▶</span>
+        </button>
+
+        <div class="section-title">Apprentissage Linguistique &amp; Vocabulaire</div>
+        <p class="small muted" style="margin:0 0 8px">Grand quiz complet : vocabulaire, salutations, commerce et révision détaillée.</p>
+
+        <span class="step-label">1. Langue d'apprentissage :</span>
+        <div class="chip-row" id="learnLangChips">
+          <button type="button" class="chip active" data-lang="Mooré">Mooré</button>
+          <button type="button" class="chip" data-lang="Dioula">Dioula</button>
+          <button type="button" class="chip" data-lang="Haoussa">Haoussa</button>
+        </div>
+
+        <div class="card prog-card">
+          <div style="flex:1">
+            <div id="progLangLabel" class="small" style="font-weight:800;color:var(--primary)">PROGRESSION EN MOORÉ</div>
+            <div id="progLevel" style="font-size:20px;font-weight:800">Niveau 2</div>
+            <div class="prog-bar"><div id="progBarFill" class="prog-bar-fill"></div></div>
+            <div id="progWords" class="small muted">12 mots maîtrisés</div>
+          </div>
+          <div class="prog-score-box">
+            <div id="progScore" class="prog-score-num">0</div>
+            <div class="small muted">pts</div>
+          </div>
+        </div>
+
+        <div class="quiz-config-card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+            <div class="lesson-ico" style="background:var(--primary);color:#fff">❓</div>
+            <div>
+              <div id="quizCardTitle" style="font-weight:800;font-size:15px">Grand Défi Quiz • Mooré</div>
+              <div class="small muted">QCM, salutations, famille &amp; marché</div>
+            </div>
+          </div>
+          <span class="step-label" style="margin-top:0">Thème du Quiz :</span>
+          <div class="chip-row" id="quizCatChips"></div>
+          <span class="step-label">Format de la session :</span>
+          <div class="format-row" id="quizFormatRow">
+            <button type="button" class="format-btn" data-count="5">⚡ Express (5)</button>
+            <button type="button" class="format-btn active" data-count="10">🎯 Défi (10)</button>
+            <button type="button" class="format-btn" data-count="15">👑 Marathon (15)</button>
+          </div>
+          <button type="button" id="startQuizBtn" class="btn-primary" style="width:100%">▶ Lancer le Vrai Quiz (10 questions)</button>
+        </div>
+
+        <div class="card">
+          <h3>Modules de Leçons Thématiques</h3>
+          <div id="lessonsList" class="stack-sm"></div>
+          <div id="lessonOutput" class="result-box" style="margin-top:12px" hidden></div>
+        </div>
+
+        <div class="card">
+          <h3>Personnalités du Burkina Faso</h3>
+          <div id="personalitiesList" class="stack-sm"></div>
+        </div>
       </div>
-      <div class="card">
+
+      <div id="activeQuizView" class="card" hidden>
         <div class="card-head">
-          <h3>Quiz interactif</h3>
-          <button type="button" id="quizAiBtn" class="btn-primary btn-sm">Nouveau quiz IA</button>
+          <h3>Quiz en cours</h3>
+          <button type="button" id="exitQuizBtn" class="btn-outline btn-sm">← Quitter</button>
         </div>
         <div id="quizArea"></div>
       </div>
-      <div class="card">
-        <h3>Leçons guidées</h3>
-        <div id="lessonsList" class="stack-sm"></div>
-        <div id="lessonOutput" class="result-box" style="margin-top:12px" hidden></div>
-      </div>
-      <div class="card">
-        <h3>Personnalités du Burkina Faso</h3>
-        <div id="personalitiesList" class="stack-sm"></div>
-      </div>
     </section>
 
+    <!-- ACTUS (REAL LIVE FEEDS + AIB & RTB) -->
     <section class="tab-panel" data-tab="news" hidden>
       <div class="card">
         <div class="card-head">
           <h3>AIB &amp; RTB • En direct</h3>
-          <span class="live-badge">● LIVE BF</span>
+          <button type="button" id="newsRefreshBtn" class="btn-outline btn-sm">↻ Actualiser</button>
         </div>
-        <p class="small muted">Sources officielles du Burkina Faso</p>
         <div class="source-grid">
           <a class="source-card is-aib" href="https://www.facebook.com/share/1ErsffNdsd/?mibextid=wwXIfr" target="_blank" rel="noopener">
             <strong>AIB Officiel</strong><span>Facebook →</span>
@@ -364,15 +434,12 @@
           </a>
         </div>
       </div>
-      <div class="card">
-        <div class="card-head">
-          <h3>Guide médias Sam AI</h3>
-          <button type="button" id="newsSummarizeBtn" class="btn-primary btn-sm">Résumer</button>
-        </div>
-        <div id="newsSummaryOutput" class="result-box">Appuyez sur « Résumer » pour afficher le guide médias.</div>
-      </div>
+
+      <div class="chip-row" id="newsSourceFilters"></div>
+      <div id="newsArticlesList" class="stack-sm"></div>
     </section>
 
+    <!-- PROFIL -->
     <section class="tab-panel" data-tab="profile" hidden>
       <div class="card">
         <h3>Connexion Sam AI</h3>
@@ -390,19 +457,13 @@
         </div>
         <div id="authUserBox" class="user-box" hidden>
           <div class="user-avatar">👤</div>
-          <div>
-            <strong id="authUserName">Utilisateur Sam AI</strong>
-            <div id="authUserEmail" class="small muted"></div>
-          </div>
+          <div><strong id="authUserName">Utilisateur Sam AI</strong><div id="authUserEmail" class="small muted"></div></div>
         </div>
         <button type="button" id="signOutBtn" class="btn-outline" style="width:100%;margin-top:10px" hidden>Se déconnecter</button>
       </div>
       <div class="card">
         <h3>Apparence &amp; Langue</h3>
-        <label class="toggle-row">
-          <span>Mode sombre</span>
-          <input id="darkModeToggle" type="checkbox" />
-        </label>
+        <label class="toggle-row"><span>Mode sombre</span><input id="darkModeToggle" type="checkbox" /></label>
         <div class="toggle-row" style="margin-top:10px">
           <span>Langue de l’application</span>
           <select id="appLangSelect" style="width:auto">
@@ -418,6 +479,8 @@
       </div>
     </section>
   </main>
+
+  <button type="button" id="chatFab" class="chat-fab" aria-label="Ouvrir le chat Sam AI">✨ Chat</button>
 
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" data-tab="home"><span class="nav-ico">🏠</span><span class="nav-label">Accueil</span></button>
@@ -445,10 +508,7 @@
   <div id="chatModal" class="modal" hidden>
     <div class="chat-sheet">
       <div class="chat-header">
-        <div>
-          <strong>Sam AI • Chat</strong>
-          <div class="small muted">Français • Mooré • Dioula • Haoussa</div>
-        </div>
+        <div><strong>Sam AI • Chat</strong><div class="small muted">Français • Mooré • Dioula • Haoussa</div></div>
         <button type="button" id="chatCloseBtn" class="icon-btn" aria-label="Fermer">✕</button>
       </div>
       <div id="chatMessages" class="chat-messages"></div>
@@ -469,15 +529,13 @@
       signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
-    const APP_VERSION = "3.0.0-single";
+    const APP_VERSION = "3.1.0-android-match";
     const DEFAULT_PROXY_BASE = "https://sam-ai-proxy.samsamai469.workers.dev";
-    const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash-lite"];
-    const SPECIAL_CHARS = {
-      "Mooré": ["ẽ", "ĩ", "õ", "ʋ", "ɛ", "ɩ", "ũ"],
-      "Dioula": ["ɛ", "ɔ", "ɲ", "ŋ"],
-      "Haoussa": ["ɓ", "ɗ", "ƙ", "ƴ", "Ɓ", "Ɗ", "Ƙ", "Ƴ"]
-    };
+    const FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"];
+    const SPECIAL_CHARS = { "Mooré": ["ẽ","ĩ","õ","ʋ","ɛ","ɩ","ũ"], "Dioula": ["ɛ","ɔ","ɲ","ŋ"], "Haoussa": ["ɓ","ɗ","ƙ","ƴ","Ɓ","Ɗ","Ƙ","Ƴ"] };
     const LANGUAGES = ["Français", "Mooré", "Dioula", "Haoussa", "Anglais"];
+    const MOORE_CATS = ["Toutes", "Famille", "Aliments", "Animaux", "Vêtements", "Métiers", "Maison", "Nature"];
+    const DIOULA_CATS = ["Tous", "Famille", "Nourriture", "Objets & Métiers", "Animaux", "Vêtements"];
 
     const MOORE_ITEMS = [
       { id: 101, word: "M'ma", pron: "Oum-ma", cat: "Famille", fr: "Mère / Maman", info: "Mère burkinabè et son enfant au foyer familial.", img: "img_burkinabe_mother_1786879056257.jpg", emoji: "👩🏾" },
@@ -486,15 +544,15 @@
       { id: 104, word: "Saamba", pron: "Saam-ba", cat: "Famille", fr: "Famille / Parents", info: "Famille burkinabè unie et chaleureuse.", img: "img_burkinabe_family_1786879044801.jpg", emoji: "👪" },
       { id: 701, word: "Koom", pron: "Koum", cat: "Aliments", fr: "Eau (Source de vie)", info: "Eau fraîche et pure, première boisson offerte à chaque invité au Faso.", img: "img_burkinabe_water_1786881881442.jpg", emoji: "💧" },
       { id: 702, word: "Rii", pron: "Rii", cat: "Aliments", fr: "Manger / Repas", info: "Personne burkinabè savourant un bon repas chaud.", img: "img_burkinabe_eating_rice_1786881902148.jpg", emoji: "🍚" },
-      { id: 703, word: "Sagbo", pron: "Sag-bo", cat: "Aliments", fr: "Tô (Plat traditionnel de mil/maïs)", info: "Plat traditionnel national burkinabè de pâte de mil ou maïs avec sa sauce gombo.", img: "img_burkinabe_sagbo_1786953068024.jpg", emoji: "🍲" },
-      { id: 705, word: "Gõse", pron: "Gonn-sé", cat: "Nature", fr: "Dormir / Se reposer", info: "Moment de repos paisible et réparateur.", img: "img_burkinabe_sleeping_peace_1786881948233.jpg", emoji: "😴" },
-      { id: 502, word: "Yiri", pron: "Yi-ri", cat: "Maison", fr: "Maison / Concession", info: "Maison traditionnelle en terre et concession familiale au Burkina Faso.", img: "img_burkinabe_house_1786881867414.jpg", emoji: "🏡" },
-      { id: 504, word: "Kooda", pron: "Kou-da", cat: "Métiers", fr: "Agriculteur / Cultivateur", info: "Cultivateur burkinabè travaillant la terre avec courage et savoir-faire.", img: "img_burkinabe_farmer_1786879067110.jpg", emoji: "🌾" },
-      { id: 505, word: "Saba", pron: "Sa-ba", cat: "Métiers", fr: "Forgeron artisan", info: "Artisan forgeron façonnant le métal avec passion dans son atelier.", img: "img_burkinabe_blacksmith_1786881777979.jpg", emoji: "⚒️" },
-      { id: 401, word: "Faso Dan Fani", pron: "Fa-so Dan Fa-ni", cat: "Vêtements", fr: "Pagne tissé traditionnel burkinabè", info: "Pagne en coton tissé à la main, symbole national de l'identité burkinabè.", img: "img_faso_dan_fani_1786953081141.jpg", emoji: "🧵" },
-      { id: 301, word: "Wéefo", pron: "Wé-fo", cat: "Animaux", fr: "Cheval (Étalon du Faso)", info: "L'Étalon noble, symbole de courage et de fierté nationale du Burkina Faso.", img: "img_burkinabe_horse_weefo_1786881763857.jpg", emoji: "🐎" },
-      { id: 302, word: "Bua", pron: "Bou-a", cat: "Animaux", fr: "Chèvre", info: "Chèvre paisible dans la cour d'un village burkinabè.", img: "img_burkinabe_goat_1786881820618.jpg", emoji: "🐐" },
-      { id: 901, word: "Koodo", pron: "Kou-do", cat: "Nature", fr: "Champ de sorgho / Mil", info: "Champ de sorgho et mil doré au cœur des terroirs du Burkina Faso.", img: "img_burkinabe_sorghum_field_1786881963412.jpg", emoji: "🌿" }
+      { id: 703, word: "Sagbo", pron: "Sag-bo", cat: "Aliments", fr: "Tô (Plat traditionnel de mil/maïs)", info: "Plat traditionnel national burkinabè.", img: "img_burkinabe_sagbo_1786953068024.jpg", emoji: "🍲" },
+      { id: 705, word: "Gõse", pron: "Gonn-sé", cat: "Nature", fr: "Dormir / Se reposer", info: "Moment de repos paisible.", img: "img_burkinabe_sleeping_peace_1786881948233.jpg", emoji: "😴" },
+      { id: 502, word: "Yiri", pron: "Yi-ri", cat: "Maison", fr: "Maison / Concession", info: "Concession familiale traditionnelle au Burkina Faso.", img: "img_burkinabe_house_1786881867414.jpg", emoji: "🏡" },
+      { id: 504, word: "Kooda", pron: "Kou-da", cat: "Métiers", fr: "Agriculteur / Cultivateur", info: "Cultivateur burkinabè.", img: "img_burkinabe_farmer_1786879067110.jpg", emoji: "🌾" },
+      { id: 505, word: "Saba", pron: "Sa-ba", cat: "Métiers", fr: "Forgeron artisan", info: "Artisan forgeron.", img: "img_burkinabe_blacksmith_1786881777979.jpg", emoji: "⚒️" },
+      { id: 401, word: "Faso Dan Fani", pron: "Fa-so Dan Fa-ni", cat: "Vêtements", fr: "Pagne tissé traditionnel burkinabè", info: "Pagne en coton tissé à la main.", img: "img_faso_dan_fani_1786953081141.jpg", emoji: "🧵" },
+      { id: 301, word: "Wéefo", pron: "Wé-fo", cat: "Animaux", fr: "Cheval (Étalon du Faso)", info: "L'Étalon, symbole du Burkina Faso.", img: "img_burkinabe_horse_weefo_1786881763857.jpg", emoji: "🐎" },
+      { id: 302, word: "Bua", pron: "Bou-a", cat: "Animaux", fr: "Chèvre", info: "Chèvre paisible dans la cour du village.", img: "img_burkinabe_goat_1786881820618.jpg", emoji: "🐐" },
+      { id: 901, word: "Koodo", pron: "Kou-do", cat: "Nature", fr: "Champ de sorgho / Mil", info: "Champ de sorgho et mil doré.", img: "img_burkinabe_sorghum_field_1786881963412.jpg", emoji: "🌿" }
     ];
 
     const DIOULA_ITEMS = [
@@ -512,42 +570,58 @@
       { id: "d13", word: "Faso Dan Fani", pron: "Fa-so Dan Fa-ni", cat: "Vêtements", fr: "Pagne tissé burkinabè", info: "Pagne en coton tissé à la main.", img: "img_faso_dan_fani_1786953081141.jpg", emoji: "🧵" }
     ];
 
+    const QUIZ_CATEGORIES = [
+      { id: "all", label: "Tous", icon: "🌍" }, { id: "Salutations", label: "Salutations", icon: "🤝" },
+      { id: "Famille", label: "Famille", icon: "👨‍👩‍👧" }, { id: "Commerce", label: "Commerce", icon: "🛍️" },
+      { id: "Nourriture", label: "Nourriture", icon: "🍲" }, { id: "Nombres", label: "Nombres", icon: "🔢" }
+    ];
     const PERSONALITIES = [
       { name: "Thomas Sankara", role: "Père de la Révolution burkinabè", img: "img_thomas_sankara.png", initials: "TS" },
       { name: "Joseph Ki-Zerbo", role: "Historien & intellectuel panafricain", img: "img_joseph_ki_zerbo.jpg", initials: "JK" },
       { name: "Idrissa Ouédraogo", role: "Cinéaste, Étalon de Yennenga", img: "img_idrissa_ouedraogo.jpg", initials: "IO" },
       { name: "Hugues Fabrice Zango", role: "Champion du monde de triple saut", img: "img_hugues_fabrice_zongo.jpg", initials: "HZ" }
     ];
-
-    const LESSONS = [
-      { id: "greetings", title: "Salutations du quotidien", desc: "Dire bonjour, merci et prendre des nouvelles" },
-      { id: "family", title: "La famille & le respect", desc: "Nommer les proches et les aînés" },
-      { id: "market", title: "Au marché & les chiffres", desc: "Demander un prix et négocier poliment" },
-      { id: "food", title: "Nourriture & hospitalité", desc: "Parler de l'eau, du tô et des repas" },
-      { id: "daily", title: "Vie quotidienne & déplacements", desc: "Maison, travail, direction et météo" }
+    const LESSON_LEVELS = [
+      { id: "beginner", title: "Niveau Débutant", sub: "Salutations, politesse, chiffres et vocabulaire essentiel", icon: "📖" },
+      { id: "intermediate", title: "Niveau Intermédiaire", sub: "Conversations quotidiennes, marché et famille", icon: "🎓" },
+      { id: "advanced", title: "Niveau Avancé", sub: "Proverbes, expressions régionales et subtilités culturelles", icon: "🧠" }
     ];
-
     const BUILTIN_QUIZ = {
       "Mooré": [
-        { q: "Que signifie « Koom » en mooré ?", options: ["Eau", "Maison", "Cheval", "Forgeron"], answer: 0, exp: "« Koom » signifie l'eau, première boisson offerte à chaque invité." },
-        { q: "Comment dit-on « Maison / Concession » en mooré ?", options: ["Sagbo", "Yiri", "Biiga", "Bua"], answer: 1, exp: "« Yiri » désigne la maison ou la concession familiale." },
-        { q: "Que signifie « M'ma » en mooré ?", options: ["Père", "Enfant", "Mère / Maman", "Famille"], answer: 2, exp: "« M'ma » veut dire mère / maman." },
-        { q: "Que représente le « Wéefo » ?", options: ["La chèvre", "Le cheval (Étalon)", "Le champ de mil", "Le pagne"], answer: 1, exp: "« Wéefo » signifie cheval, l'Étalon symbole du Burkina Faso." },
-        { q: "Que veut dire « Sagbo » ?", options: ["Dormir", "Le Tô traditionnel", "Forgeron", "Manger"], answer: 1, exp: "« Sagbo » est le tô, plat traditionnel de mil ou maïs." }
+        { q: "Que signifie « Ne y yibeogo » ?", options: ["Bonjour (le matin)", "Bonsoir", "Merci", "Au revoir"], answer: 0, exp: "Salutation du matin en mooré.", cat: "Salutations" },
+        { q: "Que signifie « Koom » en mooré ?", options: ["Eau", "Maison", "Cheval", "Forgeron"], answer: 0, exp: "« Koom » signifie l'eau.", cat: "Nourriture" },
+        { q: "Comment dit-on « Mère / Maman » en mooré ?", options: ["M'ba", "M'ma", "Biiga", "Yiri"], answer: 1, exp: "« M'ma » veut dire mère / maman.", cat: "Famille" },
+        { q: "Que veut dire « Sagbo » ?", options: ["Dormir", "Le Tô traditionnel", "Forgeron", "Manger"], answer: 1, exp: "« Sagbo » est le tô burkinabè.", cat: "Nourriture" },
+        { q: "Que signifie « Barka » en mooré ?", options: ["Eau", "Maison", "Merci", "Enfant"], answer: 2, exp: "« Barka » signifie merci.", cat: "Salutations" },
+        { q: "Comment dit-on « Père / Papa » en mooré ?", options: ["M'ba", "M'ma", "Saamba", "Kooda"], answer: 0, exp: "« M'ba » veut dire père.", cat: "Famille" },
+        { q: "Que signifie « Yiri » ?", options: ["Cheval", "Maison / Concession", "Eau", "Marché"], answer: 1, exp: "« Yiri » désigne la maison.", cat: "Famille" },
+        { q: "Comment dit-on « Un » en mooré ?", options: ["A ye", "A yi", "A tã", "A naas"], answer: 0, exp: "« A ye » = 1, « A yi » = 2.", cat: "Nombres" },
+        { q: "Que signifie « Raaga » ?", options: ["Rivière", "Marché", "Route", "Soleil"], answer: 1, exp: "« Raaga » désigne le marché.", cat: "Commerce" },
+        { q: "Que représente le « Wéefo » ?", options: ["La chèvre", "Le cheval (Étalon)", "Le champ", "Le pagne"], answer: 1, exp: "Étalon du Faso.", cat: "Famille" }
       ],
       "Dioula": [
-        { q: "Que signifie « Ji » en dioula ?", options: ["Feu", "Eau", "Maison", "Enfant"], answer: 1, exp: "« Ji » veut dire eau en dioula." },
-        { q: "Comment dit-on « Enfant » en dioula ?", options: ["Ba", "Fa", "Den", "So"], answer: 2, exp: "« Den » signifie enfant." },
-        { q: "Que signifie « Dumuni » ?", options: ["Nourriture / Repas", "Cheval", "Pagne", "Forgeron"], answer: 0, exp: "« Dumuni » désigne la nourriture ou le repas." },
-        { q: "Comment dit-on « Cultivateur » en dioula ?", options: ["Numun", "Sô", "Sènɛkɛla", "Tô"], answer: 2, exp: "« Sènɛkɛla » signifie cultivateur / agriculteur." },
-        { q: "Que signifie « So » en dioula ?", options: ["Chèvre", "Maison / Concession", "Mère", "Père"], answer: 1, exp: "« So » désigne la maison ou la concession." }
+        { q: "Que signifie « I ni sɔgɔma » ?", options: ["Bonjour (le matin)", "Bonsoir", "Merci", "Au revoir"], answer: 0, exp: "Bonjour le matin en dioula.", cat: "Salutations" },
+        { q: "Que signifie « Ji » en dioula ?", options: ["Feu", "Eau", "Maison", "Enfant"], answer: 1, exp: "« Ji » signifie eau.", cat: "Nourriture" },
+        { q: "Comment dit-on « Enfant » en dioula ?", options: ["Ba", "Fa", "Den", "So"], answer: 2, exp: "« Den » signifie enfant.", cat: "Famille" },
+        { q: "Que signifie « Dumuni » ?", options: ["Nourriture / Repas", "Cheval", "Pagne", "Forgeron"], answer: 0, exp: "Le repas.", cat: "Nourriture" },
+        { q: "Comment dit-on « Merci » en dioula ?", options: ["I ni ce", "I ka kɛnɛ", "K'an bɛn", "Ji"], answer: 0, exp: "« I ni ce » signifie merci.", cat: "Salutations" },
+        { q: "Que signifie « So » en dioula ?", options: ["Chèvre", "Maison / Concession", "Mère", "Père"], answer: 1, exp: "La maison.", cat: "Famille" },
+        { q: "Que signifie « Lɔgɔ » ?", options: ["Marché", "Eau", "Soleil", "Nuit"], answer: 0, exp: "Le marché.", cat: "Commerce" },
+        { q: "Comment dit-on « Un » en dioula ?", options: ["Kelen", "Fila", "Saba", "Naani"], answer: 0, exp: "« Kelen » = 1.", cat: "Nombres" },
+        { q: "Que signifie « Sènɛkɛla » ?", options: ["Forgeron", "Cultivateur", "Enfant", "Cheval"], answer: 1, exp: "L'agriculteur.", cat: "Commerce" },
+        { q: "Comment dit-on « Mère » en dioula ?", options: ["Ba", "Fa", "Den", "So"], answer: 0, exp: "« Ba » = mère.", cat: "Famille" }
       ],
       "Haoussa": [
-        { q: "Que signifie « Sannu » en haoussa ?", options: ["Merci", "Bonjour / Salut", "Au revoir", "Eau"], answer: 1, exp: "« Sannu » est la salutation la plus courante en haoussa." },
-        { q: "Comment dit-on « Merci » en haoussa ?", options: ["Na gode", "Ruwa", "Gida", "Yaro"], answer: 0, exp: "« Na gode » signifie merci." },
-        { q: "Que veut dire « Ruwa » en haoussa ?", options: ["Pain", "Maison", "Eau", "Livre"], answer: 2, exp: "« Ruwa » signifie eau." },
-        { q: "Que signifie « Gida » en haoussa ?", options: ["Marché", "Maison", "Enfant", "Chemin"], answer: 1, exp: "« Gida » veut dire maison." },
-        { q: "Comment dit-on « Comment vas-tu ? » ?", options: ["Ina kwana ?", "Sai gobe", "Lafiya lau", "Barka da zuwa"], answer: 0, exp: "« Ina kwana ? » s'utilise le matin pour demander si on a bien dormi." }
+        { q: "Que signifie « Sannu » en haoussa ?", options: ["Merci", "Bonjour / Salut", "Au revoir", "Eau"], answer: 1, exp: "Salutation courante.", cat: "Salutations" },
+        { q: "Comment dit-on « Merci » en haoussa ?", options: ["Na gode", "Ruwa", "Gida", "Yaro"], answer: 0, exp: "« Na gode » = merci.", cat: "Salutations" },
+        { q: "Que veut dire « Ruwa » en haoussa ?", options: ["Pain", "Maison", "Eau", "Livre"], answer: 2, exp: "L'eau.", cat: "Nourriture" },
+        { q: "Que signifie « Gida » en haoussa ?", options: ["Marché", "Maison", "Enfant", "Chemin"], answer: 1, exp: "La maison.", cat: "Famille" },
+        { q: "Comment dit-on « Marché » en haoussa ?", options: ["Kasuwa", "Ruwa", "Abinci", "Uwa"], answer: 0, exp: "Le marché.", cat: "Commerce" },
+        { q: "Que signifie « Abinci » ?", options: ["Eau", "Nourriture", "Maison", "Route"], answer: 1, exp: "La nourriture.", cat: "Nourriture" },
+        { q: "Comment dit-on « Un » en haoussa ?", options: ["Ɗaya", "Biyu", "Uku", "Huɗu"], answer: 0, exp: "« Ɗaya » = 1.", cat: "Nombres" },
+        { q: "Que veut dire « Uwa » ?", options: ["Père", "Mère", "Enfant", "Maison"], answer: 1, exp: "La mère.", cat: "Famille" },
+        { q: "Comment dit-on « Comment vas-tu ? » ?", options: ["Ina kwana ?", "Sai gobe", "Lafiya lau", "Barka"], answer: 0, exp: "Le matin.", cat: "Salutations" },
+        { q: "Que signifie « Uba » ?", options: ["Père", "Eau", "Marché", "Deux"], answer: 0, exp: "Le père.", cat: "Famille" }
       ]
     };
 
@@ -557,91 +631,64 @@
       en: { home: "Home", translate: "Translate", learn: "Learn", news: "News", profile: "Profile", sub: "Smart assistant & Translator" }
     };
 
-    function safeRead(key, fallback) {
-      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
-    }
-
+    function safeRead(key, fb) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch { return fb; } }
     const state = {
-      tab: "home", homeLang: "Mooré", homeCat: "Toutes", transMode: "direct", learnLang: "Mooré",
+      tab: "home", mooreCat: "Toutes", mooreIdx: 0, dioulaCat: "Tous", dioulaIdx: 0,
+      transMode: "direct", learnLang: "Mooré", quizCat: "all", quizCount: 10, quizActive: false,
+      quizQuestions: [], quizIndex: 0, quizScore: 0, quizAnswered: false,
+      learnedWords: Number(localStorage.getItem("sam_learned_words") || 12),
+      totalScore: Number(localStorage.getItem("sam_quiz_total") || 0),
       appLang: localStorage.getItem("sam_app_lang") || "fr",
       darkMode: localStorage.getItem("sam_dark") === "1",
-      user: null,
-      chatMessages: safeRead("sam_chat_history", []),
-      recentTranslations: safeRead("sam_recent_trans", []),
-      favorites: safeRead("sam_favorites", []),
-      lastTranslation: null,
-      quizQuestions: [], quizIndex: 0, quizScore: 0, quizAnswered: false, isBusy: false
+      user: null, chatMessages: safeRead("sam_chat_history", []),
+      recentTranslations: safeRead("sam_recent_trans", []), favorites: safeRead("sam_favorites", []),
+      lastTranslation: null, newsArticles: [], newsSourceFilter: "Tout", newsLoaded: false, newsLoading: false, isBusy: false
     };
 
-    let CFG = {};
-    let PROXY_BASE = DEFAULT_PROXY_BASE;
-    let auth = null;
-    let googleProvider = null;
-
+    let CFG = {}, PROXY_BASE = DEFAULT_PROXY_BASE, auth = null, googleProvider = null;
     const $ = (id) => document.getElementById(id);
     const on = (id, evt, handler) => { const el = $(id); if (el) el.addEventListener(evt, handler); };
-    const esc = (str) => String(str ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    const stripHtml = (s) => { const d = document.createElement("div"); d.innerHTML = String(s ?? ""); return (d.textContent || "").trim(); };
+    const renderMd = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
 
     function toast(msg) {
-      const el = $("toast");
-      if (!el) return;
-      el.textContent = msg;
-      el.hidden = false;
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => { el.hidden = true; }, 2600);
+      const el = $("toast"); if (!el) return;
+      el.textContent = msg; el.hidden = false;
+      clearTimeout(toast._t); toast._t = setTimeout(() => { el.hidden = true; }, 2600);
     }
-
     function findFirebaseConfig(obj, seen = new Set()) {
       if (!obj || typeof obj !== "object" || seen.has(obj)) return null;
       seen.add(obj);
       if (typeof obj.apiKey === "string" && obj.apiKey && (obj.authDomain || obj.projectId)) return obj;
       for (const val of Object.values(obj)) {
-        if (val && typeof val === "object") {
-          const found = findFirebaseConfig(val, seen);
-          if (found) return found;
-        }
+        if (val && typeof val === "object") { const f = findFirebaseConfig(val, seen); if (f) return f; }
       }
       return null;
     }
-
     function applyTheme() {
       document.documentElement.classList.toggle("dark", state.darkMode);
-      const chk = $("darkModeToggle");
-      if (chk) chk.checked = state.darkMode;
+      if ($("darkModeToggle")) $("darkModeToggle").checked = state.darkMode;
     }
-
     function speakText(text, lang = "fr-FR") {
       if (!("speechSynthesis" in window) || !text) { toast("Lecture vocale indisponible."); return; }
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang; u.rate = 0.92;
-        window.speechSynthesis.speak(u);
-      } catch { toast("Impossible de lire l'audio."); }
+      try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.92; window.speechSynthesis.speak(u); } catch {}
     }
-
-    function startDictation(targetInput, onResult) {
+    function startDictation(targetInput) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { toast("Utilisez le micro du clavier iPhone."); return; }
       try {
-        const rec = new SR();
-        rec.lang = "fr-FR"; rec.interimResults = false; rec.maxAlternatives = 1;
-        toast("Parlez maintenant…");
-        rec.onresult = (ev) => {
-          const txt = ev.results?.[0]?.[0]?.transcript || "";
-          if (targetInput && txt) targetInput.value = (targetInput.value ? targetInput.value + " " : "") + txt;
-          if (onResult && txt) onResult(txt);
-        };
+        const rec = new SR(); rec.lang = "fr-FR"; rec.interimResults = false; toast("Parlez maintenant…");
+        rec.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript || ""; if (targetInput && t) targetInput.value = (targetInput.value ? targetInput.value + " " : "") + t; };
         rec.onerror = () => toast("Dictée interrompue.");
         rec.start();
       } catch { toast("Autorisez le micro dans Safari."); }
     }
-
     function formatAuthError(err) {
       const code = err?.code || "";
       if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return "E-mail ou mot de passe incorrect.";
       if (code === "auth/email-already-in-use") return "Un compte existe déjà avec cet e-mail.";
-      if (code === "auth/weak-password") return "Mot de passe trop court (6 caractères min).";
+      if (code === "auth/weak-password") return "Mot de passe trop court (6+ caractères).";
       if (code === "auth/invalid-email") return "Adresse e-mail invalide.";
       if (code === "auth/unauthorized-domain") return "Domaine non autorisé dans Firebase Console.";
       if (code === "auth/popup-blocked") return "Popup bloquée. Redirection Google…";
@@ -649,15 +696,10 @@
       if (code === "auth/network-request-failed") return "Problème de connexion Internet.";
       return err?.message || "Erreur de connexion.";
     }
-
     function showAuthMessage(msg, isErr = false) {
-      const box = $("authMessage");
-      if (!box) return;
-      box.textContent = msg;
-      box.className = "auth-msg " + (isErr ? "is-error" : "is-ok");
-      box.hidden = !msg;
+      const box = $("authMessage"); if (!box) return;
+      box.textContent = msg; box.className = "auth-msg " + (isErr ? "is-error" : "is-ok"); box.hidden = !msg;
     }
-
     function updateAuthUI() {
       const u = state.user;
       if ($("authUserBox")) $("authUserBox").hidden = !u;
@@ -668,121 +710,96 @@
         if ($("authUserEmail")) $("authUserEmail").textContent = u.email || "";
       }
     }
-
     async function getIdToken(forceRefresh = false) {
       if (!auth?.currentUser) return null;
       try { return await auth.currentUser.getIdToken(forceRefresh); } catch { return null; }
     }
-
-    function getCandidateModels() {
-      const raw = [
-        CFG.DEFAULT_GEMINI_MODEL, CFG.CONFIG?.DEFAULT_GEMINI_MODEL,
-        localStorage.getItem("sam_preferred_model"), ...DEFAULT_MODELS
-      ].filter((m) => typeof m === "string" && /^[a-zA-Z0-9._-]+$/.test(m.trim()));
-      return [...new Set(raw.map((m) => m.trim()))];
+    function buildThinkingConfig(model) {
+      const lower = String(model).toLowerCase();
+      if (lower.includes("2.5")) return { thinkingBudget: 0 };
+      if (lower.includes("gemini-3")) return { thinkingLevel: "MINIMAL" };
+      return null;
     }
-
     function extractTextFromGeminiJson(data) {
       const parts = data?.candidates?.[0]?.content?.parts;
       if (!Array.isArray(parts)) return "";
       return parts.map((p) => (typeof p?.text === "string" ? p.text : "")).join("");
     }
-
-    async function callGemini({ prompt, systemInstruction = "", history = [], onChunk = null }) {
+    async function callGemini({ prompt, systemInstruction = "", history = [], onChunk = null, maxTokens = 512, fast = false }) {
       if (!auth?.currentUser) {
-        switchTab("profile");
-        showAuthMessage("Connectez-vous pour utiliser l'IA Sam AI.", true);
-        throw new Error("Connectez-vous dans l'onglet Profil pour utiliser l'IA.");
+        switchTab("profile"); showAuthMessage("Connectez-vous pour utiliser l'IA Sam AI.", true);
+        throw new Error("Connectez-vous dans Profil pour utiliser l'IA.");
       }
       let token = await getIdToken(false);
-      if (!token) throw new Error("Session expirée. Reconnectez-vous dans Profil.");
-
+      if (!token) throw new Error("Session expirée. Reconnectez-vous.");
       const contents = [];
       for (const h of history) {
         if (h?.text) contents.push({ role: h.role === "assistant" ? "model" : "user", parts: [{ text: String(h.text) }] });
       }
       contents.push({ role: "user", parts: [{ text: String(prompt) }] });
-      const bodyObj = { contents };
-      if (systemInstruction) bodyObj.systemInstruction = { parts: [{ text: systemInstruction }] };
-      const bodyJson = JSON.stringify(bodyObj);
-
-      const models = getCandidateModels();
+      const uniqueModels = [...new Set(fast ? FAST_MODELS : [localStorage.getItem("sam_fast_model"), ...FAST_MODELS].filter(Boolean))];
       let lastErr = null;
-      for (const model of models) {
+      for (const model of uniqueModels) {
+        const genCfg = { maxOutputTokens: maxTokens, temperature: fast ? 0.2 : 0.6 };
+        const tc = buildThinkingConfig(model);
+        if (tc) genCfg.thinkingConfig = tc;
+        const bodyObj = { contents, generationConfig: genCfg };
+        if (systemInstruction) bodyObj.systemInstruction = { parts: [{ text: systemInstruction }] };
+        const bodyJson = JSON.stringify(bodyObj);
+        const streamUrl = `${PROXY_BASE}/gemini/models/${model}:streamGenerateContent?alt=sse`;
+        const jsonUrl = `${PROXY_BASE}/gemini/models/${model}:generateContent`;
         for (let attempt = 0; attempt < 2; attempt++) {
-          const streamUrl = `${PROXY_BASE}/gemini/models/${model}:streamGenerateContent?alt=sse`;
-          const jsonUrl = `${PROXY_BASE}/gemini/models/${model}:generateContent`;
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), fast ? 12000 : 25000);
           try {
             if (onChunk) {
               const resp = await fetch(streamUrl, {
-                method: "POST",
+                method: "POST", signal: ctrl.signal,
                 headers: { "Authorization": `Bearer ${token}`, "Accept": "text/event-stream", "Content-Type": "application/json" },
                 body: bodyJson
               });
               if (resp.status === 401 && attempt === 0) {
-                const refreshed = await getIdToken(true);
-                if (refreshed && refreshed !== token) { token = refreshed; continue; }
+                clearTimeout(timer); const r = await getIdToken(true);
+                if (r && r !== token) { token = r; continue; }
               }
-              if (resp.ok) {
-                const ctype = resp.headers.get("content-type") || "";
-                if (ctype.includes("text/event-stream") && resp.body) {
-                  const reader = resp.body.getReader();
-                  const dec = new TextDecoder();
-                  let buf = "", full = "";
-                  while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-                    buf += dec.decode(value, { stream: true });
-                    const lines = buf.split(/\r?\n/);
-                    buf = lines.pop() || "";
-                    for (const line of lines) {
-                      if (!line.startsWith("data:")) continue;
-                      const payload = line.slice(5).trim();
-                      if (!payload || payload === "[DONE]") continue;
-                      try {
-                        const chunk = extractTextFromGeminiJson(JSON.parse(payload));
-                        if (chunk) { full += chunk; onChunk(full); }
-                      } catch {}
-                    }
+              if (resp.ok && (resp.headers.get("content-type") || "").includes("text/event-stream") && resp.body) {
+                const reader = resp.body.getReader(), dec = new TextDecoder();
+                let buf = "", full = "";
+                while (true) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  buf += dec.decode(value, { stream: true });
+                  const lines = buf.split(/\r?\n/); buf = lines.pop() || "";
+                  for (const line of lines) {
+                    if (!line.startsWith("data:")) continue;
+                    const payload = line.slice(5).trim();
+                    if (!payload || payload === "[DONE]") continue;
+                    try { const c = extractTextFromGeminiJson(JSON.parse(payload)); if (c) { full += c; onChunk(full); } } catch {}
                   }
-                  if (buf.startsWith("data:")) {
-                    const payload = buf.slice(5).trim();
-                    if (payload && payload !== "[DONE]") {
-                      try {
-                        const chunk = extractTextFromGeminiJson(JSON.parse(payload));
-                        if (chunk) { full += chunk; onChunk(full); }
-                      } catch {}
-                    }
-                  }
-                  if (full.trim()) { localStorage.setItem("sam_preferred_model", model); return full; }
-                } else {
-                  const txt = await resp.text();
-                  try {
-                    const parsed = extractTextFromGeminiJson(JSON.parse(txt));
-                    if (parsed.trim()) { onChunk(parsed); localStorage.setItem("sam_preferred_model", model); return parsed; }
-                  } catch {}
                 }
+                clearTimeout(timer);
+                if (full.trim()) { localStorage.setItem("sam_fast_model", model); return full; }
               }
             }
-
             const resp2 = await fetch(jsonUrl, {
-              method: "POST",
+              method: "POST", signal: ctrl.signal,
               headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
               body: bodyJson
             });
+            clearTimeout(timer);
             if (resp2.status === 401 && attempt === 0) {
-              const refreshed = await getIdToken(true);
-              if (refreshed && refreshed !== token) { token = refreshed; continue; }
+              const r = await getIdToken(true);
+              if (r && r !== token) { token = r; continue; }
             }
             const raw2 = await resp2.text();
-            if (!resp2.ok) { lastErr = new Error(`${resp2.status} (${model}) : ${raw2.slice(0, 180)}`); break; }
+            if (!resp2.ok) { lastErr = new Error(`${resp2.status} (${model}) : ${raw2.slice(0, 140)}`); break; }
             const text2 = extractTextFromGeminiJson(JSON.parse(raw2));
-            if (text2.trim()) { if (onChunk) onChunk(text2); localStorage.setItem("sam_preferred_model", model); return text2; }
+            if (text2.trim()) { if (onChunk) onChunk(text2); localStorage.setItem("sam_fast_model", model); return text2; }
             lastErr = new Error(`Réponse vide (${model}).`); break;
-          } catch (err) { lastErr = err; break; }
+          } catch (err) { clearTimeout(timer); lastErr = err; break; }
         }
       }
-      throw lastErr || new Error("Service IA momentanément indisponible.");
+      throw lastErr || new Error("Service IA indisponible.");
     }
 
     window.__samImgFallback = function (img, fileName, fallbackText) {
@@ -790,13 +807,12 @@
       if (step === 0) { img.dataset.step = "1"; img.src = `./images/${fileName}`; }
       else if (step === 1 && fileName === "logo.png") { img.dataset.step = "2"; img.src = `./sam_ai_logo.png`; }
       else {
-        const parent = img.parentElement;
-        if (!parent) return;
+        const p = img.parentElement; if (!p) return;
         img.remove();
         const fb = document.createElement("div");
         fb.className = fileName === "logo.png" ? "logo-fallback" : "media-fallback";
         fb.textContent = fallbackText || "S";
-        parent.appendChild(fb);
+        p.appendChild(fb);
       }
     };
 
@@ -805,60 +821,80 @@
       document.querySelectorAll(".tab-panel").forEach((p) => { p.hidden = p.dataset.tab !== tab; });
       document.querySelectorAll(".nav-item").forEach((b) => { b.classList.toggle("active", b.dataset.tab === tab); });
       if ($("backBtn")) $("backBtn").hidden = true;
+      if ($("chatFab")) $("chatFab").hidden = (tab !== "home");
       updateHeader();
+      if (tab === "news" && !state.newsLoaded) loadLiveNews();
       window.scrollTo({ top: 0, behavior: "instant" });
     }
-
     function updateHeader() {
-      const labels = TAB_LABELS[state.appLang] || TAB_LABELS.fr;
-      const titleMap = { home: "SAM AI", translate: labels.translate, learn: labels.learn, news: labels.news, profile: labels.profile };
-      if ($("pageTitle")) $("pageTitle").textContent = titleMap[state.tab] || "SAM AI";
-      if ($("pageSubtitle")) $("pageSubtitle").textContent = labels.sub;
+      const l = TAB_LABELS[state.appLang] || TAB_LABELS.fr;
+      const titles = { home: "SAM AI", translate: l.translate, learn: l.learn, news: l.news, profile: l.profile };
+      if ($("pageTitle")) $("pageTitle").textContent = titles[state.tab] || "SAM AI";
+      if ($("pageSubtitle")) $("pageSubtitle").textContent = l.sub;
       document.querySelectorAll(".nav-item").forEach((btn) => {
         const lbl = btn.querySelector(".nav-label");
-        if (lbl && labels[btn.dataset.tab]) lbl.textContent = labels[btn.dataset.tab];
+        if (lbl && l[btn.dataset.tab]) lbl.textContent = l[btn.dataset.tab];
       });
     }
 
-    const getHomeItems = () => state.homeLang === "Dioula" ? DIOULA_ITEMS : MOORE_ITEMS;
-
-    function renderHome() {
-      const items = getHomeItems();
-      const cats = state.homeLang === "Dioula"
-        ? ["Tous", "Famille", "Nourriture", "Objets & Métiers", "Animaux", "Vêtements"]
-        : ["Toutes", "Famille", "Aliments", "Animaux", "Vêtements", "Métiers", "Maison", "Nature"];
-      if (!cats.includes(state.homeCat)) state.homeCat = cats[0];
-
-      const langTabs = $("homeLangTabs");
-      if (langTabs) langTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.homeLang));
-
-      const catRow = $("homeCategories");
-      if (catRow) {
-        catRow.innerHTML = cats.map((c) => `<button type="button" class="chip ${c === state.homeCat ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
-        catRow.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => { state.homeCat = btn.dataset.cat; renderHome(); }));
+    function renderCarouselSection({ lang, cats, selectedCat, items, idx, catElId, cardElId, counterElId, dotsElId, dotColor, onCat, onStep }) {
+      const catEl = $(catElId);
+      if (catEl) {
+        catEl.innerHTML = cats.map((c) => `<button type="button" class="chip ${c === selectedCat ? "active" : ""}" data-cat="${esc(c)}">${c === selectedCat ? "✓ " : ""}${esc(c)}</button>`).join("");
+        catEl.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => onCat(b.dataset.cat)));
       }
-
-      const filtered = items.filter((it) => state.homeCat === cats[0] || it.cat === state.homeCat);
-      const grid = $("visualGrid");
-      if (grid) {
-        grid.innerHTML = filtered.map((it) => `
-          <button type="button" class="visual-card" data-id="${esc(it.id)}">
-            <div class="visual-media">
-              <img src="./${esc(it.img)}" alt="${esc(it.fr)}" loading="lazy" onerror="window.__samImgFallback(this, '${esc(it.img)}', '${esc(it.emoji)}')" />
+      const filtered = items.filter((it) => selectedCat === cats[0] || it.cat === selectedCat);
+      const safeIdx = filtered.length ? ((idx % filtered.length) + filtered.length) % filtered.length : 0;
+      const item = filtered[safeIdx];
+      const cardEl = $(cardElId);
+      if (cardEl && item) {
+        cardEl.innerHTML = `
+          <div class="showcase-card" data-id="${esc(item.id)}">
+            <img src="./${esc(item.img)}" alt="${esc(item.fr)}" onerror="window.__samImgFallback(this, '${esc(item.img)}', '${esc(item.emoji)}')" />
+            <div class="showcase-overlay">
+              <div>
+                <span class="showcase-badge">${esc(lang)} • ${esc(item.cat)}</span>
+                <div class="showcase-word">${esc(item.word)}</div>
+                <div class="showcase-sub">[${esc(item.pron)}] • ${esc(item.fr)}</div>
+              </div>
+              <button type="button" class="showcase-audio" aria-label="Écouter">🔊</button>
             </div>
-            <div class="visual-body">
-              <div class="visual-word">${esc(it.word)}</div>
-              <div class="visual-pron">[${esc(it.pron)}]</div>
-              <div class="visual-fr">${esc(it.fr)}</div>
-            </div>
-          </button>`).join("");
-        grid.querySelectorAll(".visual-card").forEach((card) => card.addEventListener("click", () => {
-          const found = filtered.find((x) => String(x.id) === card.dataset.id);
-          if (found) openWordModal(found, state.homeLang);
-        }));
+          </div>`;
+        const wrap = cardEl.querySelector(".showcase-card");
+        wrap.addEventListener("click", (e) => {
+          if (e.target.closest(".showcase-audio")) { e.stopPropagation(); speakText(item.fr, "fr-FR"); return; }
+          openWordModal(item, lang);
+        });
+        let sx = 0;
+        wrap.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+        wrap.addEventListener("touchend", (e) => {
+          const dx = e.changedTouches[0].clientX - sx;
+          if (dx > 40) onStep(-1); else if (dx < -40) onStep(1);
+        }, { passive: true });
+      }
+      if ($(counterElId)) $(counterElId).textContent = `${lang} : ${filtered.length ? safeIdx + 1 : 0} / ${filtered.length}`;
+      const dotsEl = $(dotsElId);
+      if (dotsEl) {
+        const max = 6, start = Math.max(0, safeIdx - 2), end = Math.min(filtered.length, start + max);
+        let html = "";
+        for (let i = start; i < end; i++) html += `<span class="dot ${i === safeIdx ? "active" : ""}" style="${i === safeIdx ? `background:${dotColor}` : ""}"></span>`;
+        dotsEl.innerHTML = html;
       }
     }
-
+    function renderHome() {
+      renderCarouselSection({
+        lang: "Mooré", cats: MOORE_CATS, selectedCat: state.mooreCat, items: MOORE_ITEMS, idx: state.mooreIdx,
+        catElId: "mooreCategories", cardElId: "mooreShowcase", counterElId: "mooreCounter", dotsElId: "mooreDots", dotColor: "#FF3B1D",
+        onCat: (c) => { state.mooreCat = c; state.mooreIdx = 0; renderHome(); },
+        onStep: (d) => { state.mooreIdx += d; renderHome(); }
+      });
+      renderCarouselSection({
+        lang: "Dioula", cats: DIOULA_CATS, selectedCat: state.dioulaCat, items: DIOULA_ITEMS, idx: state.dioulaIdx,
+        catElId: "dioulaCategories", cardElId: "dioulaShowcase", counterElId: "dioulaCounter", dotsElId: "dioulaDots", dotColor: "#00897B",
+        onCat: (c) => { state.dioulaCat = c; state.dioulaIdx = 0; renderHome(); },
+        onStep: (d) => { state.dioulaIdx += d; renderHome(); }
+      });
+    }
     function openWordModal(item, lang) {
       $("wordModalImgWrap").innerHTML = `<img src="./${esc(item.img)}" alt="${esc(item.fr)}" onerror="window.__samImgFallback(this, '${esc(item.img)}', '${esc(item.emoji)}')" />`;
       $("wordModalTitle").textContent = item.word;
@@ -867,75 +903,62 @@
       $("wordModalInfo").textContent = item.info || "";
       $("wordModalListen").onclick = () => speakText(item.fr, "fr-FR");
       $("wordModalAsk").onclick = () => {
-        $("wordModal").hidden = true;
-        openChat();
-        $("chatInput").value = `Explique-moi le mot ${lang} "${item.word}" (${item.fr}) avec 2 phrases d'exemple et leur traduction en français.`;
+        $("wordModal").hidden = true; openChat();
+        $("chatInput").value = `Explique le mot ${lang} "${item.word}" (${item.fr}) avec 2 exemples.`;
         sendChatMessage();
       };
       $("wordModal").hidden = false;
     }
 
     function renderSpecialChars() {
-      const src = $("srcLang")?.value || "Mooré";
-      const tgt = $("tgtLang")?.value || "Français";
-      const activeLang = SPECIAL_CHARS[src] ? src : SPECIAL_CHARS[tgt] ? tgt : null;
-      const bar = $("specialCharsBar"), label = $("specialCharsLabel");
-      if (!bar || !label) return;
-      if (!activeLang) { bar.innerHTML = ""; label.hidden = true; return; }
-      label.hidden = false;
-      label.textContent = `Caractères spéciaux ${activeLang} :`;
-      bar.innerHTML = SPECIAL_CHARS[activeLang].map((ch) => `<button type="button" class="char-btn" data-ch="${esc(ch)}">${esc(ch)}</button>`).join("");
-      bar.querySelectorAll(".char-btn").forEach((b) => b.addEventListener("click", () => {
-        const ta = $("transInput");
-        if (!ta) return;
-        const start = ta.selectionStart ?? ta.value.length, end = ta.selectionEnd ?? ta.value.length;
-        ta.value = ta.value.slice(0, start) + b.dataset.ch + ta.value.slice(end);
-        ta.focus(); ta.setSelectionRange(start + 1, start + 1);
+      const src = $("srcLang")?.value || "Mooré", tgt = $("tgtLang")?.value || "Français";
+      const active = SPECIAL_CHARS[src] ? src : SPECIAL_CHARS[tgt] ? tgt : null;
+      const bar = $("specialCharsBar"), lbl = $("specialCharsLabel");
+      if (!bar || !lbl) return;
+      if (!active) { bar.innerHTML = ""; lbl.hidden = true; return; }
+      lbl.hidden = false; lbl.textContent = `Caractères spéciaux ${active} :`;
+      bar.innerHTML = SPECIAL_CHARS[active].map((ch) => `<button type="button" class="char-btn" data-ch="${esc(ch)}">${esc(ch)}</button>`).join("");
+      bar.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+        const ta = $("transInput"); if (!ta) return;
+        const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? ta.value.length;
+        ta.value = ta.value.slice(0, s) + b.dataset.ch + ta.value.slice(e);
+        ta.focus(); ta.setSelectionRange(s + 1, s + 1);
       }));
     }
-
     function renderRecentTranslations() {
-      const box = $("recentTransList");
-      if (!box) return;
+      const box = $("recentTransList"); if (!box) return;
       if (!state.recentTranslations.length) { box.innerHTML = `<div class="muted small">Aucune traduction enregistrée.</div>`; return; }
       box.innerHTML = state.recentTranslations.slice(0, 8).map((r) => `
         <div class="history-item">
           <div class="history-meta">${esc(r.src)} → ${esc(r.tgt)}</div>
           <div class="history-src">${esc(r.input)}</div>
-          <div class="history-res">${esc(r.output)}</div>
+          <div class="history-res">${renderMd(r.output)}</div>
         </div>`).join("");
     }
-
     function renderDictionary() {
       const q = ($("dictSearch")?.value || "").trim().toLowerCase();
-      const combined = [
-        ...MOORE_ITEMS.map((i) => ({ ...i, lang: "Mooré" })),
-        ...DIOULA_ITEMS.map((i) => ({ ...i, lang: "Dioula" }))
-      ].filter((i) => !q || i.word.toLowerCase().includes(q) || i.fr.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q));
-      const box = $("dictList");
-      if (!box) return;
+      const combined = [...MOORE_ITEMS.map((i) => ({ ...i, lang: "Mooré" })), ...DIOULA_ITEMS.map((i) => ({ ...i, lang: "Dioula" }))]
+        .filter((i) => !q || i.word.toLowerCase().includes(q) || i.fr.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q));
+      const box = $("dictList"); if (!box) return;
       box.innerHTML = combined.map((i) => `
         <div class="dict-row">
           <div class="dict-thumb"><img src="./${esc(i.img)}" alt="${esc(i.fr)}" loading="lazy" onerror="window.__samImgFallback(this, '${esc(i.img)}', '${esc(i.emoji)}')" /></div>
-          <div class="dict-info">
-            <div class="dict-top"><strong>${esc(i.word)}</strong> <span class="badge">${esc(i.lang)}</span></div>
-            <div class="small muted">[${esc(i.pron)}] • ${esc(i.fr)}</div>
-          </div>
+          <div class="dict-info"><div class="dict-top"><strong>${esc(i.word)}</strong> <span class="badge">${esc(i.lang)}</span></div><div class="small muted">[${esc(i.pron)}] • ${esc(i.fr)}</div></div>
         </div>`).join("");
     }
-
     async function runTranslation() {
       const input = ($("transInput")?.value || "").trim();
-      if (!input) { toast("Saisissez un texte à traduire."); return; }
+      if (!input) { toast("Saisissez un texte."); return; }
       const src = $("srcLang").value, tgt = $("tgtLang").value, out = $("transOutput");
-      out.textContent = "Traduction en cours…";
+      out.textContent = "Traduction rapide…";
       try {
         const text = await callGemini({
-          systemInstruction: "Tu es un traducteur expert du Burkina Faso (Français, Mooré, Dioula, Haoussa, Anglais). Donne la traduction exacte, la prononciation phonétique entre crochets, et une brève note culturelle si utile.",
-          prompt: `Traduis de ${src} vers ${tgt} :\n"${input}"`,
-          onChunk: (p) => { out.textContent = p; }
+          fast: true, maxTokens: 220,
+          systemInstruction: `Traduis immédiatement de ${src} vers ${tgt} (langues du Burkina Faso). Format strict et très court :\nTraduction\n[prononciation]`,
+          prompt: input,
+          onChunk: (p) => { out.innerHTML = renderMd(p); }
         });
-        out.textContent = text;
+        out.innerHTML = renderMd(text);
         state.lastTranslation = { src, tgt, input, output: text };
         state.recentTranslations.unshift({ src, tgt, input, output: text, ts: Date.now() });
         state.recentTranslations = state.recentTranslations.slice(0, 20);
@@ -945,18 +968,41 @@
     }
 
     function renderLearn() {
+      if ($("learnHub")) $("learnHub").hidden = state.quizActive;
+      if ($("activeQuizView")) $("activeQuizView").hidden = !state.quizActive;
+      if (state.quizActive) { renderActiveQuiz(); return; }
+
       const chips = $("learnLangChips");
       if (chips) chips.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.learnLang));
-      const lessonBox = $("lessonsList");
-      if (lessonBox) {
-        lessonBox.innerHTML = LESSONS.map((l) => `
-          <button type="button" class="lesson-row" data-id="${esc(l.id)}">
-            <div><div class="lesson-title">${esc(l.title)}</div><div class="small muted">${esc(l.desc)}</div></div>
+      const level = Math.floor(state.learnedWords / 10) + 1;
+      const pct = Math.max(10, ((state.learnedWords % 10) / 10) * 100);
+      if ($("progLangLabel")) $("progLangLabel").textContent = `PROGRESSION EN ${state.learnLang.toUpperCase()}`;
+      if ($("progLevel")) $("progLevel").textContent = `Niveau ${level}`;
+      if ($("progBarFill")) $("progBarFill").style.width = `${pct}%`;
+      if ($("progWords")) $("progWords").textContent = `${state.learnedWords} mots maîtrisés`;
+      if ($("progScore")) $("progScore").textContent = `${state.totalScore}`;
+      if ($("quizCardTitle")) $("quizCardTitle").textContent = `Grand Défi Quiz • ${state.learnLang}`;
+
+      const qCats = $("quizCatChips");
+      if (qCats) {
+        qCats.innerHTML = QUIZ_CATEGORIES.map((c) => `<button type="button" class="chip ${c.id === state.quizCat ? "active" : ""}" data-qcat="${esc(c.id)}">${c.icon} ${esc(c.label)}</button>`).join("");
+        qCats.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.quizCat = b.dataset.qcat; renderLearn(); }));
+      }
+      const fmt = $("quizFormatRow");
+      if (fmt) fmt.querySelectorAll("button").forEach((b) => b.classList.toggle("active", Number(b.dataset.count) === state.quizCount));
+      if ($("startQuizBtn")) $("startQuizBtn").textContent = `▶ Lancer le Vrai Quiz (${state.quizCount} questions)`;
+
+      const lBox = $("lessonsList");
+      if (lBox) {
+        lBox.innerHTML = LESSON_LEVELS.map((l) => `
+          <button type="button" class="lesson-row" data-lvl="${esc(l.id)}">
+            <div class="lesson-ico">${l.icon}</div>
+            <div style="flex:1"><div class="lesson-title">${esc(l.title)}</div><div class="small muted">${esc(l.sub)}</div></div>
             <span class="arrow">→</span>
           </button>`).join("");
-        lessonBox.querySelectorAll(".lesson-row").forEach((btn) => btn.addEventListener("click", () => {
-          const l = LESSONS.find((x) => x.id === btn.dataset.id);
-          if (l) loadLesson(l);
+        lBox.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+          const lv = LESSON_LEVELS.find((x) => x.id === b.dataset.lvl);
+          if (lv) loadLesson(lv);
         }));
       }
       const pBox = $("personalitiesList");
@@ -966,55 +1012,37 @@
             <div class="person-avatar"><img src="./${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="window.__samImgFallback(this, '${esc(p.img)}', '${esc(p.initials)}')" /></div>
             <div class="person-meta"><div class="person-name">${esc(p.name)}</div><span class="pill-inline">${esc(p.role)}</span></div>
           </button>`).join("");
-        pBox.querySelectorAll(".person-card").forEach((card) => card.addEventListener("click", () => {
-          openChat();
-          $("chatInput").value = `Présente brièvement ${card.dataset.name} et son importance pour le Burkina Faso.`;
-          sendChatMessage();
+        pBox.querySelectorAll("button").forEach((c) => c.addEventListener("click", () => {
+          openChat(); $("chatInput").value = `Présente brièvement ${c.dataset.name} et son rôle pour le Burkina Faso.`; sendChatMessage();
         }));
       }
-      renderQuizCard();
     }
-
-    function startBuiltinQuiz() {
-      state.quizQuestions = [...(BUILTIN_QUIZ[state.learnLang] || BUILTIN_QUIZ["Mooré"])];
-      state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = false;
-      renderQuizCard();
+    function startQuizSession() {
+      const bank = BUILTIN_QUIZ[state.learnLang] || BUILTIN_QUIZ["Mooré"];
+      const filtered = state.quizCat === "all" ? bank : bank.filter((q) => q.cat === state.quizCat);
+      const pool = filtered.length >= 3 ? filtered : bank;
+      const qs = [];
+      for (let i = 0; i < Math.min(state.quizCount, 15); i++) qs.push(pool[i % pool.length]);
+      state.quizQuestions = qs; state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = false; state.quizActive = true;
+      renderLearn();
     }
-
-    async function generateAiQuiz() {
-      const box = $("quizArea");
-      if (!box) return;
-      box.innerHTML = `<div class="muted small">Génération d'un quiz ${esc(state.learnLang)} par l'IA…</div>`;
-      try {
-        const raw = await callGemini({
-          systemInstruction: "Tu génères UNIQUEMENT un tableau JSON valide sans markdown, sans ```json. Format : [{\"q\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"answer\":0,\"exp\":\"...\"}]. Exactement 5 questions.",
-          prompt: `Crée un quiz débutant de 5 questions pour apprendre le ${state.learnLang} (parlé au Burkina Faso). Réponds uniquement avec le tableau JSON.`
-        });
-        const clean = raw.replace(/```json|```/g, "").trim();
-        const arr = JSON.parse(clean.slice(clean.indexOf("["), clean.lastIndexOf("]") + 1));
-        if (!Array.isArray(arr) || !arr.length) throw new Error("Format invalide.");
-        state.quizQuestions = arr.filter((q) => q?.q && Array.isArray(q.options) && q.options.length >= 2);
-        state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = false;
-        renderQuizCard();
-      } catch { toast("Quiz IA indisponible, quiz intégré chargé."); startBuiltinQuiz(); }
-    }
-
-    function renderQuizCard() {
-      const box = $("quizArea");
-      if (!box) return;
-      if (!state.quizQuestions.length) state.quizQuestions = [...(BUILTIN_QUIZ[state.learnLang] || BUILTIN_QUIZ["Mooré"])];
+    function renderActiveQuiz() {
+      const box = $("quizArea"); if (!box) return;
       if (state.quizIndex >= state.quizQuestions.length) {
+        state.totalScore += state.quizScore * 10; state.learnedWords += state.quizScore;
+        localStorage.setItem("sam_quiz_total", String(state.totalScore));
+        localStorage.setItem("sam_learned_words", String(state.learnedWords));
         box.innerHTML = `
           <div class="quiz-result">
             <div class="quiz-score">${state.quizScore} / ${state.quizQuestions.length}</div>
-            <div class="muted small">Bravo ! Quiz ${esc(state.learnLang)} terminé.</div>
+            <div class="muted small">Bravo ! +${state.quizScore * 10} pts en ${esc(state.learnLang)}.</div>
             <div class="btn-row" style="margin-top:12px">
-              <button type="button" class="btn-outline" id="quizRetryBtn">Recommencer</button>
-              <button type="button" class="btn-primary" id="quizNewAiBtn">Nouveau quiz IA</button>
+              <button type="button" class="btn-outline" id="quizBackHubBtn">Retour</button>
+              <button type="button" class="btn-primary" id="quizRetryBtn">Recommencer</button>
             </div>
           </div>`;
-        on("quizRetryBtn", "click", startBuiltinQuiz);
-        on("quizNewAiBtn", "click", generateAiQuiz);
+        on("quizBackHubBtn", "click", () => { state.quizActive = false; renderLearn(); });
+        on("quizRetryBtn", "click", startQuizSession);
         return;
       }
       const q = state.quizQuestions[state.quizIndex];
@@ -1034,86 +1062,134 @@
           else if (i === picked) b.classList.add("wrong");
           b.disabled = true;
         });
-        const exp = $("quizExp");
-        exp.textContent = (ok ? "Correct ! " : "Pas tout à fait. ") + (q.exp || "");
-        exp.hidden = false;
-        $("quizNextBtn").hidden = false;
+        const exp = $("quizExp"); exp.textContent = (ok ? "Correct ! " : "Pas tout à fait. ") + (q.exp || "");
+        exp.hidden = false; $("quizNextBtn").hidden = false;
       }));
-      on("quizNextBtn", "click", () => { state.quizIndex++; state.quizAnswered = false; renderQuizCard(); });
+      on("quizNextBtn", "click", () => { state.quizIndex++; state.quizAnswered = false; renderActiveQuiz(); });
     }
-
-    async function loadLesson(lesson) {
-      const out = $("lessonOutput");
-      if (!out) return;
-      out.hidden = false;
-      out.textContent = `Chargement de « ${lesson.title} » en ${state.learnLang}…`;
+    async function loadLesson(level) {
+      const out = $("lessonOutput"); if (!out) return;
+      out.hidden = false; out.textContent = `Chargement du module « ${level.title} » en ${state.learnLang}…`;
       try {
         const text = await callGemini({
-          systemInstruction: `Tu es un professeur patient de ${state.learnLang} (Burkina Faso). Donne 5 expressions utiles avec prononciation phonétique et traduction française, puis un petit dialogue de 4 lignes.`,
-          prompt: `Fais une leçon claire sur : "${lesson.title}" (${lesson.desc}) en ${state.learnLang}.`,
-          onChunk: (p) => { out.textContent = p; }
+          fast: true, maxTokens: 480,
+          systemInstruction: `Tu es un professeur de ${state.learnLang} (Burkina Faso). Donne 5 expressions utiles (${level.title}) avec prononciation phonétique et traduction française, puis 1 court dialogue.`,
+          prompt: `Leçon ${level.title} en ${state.learnLang}.`,
+          onChunk: (p) => { out.innerHTML = renderMd(p); }
         });
-        out.textContent = text;
+        out.innerHTML = renderMd(text);
       } catch (err) { out.textContent = `Erreur : ${err.message}`; }
     }
 
-    async function summarizeNews() {
-      const out = $("newsSummaryOutput");
-      if (!out) return;
-      out.textContent = "Préparation du guide médias Sam AI…";
+    async function fetchRssViaJson(feedUrl, sourceName) {
       try {
-        const text = await callGemini({
-          systemInstruction: "Tu es l'assistant Sam AI du Burkina Faso. Résume comment suivre l'actualité burkinabè fiable via l'AIB et la RTB, sans inventer de fausses dépêches.",
-          prompt: "Donne un guide clair en 4 points pour suivre les actualités AIB et RTB au Burkina Faso.",
-          onChunk: (p) => { out.textContent = p; }
+        const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`);
+        if (!r.ok) return [];
+        const data = await r.json();
+        if (!Array.isArray(data?.items)) return [];
+        return data.items.slice(0, 6).map((it) => ({
+          source: sourceName, title: stripHtml(it.title),
+          desc: stripHtml(it.description || it.content).slice(0, 140),
+          link: it.link || "", date: it.pubDate ? new Date(it.pubDate).toLocaleDateString("fr-FR") : ""
+        })).filter((a) => a.title && a.link);
+      } catch { return []; }
+    }
+    async function fetchWpPosts(apiUrl, sourceName) {
+      try {
+        const r = await fetch(apiUrl);
+        if (!r.ok) return [];
+        const arr = await r.json();
+        if (!Array.isArray(arr)) return [];
+        return arr.slice(0, 6).map((p) => ({
+          source: sourceName, title: stripHtml(p?.title?.rendered),
+          desc: stripHtml(p?.excerpt?.rendered).slice(0, 140),
+          link: p?.link || "", date: p?.date ? new Date(p.date).toLocaleDateString("fr-FR") : ""
+        })).filter((a) => a.title && a.link);
+      } catch { return []; }
+    }
+    async function loadLiveNews(force = false) {
+      if (state.newsLoading || (state.newsLoaded && !force)) return;
+      state.newsLoading = true;
+      const box = $("newsArticlesList");
+      if (box) box.innerHTML = `<div class="muted small">Chargement des dépêches en direct…</div>`;
+      try {
+        const results = await Promise.all([
+          fetchWpPosts("https://www.aib.media/wp-json/wp/v2/posts?_embed&per_page=6", "AIB"),
+          fetchWpPosts("https://www.rtb.bf/wp-json/wp/v2/posts?_embed&per_page=6", "RTB"),
+          fetchRssViaJson("https://news.google.com/rss/search?q=(site:aib.media+OR+site:rtb.bf+OR+site:lefaso.net+OR+site:burkina24.com)+when:7d&hl=fr&gl=BF&ceid=BF:fr", "Burkina Direct"),
+          fetchRssViaJson("https://www.rfi.fr/fr/rss", "RFI"),
+          fetchRssViaJson("https://www.france24.com/fr/rss", "France 24")
+        ]);
+        const seen = new Set();
+        state.newsArticles = results.flat().filter((a) => {
+          const k = a.title.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true;
         });
-        out.textContent = text;
-      } catch (err) { out.textContent = `Erreur : ${err.message}`; }
+        state.newsLoaded = true; renderNewsArticles();
+      } finally { state.newsLoading = false; }
+    }
+    function renderNewsArticles() {
+      const fRow = $("newsSourceFilters");
+      const sources = ["Tout", "AIB", "RTB", "Burkina Direct", "RFI", "France 24"];
+      if (fRow) {
+        fRow.innerHTML = sources.map((s) => `<button type="button" class="chip ${s === state.newsSourceFilter ? "active" : ""}" data-src="${esc(s)}">${esc(s)}</button>`).join("");
+        fRow.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.newsSourceFilter = b.dataset.src; renderNewsArticles(); }));
+      }
+      const box = $("newsArticlesList"); if (!box) return;
+      const list = state.newsArticles.filter((a) => state.newsSourceFilter === "Tout" || a.source === state.newsSourceFilter);
+      if (!list.length) {
+        box.innerHTML = `<div class="card small muted">Aucune dépêche trouvée pour cette source. Appuyez sur ↻ Actualiser ou ouvrez AIB / RTB ci-dessus.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((a, idx) => `
+        <article class="news-item">
+          <div class="news-meta"><span class="badge">${esc(a.source)}</span><span class="small muted">${esc(a.date)}</span></div>
+          <div class="news-title">${esc(a.title)}</div>
+          ${a.desc ? `<div class="small muted news-desc">${esc(a.desc)}…</div>` : ""}
+          <div class="btn-row" style="margin-top:8px">
+            <a class="btn-outline btn-sm" href="${esc(a.link)}" target="_blank" rel="noopener">Lire →</a>
+            <button type="button" class="btn-primary btn-sm" data-sum="${idx}">Résumer IA</button>
+          </div>
+        </article>`).join("");
+      box.querySelectorAll("[data-sum]").forEach((btn) => btn.addEventListener("click", () => {
+        const a = list[Number(btn.dataset.sum)]; if (!a) return;
+        openChat(); $("chatInput").value = `Résume en 3 points cet article (${a.source}) : ${a.title}. ${a.desc}`; sendChatMessage();
+      }));
     }
 
     function renderChat() {
-      const list = $("chatMessages");
-      if (!list) return;
-      if (!state.chatMessages.length) {
-        list.innerHTML = `<div class="chat-empty">Bonjour ! Posez-moi une question en français, mooré, dioula ou haoussa.</div>`;
-        return;
-      }
-      list.innerHTML = state.chatMessages.map((m) => `<div class="chat-bubble ${m.role === "user" ? "is-user" : "is-bot"}">${esc(m.text)}</div>`).join("");
+      const list = $("chatMessages"); if (!list) return;
+      if (!state.chatMessages.length) { list.innerHTML = `<div class="chat-empty">Bonjour ! Posez-moi une question en français, mooré, dioula ou haoussa.</div>`; return; }
+      list.innerHTML = state.chatMessages.map((m) => `<div class="chat-bubble ${m.role === "user" ? "is-user" : "is-bot"}">${m.role === "user" ? esc(m.text) : renderMd(m.text)}</div>`).join("");
       list.scrollTop = list.scrollHeight;
     }
-
     function openChat() { if ($("chatModal")) $("chatModal").hidden = false; renderChat(); }
-
     async function sendChatMessage() {
       const input = $("chatInput"), text = (input?.value || "").trim();
       if (!text || state.isBusy) return;
       state.isBusy = true; input.value = "";
-      const history = state.chatMessages.slice(-8);
+      const history = state.chatMessages.slice(-6);
       state.chatMessages.push({ role: "user", text });
       const botMsg = { role: "assistant", text: "…" };
-      state.chatMessages.push(botMsg);
-      renderChat();
+      state.chatMessages.push(botMsg); renderChat();
       try {
         const full = await callGemini({
-          systemInstruction: "Tu es Sam AI, assistant intelligent et chaleureux du Burkina Faso (français, mooré, dioula, haoussa, anglais). Réponds de façon concise et utile.",
+          fast: true, maxTokens: 512,
+          systemInstruction: "Tu es Sam AI, assistant intelligent du Burkina Faso (français, mooré, dioula, haoussa, anglais). Réponds clairement et directement.",
           history, prompt: text,
-          onChunk: (partial) => { botMsg.text = partial; renderChat(); }
+          onChunk: (p) => { botMsg.text = p; renderChat(); }
         });
-        botMsg.text = full;
-        localStorage.setItem("sam_chat_history", JSON.stringify(state.chatMessages.slice(-30)));
+        botMsg.text = full; localStorage.setItem("sam_chat_history", JSON.stringify(state.chatMessages.slice(-30)));
       } catch (err) { botMsg.text = `Erreur : ${err.message}`; }
       finally { state.isBusy = false; renderChat(); }
     }
-
     function renderFavorites() {
-      const box = $("favoritesList");
-      if (!box) return;
+      const box = $("favoritesList"); if (!box) return;
       if (!state.favorites.length) { box.innerHTML = `<div class="muted small">Aucun favori enregistré.</div>`; return; }
       box.innerHTML = state.favorites.map((f, i) => `
         <div class="history-item">
           <div class="history-meta">${esc(f.src)} → ${esc(f.tgt)}</div>
           <div class="history-src">${esc(f.input)}</div>
-          <div class="history-res">${esc(f.output)}</div>
+          <div class="history-res">${renderMd(f.output)}</div>
           <button type="button" class="text-btn" data-del="${i}">Retirer</button>
         </div>`).join("");
       box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
@@ -1126,20 +1202,18 @@
     function bindEvents() {
       document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
       on("profileBtn", "click", () => switchTab("profile"));
-      on("infoBtn", "click", () => toast(`Sam AI v${APP_VERSION} • Burkina Faso`));
-      on("openChatFromHome", "click", openChat);
+      on("infoBtn", "click", () => toast(`Sam AI v${APP_VERSION}`));
+      on("chatFab", "click", openChat);
       on("chatCloseBtn", "click", () => { $("chatModal").hidden = true; });
       on("chatSendBtn", "click", sendChatMessage);
       on("chatMicBtn", "click", () => startDictation($("chatInput")));
       on("chatInput", "keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChatMessage(); } });
       on("wordModalClose", "click", () => { $("wordModal").hidden = true; });
 
-      const homeLangTabs = $("homeLangTabs");
-      if (homeLangTabs) homeLangTabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-        state.homeLang = b.dataset.lang;
-        state.homeCat = state.homeLang === "Dioula" ? "Tous" : "Toutes";
-        renderHome();
-      }));
+      on("moorePrev", "click", () => { state.mooreIdx--; renderHome(); });
+      on("mooreNext", "click", () => { state.mooreIdx++; renderHome(); });
+      on("dioulaPrev", "click", () => { state.dioulaIdx--; renderHome(); });
+      on("dioulaNext", "click", () => { state.dioulaIdx++; renderHome(); });
 
       const transModeTabs = $("transModeTabs");
       if (transModeTabs) transModeTabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
@@ -1149,25 +1223,21 @@
         $("dictTransPane").hidden = state.transMode !== "dict";
         if (state.transMode === "dict") renderDictionary();
       }));
-
       const srcSel = $("srcLang"), tgtSel = $("tgtLang");
       if (srcSel && tgtSel) {
-        srcSel.innerHTML = LANGUAGES.map((l) => `<option ${l === "Mooré" ? "selected" : ""}>${esc(l)}</option>`).join("");
-        tgtSel.innerHTML = LANGUAGES.map((l) => `<option ${l === "Français" ? "selected" : ""}>${esc(l)}</option>`).join("");
-        srcSel.onchange = renderSpecialChars;
-        tgtSel.onchange = renderSpecialChars;
+        srcSel.innerHTML = LANGUAGES.map((l) => `<option ${l === "Français" ? "selected" : ""}>${esc(l)}</option>`).join("");
+        tgtSel.innerHTML = LANGUAGES.map((l) => `<option ${l === "Mooré" ? "selected" : ""}>${esc(l)}</option>`).join("");
+        srcSel.onchange = renderSpecialChars; tgtSel.onchange = renderSpecialChars;
         on("swapLangsBtn", "click", () => { const t = srcSel.value; srcSel.value = tgtSel.value; tgtSel.value = t; renderSpecialChars(); });
       }
-
       on("transMicBtn", "click", () => startDictation($("transInput")));
       on("transClearBtn", "click", () => { $("transInput").value = ""; $("transOutput").textContent = "La traduction s'affichera ici."; });
       on("transGoBtn", "click", runTranslation);
       on("transListenBtn", "click", () => speakText($("transOutput").textContent, "fr-FR"));
-      on("transCopyBtn", "click", async () => { try { await navigator.clipboard.writeText($("transOutput").textContent); toast("Copié !"); } catch { toast("Copie impossible."); } });
+      on("transCopyBtn", "click", async () => { try { await navigator.clipboard.writeText($("transOutput").textContent); toast("Copié !"); } catch {} });
       on("transFavBtn", "click", () => {
-        if (!state.lastTranslation) { toast("Aucune traduction à enregistrer."); return; }
-        state.favorites.unshift(state.lastTranslation);
-        state.favorites = state.favorites.slice(0, 30);
+        if (!state.lastTranslation) { toast("Aucune traduction."); return; }
+        state.favorites.unshift(state.lastTranslation); state.favorites = state.favorites.slice(0, 30);
         localStorage.setItem("sam_favorites", JSON.stringify(state.favorites));
         renderFavorites(); toast("Ajouté aux favoris !");
       });
@@ -1175,72 +1245,67 @@
 
       const learnChips = $("learnLangChips");
       if (learnChips) learnChips.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-        state.learnLang = b.dataset.lang;
-        $("lessonOutput").hidden = true;
-        startBuiltinQuiz(); renderLearn();
+        state.learnLang = b.dataset.lang; $("lessonOutput").hidden = true; renderLearn();
       }));
-      on("quizAiBtn", "click", generateAiQuiz);
-      on("newsSummarizeBtn", "click", summarizeNews);
+      const fmt = $("quizFormatRow");
+      if (fmt) fmt.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.quizCount = Number(b.dataset.count); renderLearn(); }));
+      on("heroQuizBtn", "click", startQuizSession);
+      on("startQuizBtn", "click", startQuizSession);
+      on("exitQuizBtn", "click", () => { state.quizActive = false; renderLearn(); });
+      on("newsRefreshBtn", "click", () => loadLiveNews(true));
 
       on("darkModeToggle", "change", (e) => { state.darkMode = e.target.checked; localStorage.setItem("sam_dark", state.darkMode ? "1" : "0"); applyTheme(); });
       const langSel = $("appLangSelect");
       if (langSel) { langSel.value = state.appLang; langSel.onchange = (e) => { state.appLang = e.target.value; localStorage.setItem("sam_app_lang", state.appLang); updateHeader(); }; }
 
       on("googleSignInBtn", "click", async () => {
-        if (!auth || !googleProvider) { showAuthMessage("Configuration Firebase introuvable.", true); return; }
-        try { showAuthMessage("Connexion Google en cours…"); await signInWithPopup(auth, googleProvider); showAuthMessage("Connecté !"); }
+        if (!auth || !googleProvider) { showAuthMessage("Config Firebase introuvable.", true); return; }
+        try { showAuthMessage("Connexion Google…"); await signInWithPopup(auth, googleProvider); showAuthMessage("Connecté !"); }
         catch (err) {
-          if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
-            showAuthMessage("Redirection vers Google…"); await signInWithRedirect(auth, googleProvider); return;
-          }
+          if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") { await signInWithRedirect(auth, googleProvider); return; }
           showAuthMessage(formatAuthError(err), true);
         }
       });
       on("emailLoginBtn", "click", async () => {
-        if (!auth) { showAuthMessage("Configuration Firebase introuvable.", true); return; }
+        if (!auth) { showAuthMessage("Config Firebase introuvable.", true); return; }
         const email = ($("emailInput").value || "").trim(), pass = $("passwordInput").value || "";
         if (!email || !pass) { showAuthMessage("Entrez e-mail et mot de passe.", true); return; }
         try { showAuthMessage("Connexion…"); await signInWithEmailAndPassword(auth, email, pass); showAuthMessage("Connecté !"); }
         catch (err) { showAuthMessage(formatAuthError(err), true); }
       });
       on("emailSignupBtn", "click", async () => {
-        if (!auth) { showAuthMessage("Configuration Firebase introuvable.", true); return; }
+        if (!auth) { showAuthMessage("Config Firebase introuvable.", true); return; }
         const email = ($("emailInput").value || "").trim(), pass = $("passwordInput").value || "";
         if (!email || pass.length < 6) { showAuthMessage("E-mail valide et 6+ caractères requis.", true); return; }
-        try { showAuthMessage("Création du compte…"); await createUserWithEmailAndPassword(auth, email, pass); showAuthMessage("Compte créé !"); }
+        try { showAuthMessage("Création…"); await createUserWithEmailAndPassword(auth, email, pass); showAuthMessage("Compte créé !"); }
         catch (err) { showAuthMessage(formatAuthError(err), true); }
       });
       on("signOutBtn", "click", async () => { if (!auth) return; await signOut(auth); showAuthMessage("Déconnecté."); });
     }
 
     async function initFirebase() {
-      try { CFG = await import("./config.js"); }
-      catch { showAuthMessage("Fichier config.js manquant ou illisible.", true); return; }
+      try { CFG = await import("./config.js"); } catch { showAuthMessage("Fichier config.js manquant.", true); return; }
       PROXY_BASE = String(CFG.PROXY_BASE_URL || CFG.SAM_AI_PROXY_URL || CFG.CONFIG?.PROXY_BASE_URL || DEFAULT_PROXY_BASE).replace(/\/+$/, "");
       const fbConfig = findFirebaseConfig(CFG);
-      if (!fbConfig) { showAuthMessage("Configuration Firebase introuvable dans config.js.", true); return; }
+      if (!fbConfig) { showAuthMessage("Config Firebase introuvable.", true); return; }
       try {
         const app = getApps().length ? getApps()[0] : initializeApp(fbConfig);
-        auth = getAuth(app);
-        googleProvider = new GoogleAuthProvider();
+        auth = getAuth(app); googleProvider = new GoogleAuthProvider();
         googleProvider.setCustomParameters({ prompt: "select_account" });
-        getRedirectResult(auth).catch((err) => { if (err) showAuthMessage(formatAuthError(err), true); });
+        getRedirectResult(auth).catch((e) => { if (e) showAuthMessage(formatAuthError(e), true); });
         onAuthStateChanged(auth, (u) => { state.user = u; updateAuthUI(); });
-      } catch (err) { showAuthMessage(formatAuthError(err), true); }
+      } catch (e) { showAuthMessage(formatAuthError(e), true); }
     }
 
-    window.addEventListener("error", (e) => { toast("Erreur : " + (e.message || "inconnue")); });
+    setInterval(() => {
+      if (state.tab === "home" && $("wordModal").hidden && $("chatModal").hidden) {
+        state.mooreIdx++; state.dioulaIdx++; renderHome();
+      }
+    }, 4500);
 
-    applyTheme();
-    bindEvents();
-    switchTab("home");
-    renderHome();
-    renderSpecialChars();
-    renderRecentTranslations();
-    renderLearn();
-    renderFavorites();
-    updateAuthUI();
-    initFirebase();
+    applyTheme(); bindEvents(); switchTab("home");
+    renderHome(); renderSpecialChars(); renderRecentTranslations();
+    renderLearn(); renderFavorites(); updateAuthUI(); initFirebase();
   </script>
 </body>
 </html>
