@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF3B1D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sam AI" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <title>Sam AI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>Sam AI</span>
+    </div>
+    <span id="proxy-status" class="status-pill">Connexion...</span>
+  </header>
+
+  <main class="content">
+    <section class="view active" data-view="home">
+      <div class="hero">
+        <p class="eyebrow">Burkina Faso · IA & Mooré</p>
+        <h1>Bienvenue sur Sam AI</h1>
+        <p>Votre assistant intelligent et traducteur français–mooré, directement sur votre iPhone.</p>
+        <div class="hero-actions">
+          <button class="btn primary" data-go="chat">Discuter</button>
+          <button class="btn ghost" data-go="translate">Traduire</button>
+        </div>
+      </div>
+
+      <div id="login-reminder" class="card warning-card" hidden>
+        <strong>Connexion requise</strong>
+        <p class="muted small">Connectez-vous avec votre compte Google ou email dans l'onglet Profil pour utiliser Sam AI.</p>
+        <button class="btn primary small-btn" data-go="profile">Se connecter</button>
+      </div>
+
+      <h2 class="section-title">Essayer rapidement</h2>
+      <div class="chips">
+        <button class="chip" data-prompt="Comment dit-on bonjour et comment ça va en mooré ?">Bonjour en mooré</button>
+        <button class="chip" data-prompt="Résume-moi l'histoire du Burkina Faso en 5 points simples.">Histoire du Burkina</button>
+        <button class="chip" data-prompt="Aide-moi à rédiger un message professionnel poli en français.">Message pro</button>
+        <button class="chip" data-prompt="Explique-moi la différence entre utiliser ce et se.">Astuce français</button>
+      </div>
+    </section>
+
+    <section class="view chat-view" data-view="chat">
+      <div id="chat-messages" class="chat-messages"></div>
+      <form id="chat-form" class="chat-bar">
+        <input id="chat-input" type="text" placeholder="Écrivez à Sam AI..." autocomplete="off" />
+        <button id="chat-send" class="btn primary send-btn" type="submit">Envoyer</button>
+      </form>
+    </section>
+
+    <section class="view" data-view="translate">
+      <div class="card">
+        <div class="row-between">
+          <strong id="dir-label">Français → Mooré</strong>
+          <button id="dir-toggle" class="btn soft small-btn" type="button">Inverser</button>
+        </div>
+        <form id="trans-form" class="stack">
+          <textarea id="trans-input" rows="4" placeholder="Écrivez le texte à traduire..."></textarea>
+          <button id="trans-btn" class="btn primary" type="submit">Traduire</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="muted small">Résultat</span>
+          <div class="inline-actions">
+            <button id="trans-speak" class="btn soft small-btn" type="button">Écouter</button>
+            <button id="trans-copy" class="btn soft small-btn" type="button">Copier</button>
+          </div>
+        </div>
+        <p id="trans-output" class="output-text">La traduction apparaîtra ici.</p>
+      </div>
+
+      <h2 class="section-title">Historique récent</h2>
+      <div id="trans-history" class="stack"></div>
+    </section>
+
+    <section class="view" data-view="profile">
+      <div id="firebase-missing" class="card warning-card" hidden>
+        <strong>Configuration Firebase Web à compléter</strong>
+        <p class="muted small">Ouvrez <code>config.js</code> sur GitHub et collez les 4 valeurs publiques de Firebase Console → <code>sam-traduction</code> → Paramètres du projet → Web (&lt;/&gt;).</p>
+      </div>
+
+      <div id="auth-logged-out" class="card stack">
+        <h2>Se connecter</h2>
+        <button id="google-signin-btn" class="btn primary" type="button">Continuer avec Google</button>
+        <div class="divider">ou par email</div>
+        <input id="auth-email" type="email" placeholder="Votre email" autocomplete="email" />
+        <input id="auth-pass" type="password" placeholder="Mot de passe" autocomplete="current-password" />
+        <div class="hero-actions">
+          <button id="email-login-btn" class="btn soft" type="button">Connexion</button>
+          <button id="email-signup-btn" class="btn soft" type="button">Créer un compte</button>
+        </div>
+        <p id="auth-msg" class="msg" hidden></p>
+      </div>
+
+      <div id="auth-logged-in" class="card stack" hidden>
+        <div>
+          <div id="user-name" class="strong-text">Utilisateur Sam AI</div>
+          <div id="user-email" class="muted small"></div>
+        </div>
+        <button id="signout-btn" class="btn soft" type="button">Se déconnecter</button>
+      </div>
+
+      <div class="card stack">
+        <div class="row-between">
+          <span>Apparence (clair / sombre)</span>
+          <button id="theme-toggle" class="btn soft small-btn" type="button">Changer</button>
+        </div>
+        <div class="row-between">
+          <span>Effacer l'historique du chat</span>
+          <button id="clear-chat-btn" class="btn soft small-btn" type="button">Effacer</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Installer sur iPhone (plein écran)</strong>
+        <p class="muted small">Dans Safari, touchez le bouton <strong>Partager</strong> puis <strong>« Sur l'écran d'accueil »</strong>. Sam AI s'ouvrira comme une vraie application, sans barre de navigation.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="home" type="button">Accueil</button>
+    <button class="tab-btn" data-tab="chat" type="button">Chat</button>
+    <button class="tab-btn" data-tab="translate" type="button">Traduire</button>
+    <button class="tab-btn" data-tab="profile" type="button">Profil</button>
+  </nav>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
