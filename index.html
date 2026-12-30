@@ -241,4 +241,255 @@
 
   <script type="module">
     const V="v3.3.2-safe-fast",PROXY="https://sam-ai-proxy.samsamai469.workers.dev",SIMLI_WS="wss://api.simli.ai",FACE="f735e62c-dce7-4c0b-8e85-1c7e21774c45",YT="UCZl9utbYlPMssMhgrGUqXZA",DAY=864e5;
-    const FM=["gemini-3
+    const FM=["gemini-3.5-flash-lite","gemini-2.5-flash-lite","gemini-3.8-flash","gemini-3.6-flash"];
+    const CM=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash-lite"];
+    const SC={"Mooré":["ẽ","ĩ","õ","ʋ","ɛ","ɩ","ũ"],"Dioula":["ɛ","ɔ","ɲ","ŋ"],"Haoussa":["ɓ","ɗ","ƙ","ƴ","Ɓ","Ɗ","Ƙ","Ƴ"]};
+    const MOORE=[["M'ma","Oum-ma","Famille","Mère / Maman","img_burkinabe_mother_1786879056257.jpg"],["M'ba","Em-ba","Famille","Père / Papa","img_burkinabe_father_1786953039606.jpg"],["Biiga","Bii-ga","Famille","Enfant","img_burkinabe_child_1786953052232.jpg"],["Saamba","Saam-ba","Famille","Famille / Parents","img_burkinabe_family_1786879044801.jpg"],["Koom","Koum","Aliments","Eau (Source de vie)","img_burkinabe_water_1786881881442.jpg"],["Rii","Rii","Aliments","Manger / Repas","img_burkinabe_eating_rice_1786881902148.jpg"],["Sagbo","Sag-bo","Aliments","Tô (Plat traditionnel)","img_burkinabe_sagbo_1786953068024.jpg"],["Gõse","Gonn-sé","Nature","Dormir / Se reposer","img_burkinabe_sleeping_peace_1786881948233.jpg"],["Yiri","Yi-ri","Maison","Maison / Concession","img_burkinabe_house_1786881867414.jpg"],["Kooda","Kou-da","Métiers","Agriculteur","img_burkinabe_farmer_1786879067110.jpg"],["Saba","Sa-ba","Métiers","Forgeron artisan","img_burkinabe_blacksmith_1786881777979.jpg"],["Faso Dan Fani","Fa-so Dan Fa-ni","Vêtements","Pagne tissé","img_faso_dan_fani_1786953081141.jpg"],["Wéefo","Wé-fo","Animaux","Cheval (Étalon)","img_burkinabe_horse_weefo_1786881763857.jpg"],["Bua","Bou-a","Animaux","Chèvre","img_burkinabe_goat_1786881820618.jpg"],["Koodo","Kou-do","Nature","Champ de sorgho","img_burkinabe_sorghum_field_1786881963412.jpg"]].map(x=>({w:x[0],p:x[1],c:x[2],f:x[3],i:x[4]}));
+    const DIOULA=[["Den","Dèn","Famille","Enfant","img_burkinabe_child_1786953052232.jpg"],["Ba","Ba","Famille","Mère / Maman","img_burkinabe_mother_1786879056257.jpg"],["Fa","Fa","Famille","Père / Papa","img_burkinabe_father_1786953039606.jpg"],["Dumuni","Dou-mou-ni","Nourriture","Repas","img_burkinabe_eating_rice_1786881902148.jpg"],["Ji","Dji","Nourriture","Eau","img_burkinabe_water_1786881881442.jpg"],["Tô","Tô","Nourriture","Tô traditionnel","img_burkinabe_sagbo_1786953068024.jpg"],["So","So","Famille","Maison","img_burkinabe_house_1786881867414.jpg"],["Sènɛkɛla","Sè-nè-kè-la","Objets & Métiers","Cultivateur","img_burkinabe_farmer_1786879067110.jpg"],["Numun","Nou-moun","Objets & Métiers","Forgeron","img_burkinabe_blacksmith_1786881777979.jpg"],["Sô","Sô","Animaux","Cheval","img_burkinabe_horse_weefo_1786881763857.jpg"],["Ba (Sagaba)","Ba","Animaux","Chèvre","img_burkinabe_goat_1786881820618.jpg"],["Faso Dan Fani","Fa-so Dan Fa-ni","Vêtements","Pagne tissé","img_faso_dan_fani_1786953081141.jpg"]].map(x=>({w:x[0],p:x[1],c:x[2],f:x[3],i:x[4]}));
+    const MC=["Toutes","Famille","Aliments","Animaux","Vêtements","Métiers","Maison","Nature"];
+    const DC=["Tous","Famille","Nourriture","Objets & Métiers","Animaux","Vêtements"];
+    const PERS=[["Thomas Sankara","Leader (1949–1987)","img_thomas_sankara.png"],["Joseph Ki-Zerbo","Historien","img_joseph_ki_zerbo.jpg"],["Idrissa Ouédraogo","Cinéaste","img_idrissa_ouedraogo.jpg"],["Hugues Fabrice Zango","Champion triple saut","img_hugues_fabrice_zongo.jpg"]];
+    const QCAT=["Tous","Salutations","Famille","Commerce","Nourriture","Nombres"];
+    const QB={"Mooré":[["Salutations","Ne yibeogo ?",["Bonjour (matin)","Bonsoir","Merci","Au revoir"]],["Salutations","« Merci » ?",["Barka","Koom","Yiri","Biiga"]],["Famille","M'ma ?",["Mère","Père","Enfant","Ami"]],["Famille","Biiga ?",["Enfant","Maison","Cheval","Eau"]],["Nourriture","Koom ?",["Eau","Riz","Maison","Chèvre"]],["Nourriture","Tô en mooré ?",["Sagbo","Yiri","Saba","Bua"]],["Commerce","Raaga ?",["Marché","École","Champ","Route"]],["Nombres","« Un » ?",["Yembre","Yiibu","Tãabo","Naase"]]],"Dioula":[["Salutations","Bonjour (matin) ?",["I ni sɔgɔma","I ni wula","I ni su","I ni ce"]],["Salutations","Merci ?",["I ni ce","Ji","So","Ba"]],["Famille","Den ?",["Enfant","Père","Mère","Maison"]],["Nourriture","Ji ?",["Eau","Repas","Maison","Chèvre"]],["Nourriture","Dumuni ?",["Repas","Eau","Marché","Champ"]],["Commerce","Lɔgɔ ?",["Marché","Village","Cheval","Forgeron"]],["Nombres","« Un » ?",["Kelen","Fila","Saba","Naani"]]],"Haoussa":[["Salutations","Bonjour ?",["Ina kwana","Nagode","Sai anjima","Barka"]],["Salutations","Merci ?",["Nagode","Ruwa","Gida","Yaro"]],["Famille","Uwa ?",["Mère","Père","Maison","Eau"]],["Nourriture","Ruwa ?",["Eau","Pain","Repas","Pagne"]],["Commerce","Kasuwa ?",["Marché","Route","École","Maison"]],["Nombres","« Un » ?",["Ɗaya","Biyu","Uku","Huɗu"]]]};
+    const MODS=[["Débutant","Salutations & Politesse","Bonjour, merci & nouvelles","👋"],["Intermédiaire","Famille & Quotidien","Proches, repas & maison","🏠"],["Avancé","Commerce & Proverbes","Négocier au marché","🛒"]];
+
+    const $=id=>document.getElementById(id),on=(id,e,f)=>{const x=$(id);if(x)x.addEventListener(e,f);};
+    const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const strip=s=>{const d=document.createElement("div");d.innerHTML=String(s||"");return(d.textContent||"").replace(/\s+/g," ").trim();};
+    const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
+    const rj=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??f;}catch{return f;}};
+    const wj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+    const toast=m=>{const e=$("toast");if(!e)return;e.textContent=m;e.hidden=false;clearTimeout(window.__t);window.__t=setTimeout(()=>e.hidden=true,3000);};
+    const fbImg=(el,file,em="🇧🇫")=>{if(!el)return;el.onerror=()=>{const s=Number(el.dataset.s||0);if(s===0){el.dataset.s="1";el.src="./images/"+file;}else if(s===1&&file==="logo.png"){el.dataset.s="2";el.src="./sam_ai_logo.png";}else{el.style.display="none";const sp=document.createElement("span");sp.className="fb";sp.textContent=em;el.parentNode?.appendChild(sp);}};};
+    fbImg($("authLogoImg"),"logo.png","S");fbImg($("topLogoImg"),"logo.png","S");
+    const ci=$("callAvatarImg");if(ci)ci.onerror=()=>{if(sfv)return;const f=Number(ci.dataset.f||0),fn=(ci.getAttribute("src")||"").replace(/^\.\/(images\/)?/,"");if(f===0&&fn){ci.dataset.f="1";ci.src="./images/"+fn;}else{ci.dataset.f="done";ci.style.display="none";$("callAvatarFallbackSvg").style.display="flex";}};
+
+    let auth=null,fbApi=null,user=null,tab="home",mc="Toutes",mi=0,dc="Tous",di=0,ll="Mooré",qc="Tous",qn=5,qa=null,ch=[];
+    let news=[],nf="ALL",nlc=0,nld=false;
+    let co=false,ct=null,cs=0,cm=false,cf="user",cst=null,cb=false,cr=null,chh=[],spc=null,sws=null,scon=false,sfv=false,ska=null,sstop=false,sse=0,stts=true;
+
+    const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t||"").replace(/\*\*/g,""));u.lang="fr-FR";const v=(speechSynthesis.getVoices()||[]).find(x=>/^fr/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch{}};
+    const pfetch=async(path,opts={},ms=14000)=>{const tok=await auth.currentUser.getIdToken(false);const c=new AbortController(),id=setTimeout(()=>c.abort(),ms);try{let r=await fetch(PROXY+path,{...opts,signal:c.signal,headers:{...(opts.headers||{}),Authorization:"Bearer "+tok}});if(r.status===401){const t2=await auth.currentUser.getIdToken(true);r=await fetch(PROXY+path,{...opts,signal:c.signal,headers:{...(opts.headers||{}),Authorization:"Bearer "+t2}});}return r;}finally{clearTimeout(id);}};
+    const tcfg=m=>m.startsWith("gemini-3")?{thinkingConfig:{thinkingLevel:"MINIMAL"}}:(m.includes("2.5")?{thinkingConfig:{thinkingBudget:0}}:{});
+    async function gFast(prompt,sys="",max=220,models=FM,img=""){
+      let err=null;
+      for(const m of models){try{const parts=[];if(img)parts.push({inlineData:{mimeType:"image/jpeg",data:img}});parts.push({text:prompt});const b={contents:[{role:"user",parts}],generationConfig:{maxOutputTokens:max,temperature:.35,...tcfg(m)}};if(sys)b.systemInstruction={parts:[{text:sys}]};const r=await pfetch(`/gemini/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)},12000);if(!r.ok){err=new Error("HTTP "+r.status);continue;}const j=await r.json(),t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();if(t)return t;}catch(e){err=e;}}
+      throw err||new Error("Vide");
+    }
+    async function gStream(contents,sys,onD){
+      let err=null;
+      for(const m of CM){try{const b={contents,generationConfig:{maxOutputTokens:650,temperature:.6,...tcfg(m)}};if(sys)b.systemInstruction={parts:[{text:sys}]};const r=await pfetch(`/gemini/models/${m}:streamGenerateContent?alt=sse`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)},20000);if(!r.ok||!r.body){err=new Error("HTTP "+r.status);continue;}const rd=r.body.getReader(),dc=new TextDecoder();let buf="",full="";while(true){const{value,done}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});const ls=buf.split("\n");buf=ls.pop()||"";for(const l of ls){if(!l.startsWith("data:"))continue;const raw=l.slice(5).trim();if(!raw||raw==="[DONE]")continue;try{const ck=(JSON.parse(raw).candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");if(ck){full+=ck;onD(full);}}catch{}}}if(full.trim())return full.trim();}catch(e){err=e;}}
+      throw err||new Error("Stream indisponible");
+    }
+
+    function setTab(t){
+      tab=t;document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="view-"+t);
+      document.querySelectorAll(".tabb").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+      $("topTitle").textContent={home:"Accueil",translate:"Traduire",learn:"Apprendre",news:"Actus AIB & RTB",profile:"Profil"}[t]||"Sam AI";
+      $("chatFab").hidden=t!=="home";
+      if(t==="news"){pruneNews();renderNews();refreshNews();}
+      if(t==="profile")renderProf();
+    }
+    document.querySelectorAll(".tabb").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+    on("headerProfileBtn","click",()=>setTab("profile"));on("headerInfoBtn","click",()=>toast("Sam AI "+V));
+
+    function renderCar(kind){
+      const isM=kind==="moore",cats=isM?MC:DC,cur=isM?mc:dc,all=isM?MOORE:DIOULA;
+      const list=(cur==="Toutes"||cur==="Tous")?all:all.filter(x=>x.c===cur);if(!list.length)return;
+      let idx=((isM?mi:di)%list.length+list.length)%list.length;if(isM)mi=idx;else di=idx;
+      const it=list[idx],cb=$(isM?"mooreCats":"dioulaCats");
+      cb.innerHTML=cats.map(c=>`<button class="ch ${c===cur?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+      cb.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(isM){mc=b.dataset.c;mi=0;}else{dc=b.dataset.c;di=0;}renderCar(kind);});
+      $(isM?"mooreCount":"dioulaCount").textContent=`${idx+1} / ${list.length}`;
+      const card=$(isM?"mooreCard":"dioulaCard");
+      card.innerHTML=`<img src="./${esc(it.i)}" alt="${esc(it.w)}" /><div class="sg"></div><button class="na pv">‹</button><button class="na nx">›</button><div class="sm"><div class="w">${esc(it.w)}</div><div class="f">${esc(it.f)}</div><div class="p">Prononciation : ${esc(it.p)}</div></div><button class="af">🔊</button>`;
+      fbImg(card.querySelector("img"),it.i);
+      card.querySelector(".pv").onclick=()=>{if(isM)mi--;else di--;renderCar(kind);};
+      card.querySelector(".nx").onclick=()=>{if(isM)mi++;else di++;renderCar(kind);};
+      card.querySelector(".af").onclick=()=>say(it.w+". "+it.f);
+      const dt=$(isM?"mooreDots":"dioulaDots");
+      dt.innerHTML=list.map((_,i)=>`<button class="dot ${i===idx?"on":""}"></button>`).join("");
+      dt.querySelectorAll(".dot").forEach((d,i)=>d.onclick=()=>{if(isM)mi=i;else di=i;renderCar(kind);});
+    }
+
+    function renderSpec(){
+      const s=$("srcLang").value,t=$("tgtLang").value,k=SC[t]?t:(SC[s]?s:"Mooré");
+      $("specLabel").textContent=`Caractères spéciaux ${k} :`;
+      const b=$("specBar");b.innerHTML=SC[k].map(c=>`<button class="sb" type="button">${esc(c)}</button>`).join("");
+      b.querySelectorAll("button").forEach(x=>x.onclick=()=>{const i=$("transInput"),p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+x.textContent+i.value.slice(i.selectionEnd??p);i.focus();});
+    }
+    on("srcLang","change",renderSpec);on("tgtLang","change",renderSpec);
+    on("swapLangBtn","click",()=>{const a=$("srcLang"),b=$("tgtLang"),t=a.value;a.value=b.value;b.value=t;renderSpec();});
+    on("clearTransBtn","click",()=>{$("transInput").value="";$("transResult").textContent="La traduction s'affichera ici.";});
+    on("dictateBtn","click",()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast("Dictée indisponible");const r=new SR();r.lang="fr-FR";r.onresult=e=>{$("transInput").value=e.results[0][0].transcript;};r.start();toast("Parlez…");});
+    const renderHist=()=>{const l=rj("sam_h3",[]);$("transHistory").innerHTML=l.length?l.slice(0,8).map(h=>`<div class="hi"><div class="m">${esc(h.s)} → ${esc(h.t)}</div><div>${esc(h.q)}</div><strong>${esc(h.a)}</strong></div>`).join(""):`<span style="font-size:12px;color:var(--muted);">Aucune traduction récente.</span>`;};
+    on("doTransBtn","click",async()=>{
+      const q=$("transInput").value.trim();if(!q)return toast("Écrivez un texte");if(!auth?.currentUser)return toast("Connectez-vous");
+      const s=$("srcLang").value,t=$("tgtLang").value;$("transResult").textContent="Traduction rapide…";
+      try{const a=await gFast(`Traduis de ${s} vers ${t} : "${q}"`,"Traducteur expert Burkina Faso. Réponds UNIQUEMENT par la traduction.",200,FM);$("transResult").textContent=a;const l=rj("sam_h3",[]);l.unshift({s,t,q,a});wj("sam_h3",l.slice(0,20));renderHist();}
+      catch(e){$("transResult").textContent="Erreur : "+(e?.message||"réseau");}
+    });
+    on("speakTransBtn","click",()=>say($("transResult").textContent));
+    on("copyTransBtn","click",()=>navigator.clipboard?.writeText($("transResult").textContent).then(()=>toast("Copié !")));
+    on("favTransBtn","click",()=>{const f=rj("sam_f3",[]);f.unshift({q:$("transInput").value,a:$("transResult").textContent});wj("sam_f3",f.slice(0,30));toast("Favori ajouté ⭐");});
+
+    const getP=()=>rj("sam_p3",{s:0,m:0});
+    const renP=()=>{const p=getP();$("progLevel").textContent=`Niveau ${1+Math.floor(p.s/50)}`;$("progFill").style.width=`${Math.min(100,(p.s%50)*2||12)}%`;$("progText").textContent=`${p.m} mot(s) maîtrisé(s) • Score : ${p.s}`;};
+    function renLearn(){
+      const lb=$("learnLangChips");lb.innerHTML=["Mooré","Dioula","Haoussa"].map(l=>`<button class="ch ${l===ll?"on":""}" data-l="${l}">${l}</button>`).join("");
+      lb.querySelectorAll("button").forEach(b=>b.onclick=()=>{ll=b.dataset.l;renLearn();});
+      $("quizTitle").textContent=`Grand Défi Quiz • ${ll}`;
+      const cb=$("quizCatChips");cb.innerHTML=QCAT.map(c=>`<button class="ch ${c===qc?"on":""}" data-c="${c}">${c}</button>`).join("");
+      cb.querySelectorAll("button").forEach(b=>b.onclick=()=>{qc=b.dataset.c;renLearn();});
+      const fb=$("quizFormatChips");fb.innerHTML=[[5,"⚡ Express (5)"],[10,"🎯 Défi (10)"],[15,"👑 Marathon (15)"]].map(x=>`<button class="ch ${x[0]===qn?"on":""}" data-n="${x[0]}">${x[1]}</button>`).join("");
+      fb.querySelectorAll("button").forEach(b=>b.onclick=()=>{qn=+b.dataset.n;renLearn();});
+      $("lessonModules").innerHTML=MODS.map(m=>`<button class="lr" data-t="${esc(m[1])}"><span class="li">${m[3]}</span><span><strong style="display:block;font-size:13px;">${m[0]} • ${m[1]}</strong><span style="font-size:11px;color:var(--muted);">${m[2]}</span></span></button>`).join("");
+      $("lessonModules").querySelectorAll("button").forEach(b=>b.onclick=()=>openChatPrompt(`Mini-leçon en ${ll} sur : ${b.dataset.t} (4 expressions).`));
+      $("persGrid").innerHTML=PERS.map(p=>`<div class="pc"><div class="pi"><img src="./${p[2]}" alt="${esc(p[0])}" /></div><div class="pin"><strong>${esc(p[0])}</strong><span>${esc(p[1])}</span></div></div>`).join("");
+      $("persGrid").querySelectorAll("img").forEach((im,i)=>fbImg(im,PERS[i][2]));
+      renP();
+    }
+    function buildQ(){const pool=QB[ll]||QB["Mooré"];let f=qc==="Tous"?pool:pool.filter(q=>q[0]===qc);if(f.length<2)f=pool;return Array.from({length:qn},(_,i)=>{const b=f[i%f.length],ok=b[2][0],o=[...b[2]].sort(()=>Math.random()-.5);return{q:b[1],o,a:o.indexOf(ok)};});}
+    function renQ(){
+      const bx=$("quizBox");bx.hidden=false;
+      if(qa.i>=qa.items.length){bx.innerHTML=`<div style="text-align:center;"><h4>Bravo ! ${qa.s} / ${qa.items.length}</h4><button id="rqB" class="bp">Rejouer</button></div>`;on("rqB","click",()=>{qa={items:buildQ(),i:0,s:0,lk:false};renQ();});return;}
+      const c=qa.items[qa.i];
+      bx.innerHTML=`<div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:5px;">Q ${qa.i+1}/${qa.items.length} • Score ${qa.s}</div><div style="font-size:15px;font-weight:700;margin-bottom:9px;">${esc(c.q)}</div>${c.o.map((x,i)=>`<button class="qo" data-i="${i}">${esc(x)}</button>`).join("")}`;
+      bx.querySelectorAll(".qo").forEach(b=>b.onclick=()=>{if(qa.lk)return;qa.lk=true;const p=+b.dataset.i;bx.querySelectorAll(".qo").forEach((ob,oi)=>{if(oi===c.a)ob.classList.add("ok");else if(oi===p)ob.classList.add("ko");});if(p===c.a){qa.s++;const pg=getP();pg.s+=10;pg.m++;wj("sam_p3",pg);renP();}setTimeout(()=>{qa.i++;qa.lk=false;renQ();},700);});
+    }
+    on("launchQuizBtn","click",()=>{qa={items:buildQ(),i:0,s:0,lk:false};renQ();});
+
+    // STRICT 24H AIB & RTB NEWS
+    const nrm=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,48);
+    const pd=r=>{if(!r)return 0;let s=String(r).trim();if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(s))s+="Z";else if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s))s=s.replace(" ","T")+"Z";const t=Date.parse(s);return Number.isFinite(t)?t:0;};
+    const ok24=(ts,now=Date.now())=>ts>0&&ts>=now-DAY&&ts<=now+72e5;
+    const rel=ts=>{const m=Math.floor(Math.max(0,Date.now()-ts)/6e4);return m<1?"À l'instant":m<60?`Il y a ${m} min`:`Il y a ${Math.floor(m/60)}h${m%60?" "+m%60+"m":""}`;};
+    const exp=ts=>{const r=Math.max(0,ts+DAY-Date.now()),h=Math.floor(r/36e5),m=Math.floor((r%36e5)/6e4);return h>0?`Expire ${h}h${String(m).padStart(2,"0")}`:`Expire ${m}m`;};
+    async function ft(u,ms=8500){const c=new AbortController(),i=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{signal:c.signal,cache:"no-store"});}finally{clearTimeout(i);}}
+    async function ftxt(u){try{const r=await ft(u);if(r.ok){const t=await r.text();if(t.trim())return t;}}catch{}try{const r=await ft("https://api.allorigins.win/raw?url="+encodeURIComponent(u),10500);if(r.ok)return await r.text();}catch{}return "";}
+    async function fWp(b,src){const now=Date.now(),t=await ftxt(`${b}?_embed=wp:featuredmedia&per_page=15&orderby=date&order=desc&after=${encodeURIComponent(new Date(now-DAY-36e5).toISOString())}&_t=${now}`);if(!t.trim().startsWith("["))return[];try{return JSON.parse(t).map(p=>{const ts=pd(p.date_gmt||p.date),ti=strip(p.title?.rendered);return ti&&p.link&&ok24(ts,now)?{s:src,t:ti,d:strip(p.excerpt?.rendered||p.content?.rendered).slice(0,190),l:p.link,i:p._embedded?.["wp:featuredmedia"]?.[0]?.source_url||"",ts}:null;}).filter(Boolean);}catch{return[];}}
+    function pXml(xml,src,kw=""){
+      if(!xml)return[];const now=Date.now(),doc=new DOMParser().parseFromString(xml,"text/xml"),out=[];
+      for(const it of doc.querySelectorAll("item")){const ti=strip(it.querySelector("title")?.textContent),l=(it.querySelector("link")?.textContent||"").trim(),ts=pd(it.querySelector("pubDate")?.textContent);const st=it.querySelector("source")?.textContent||"";if(kw&&!`${st} ${l} ${ti}`.toLowerCase().includes(kw))continue;if(ti&&l&&ok24(ts,now))out.push({s:src,t:ti.replace(/\s*-\s*(AIB|RTB|aib\.media|rtb\.bf).*$/i,"").trim(),d:strip(it.querySelector("description")?.textContent).slice(0,190),l,i:"",ts});}
+      for(const e of doc.querySelectorAll("entry")){const v=(e.getElementsByTagName("yt:videoId")[0]?.textContent||"").trim(),ti=strip(e.querySelector("title")?.textContent),ts=pd(e.querySelector("published")?.textContent||e.querySelector("updated")?.textContent);if(ti&&v&&ok24(ts,now))out.push({s:"RTB TV",t:ti,d:"Reportage officiel RTB.",l:`https://www.youtube.com/watch?v=${v}`,i:`https://i.ytimg.com/vi/${v}/hqdefault.jpg`,ts});}
+      return out;
+    }
+    async function fR2j(u,src){try{const r=await ft(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(u)}&_t=${Date.now()}`);if(!r.ok)return[];const j=await r.json(),now=Date.now();return(j.items||[]).map(x=>{const ts=pd(x.pubDate),ti=strip(x.title);return ti&&x.link&&ok24(ts,now)?{s:src,t:ti,d:strip(x.description).slice(0,190),l:x.link,i:x.thumbnail||"",ts}:null;}).filter(Boolean);}catch{return[];}}
+    function pruneNews(){const seen=new Set();news=news.filter(a=>a&&ok24(a.ts)).sort((a,b)=>b.ts-a.ts).filter(a=>{const k=nrm(a.t);if(!k||seen.has(k))return false;seen.add(k);return true;});wj("sam_n24",{c:nlc,x:news});}
+    function renderNews(){
+      pruneNews();const cA=news.filter(a=>a.s==="AIB").length,cR=news.filter(a=>a.s==="RTB").length,cT=news.filter(a=>a.s==="RTB TV").length;
+      const hm=nlc?new Date(nlc).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"--:--";
+      $("newsStatusText").innerHTML=`<span class="ld"></span>${nld?"Actualisation…":`${news.length} actu(s) <24h • ${hm}`}`;
+      const fc=$("newsFilterChips");fc.innerHTML=[["ALL",`Toutes (${news.length})`],["AIB",`AIB (${cA})`],["RTB",`RTB (${cR})`],["RTB TV",`RTB TV (${cT})`]].map(o=>`<button class="ch ${nf===o[0]?"on":""}" data-f="${o[0]}">${o[1]}</button>`).join("");
+      fc.querySelectorAll("button").forEach(b=>b.onclick=()=>{nf=b.dataset.f;renderNews();});
+      const show=nf==="ALL"?news:news.filter(a=>a.s===nf);
+      $("newsList").innerHTML=show.length?show.map((a,i)=>`<article class="nc">${a.i?`<img class="nt" src="${esc(a.i)}" loading="lazy" onerror="this.remove()" />`:""}<div class="nb"><div class="nm"><span class="bdg ${a.s==="RTB TV"?"rtbtv":a.s==="RTB"?"rtb":""}">${esc(a.s)}</span><span style="font-size:11px;color:var(--muted);">${rel(a.ts)}</span><span class="exp">⏱ ${exp(a.ts)}</span></div><h4>${esc(a.t)}</h4>${a.d?`<p>${esc(a.d)}</p>`:""}<div class="na2"><a style="background:#f3f2ef;color:#111;" href="${esc(a.l)}" target="_blank" rel="noopener">Lire →</a><button style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;" data-i="${i}">✨ Résumer IA</button></div></div></article>`).join(""):`<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">${nld?"Chargement AIB & RTB…":"Aucune nouvelle dépêche AIB ou RTB dans les dernières 24h."}</div>`;
+      $("newsList").querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=show[+b.dataset.i];$("sumTitle").textContent="Résumé • "+a.s;$("sumBody").innerHTML="Génération…";$("summaryModal").hidden=false;try{$("sumBody").innerHTML=md(await gFast(`Résume en 3 points :\n${a.t}\n${a.d}`,"Sam AI journaliste BF.",260));}catch(e){$("sumBody").textContent="Erreur : "+e.message;}});
+    }
+    async function refreshNews(){
+      if(nld)return;nld=true;renderNews();const t=Date.now();
+      const rs=await Promise.allSettled([fWp("https://www.aib.media/wp-json/wp/v2/posts","AIB"),fWp("https://www.aib.bf/wp-json/wp/v2/posts","AIB"),fWp("https://www.rtb.bf/wp-json/wp/v2/posts","RTB"),fR2j("https://www.aib.media/feed/","AIB"),fR2j("https://www.rtb.bf/feed/","RTB"),ftxt(`https://www.youtube.com/feeds/videos.xml?channel_id=${YT}&_t=${t}`).then(x=>pXml(x,"RTB TV")),ftxt(`https://news.google.com/rss/search?q=${encodeURIComponent('(site:aib.media OR site:aib.bf) when:1d')}&hl=fr&gl=BF&ceid=BF:fr&_t=${t}`).then(x=>pXml(x,"AIB","aib")),ftxt(`https://news.google.com/rss/search?q=${encodeURIComponent('site:rtb.bf when:1d')}&hl=fr&gl=BF&ceid=BF:fr&_t=${t}`).then(x=>pXml(x,"RTB","rtb"))]);
+      for(const r of rs)if(r.status==="fulfilled"&&Array.isArray(r.value))news.push(...r.value);
+      nlc=Date.now();nld=false;renderNews();
+    }
+    on("refreshNewsBtn","click",refreshNews);on("closeSumBtn","click",()=>$("summaryModal").hidden=true);
+
+    // CHAT
+    const addM=(r,t)=>{const d=document.createElement("div");d.className="msg "+r;d.innerHTML=r==="a"?md(t):esc(t);$("chatLog").appendChild(d);$("chatLog").scrollTop=1e9;return d;};
+    const openChat=()=>{$("chatModal").hidden=false;if(!$("chatLog").children.length)addM("a","Bonjour ! Je suis **Sam AI**. Touchez **📞** ou **📹** en haut pour m'appeler !");};
+    const openChatPrompt=t=>{openChat();$("chatInput").value=t;$("chatForm").dispatchEvent(new Event("submit",{cancelable:true}));};
+    on("chatFab","click",openChat);on("closeChatBtn","click",()=>$("chatModal").hidden=true);
+    on("chatForm","submit",async e=>{e.preventDefault();const inp=$("chatInput"),t=inp.value.trim();if(!t)return;inp.value="";addM("u",t);ch.push({role:"user",parts:[{text:t}]});const ae=addM("a","…");try{const rep=await gStream(ch.slice(-8),"Tu es Sam AI, assistant burkinabè chaleureux et concis.",p=>{ae.innerHTML=md(p);$("chatLog").scrollTop=1e9;});ch.push({role:"model",parts:[{text:rep}]});}catch(er){ae.textContent="Erreur : "+er.message;}});
+
+    // SIMLI WEBRTC + CALL
+    const sStat=(l,k="")=>{const b=$("simliBadge");b.textContent=l;b.className="sbd "+k;$("simliRetryBtn").hidden=k!=="err";};
+    function stopSimli(){sstop=true;scon=false;sfv=false;sse=0;if(ska){clearInterval(ska);ska=null;}if(sws){try{sws.close();}catch{}sws=null;}if(spc){try{spc.close();}catch{}spc=null;}const v=$("simliVideo");v.srcObject=null;v.hidden=true;$("simliAudio").srcObject=null;$("simliUnmuteBtn").hidden=true;$("callAvatarWrap").classList.remove("lv");if(ci.dataset.f!=="done")ci.style.display="block";}
+    const resamp=u8=>{const n=Math.floor(u8.byteLength/2);if(n<=1)return new Uint8Array(0);const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),o=Math.max(1,Math.floor(n*2/3)),out=new Uint8Array(o*2),ov=new DataView(out.buffer);for(let i=0;i<o;i++){const p=i*1.5,i0=Math.min(n-1,Math.floor(p)),i1=Math.min(n-1,i0+1);ov.setInt16(i*2,Math.max(-32768,Math.min(32767,Math.round(v.getInt16(i0*2,true)+(v.getInt16(i1*2,true)-v.getInt16(i0*2,true))*(p-i0)))),true);}return out;};
+    async function speakCall(txt){
+      const cl=String(txt||"").replace(/\*\*/g,"").trim();if(!cl)return;
+      if(scon&&sws?.readyState===1&&stts){try{const r=await pfetch("/gemini/models/gemini-2.5-flash-preview-tts:generateContent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:cl}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Aoede"}}}}})},12000);if(r.ok){const d=(await r.json()).candidates?.[0]?.content?.parts?.find(p=>p.inlineData?.data)?.inlineData?.data;if(d){const b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const p16=resamp(u);sse=Math.max(Date.now(),sse)+Math.floor(p16.byteLength/32);for(let o=0;o<p16.byteLength;o+=4800)sws.send(p16.slice(o,o+((Math.min(p16.byteLength,o+4800)-o)&~1)));return;}}else if([400,403,404].includes(r.status))stts=false;}catch{}}
+      say(cl);
+    }
+    async function startSimli(){
+      stopSimli();sstop=false;sStat("Connexion avatar Simli…");
+      try{
+        const [tr,ir]=await Promise.all([pfetch("/simli/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({faceId:FACE,handleSilence:true,maxSessionLength:600,maxIdleTime:180})},12000),pfetch("/simli/ice",{method:"GET"},8000).catch(()=>null)]);
+        if(sstop||!co)return;if(!tr.ok)throw new Error("HTTP "+tr.status);
+        const tok=(await tr.json()).session_token;if(!tok)throw new Error("Token absent");
+        let ice=[{urls:"stun:stun.l.google.com:19302"}];if(ir?.ok){try{const ij=await ir.json(),a=Array.isArray(ij)?ij:ij?.iceServers;if(a?.length)ice=a;}catch{}}
+        const pc=new RTCPeerConnection({iceServers:ice});spc=pc;pc.addTransceiver("audio",{direction:"recvonly"});pc.addTransceiver("video",{direction:"recvonly"});
+        pc.ontrack=ev=>{if(sstop)return;const s=ev.streams?.[0]||new MediaStream([ev.track]);if(ev.track.kind==="video"){const v=$("simliVideo");v.srcObject=s;v.hidden=false;v.play().then(()=>{sfv=true;$("callAvatarWrap").classList.add("lv");ci.style.display="none";$("callAvatarFallbackSvg").style.display="none";sStat("AVATAR SIMLI • EN DIRECT","live");}).catch(()=>$("simliUnmuteBtn").hidden=false);}else{const a=$("simliAudio");a.srcObject=new MediaStream([ev.track]);a.play().catch(()=>$("simliUnmuteBtn").hidden=false);}};
+        const ws=new WebSocket(`${SIMLI_WS}/compose/webrtc/p2p?session_token=${encodeURIComponent(tok)}`);ws.binaryType="arraybuffer";sws=ws;
+        const wop=new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("Délai WS")),10000);ws.onopen=()=>{clearTimeout(t);res();};ws.onerror=()=>{clearTimeout(t);rej(new Error("WS refusé"));};});
+        const anp=new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("WebRTC expiré")),12000);ws.onmessage=e=>{if(typeof e.data!=="string")return;const m=e.data.trim();if(m==="START"){scon=true;try{ws.send(new Uint8Array(5120));}catch{}if(ska)clearInterval(ska);ska=setInterval(()=>{if(scon&&ws.readyState===1&&Date.now()>sse+1200)try{ws.send(new Uint8Array(3200));}catch{}},20000);}else if(m.startsWith("{")){try{const o=JSON.parse(m);if(String(o.type).toLowerCase()==="answer"&&o.sdp){clearTimeout(t);res(o);}else if(o.error){clearTimeout(t);rej(new Error(o.error));}}catch{}}};});
+        await pc.setLocalDescription(await pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true}));
+        await new Promise(res=>{if(pc.iceGatheringState==="complete")return res();const t=setTimeout(res,2500);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);res();}};});
+        await wop;ws.send(JSON.stringify({sdp:pc.localDescription.sdp,type:"offer"}));await pc.setRemoteDescription(new RTCSessionDescription(await anp));
+      }catch(e){if(!sstop){scon=false;sStat("Simli : "+(e?.message||"indisponible").slice(0,34),"err");}}
+    }
+    on("simliRetryBtn","click",()=>{if(co)startSimli();});
+    on("simliUnmuteBtn","click",()=>{$("simliVideo").play().catch(()=>{});$("simliAudio").play().then(()=>$("simliUnmuteBtn").hidden=true).catch(()=>toast("Audio bloqué"));});
+    async function startCam(){stopCam();try{cst=await navigator.mediaDevices.getUserMedia({video:{facingMode:cf},audio:false});const u=$("callUserVideo");u.srcObject=cst;u.style.transform=cf==="user"?"scaleX(-1)":"none";$("callPipWrap").hidden=false;$("callCamToggleBtn").classList.add("on");}catch{toast("Caméra refusée");}}
+    function stopCam(){if(cst){cst.getTracks().forEach(t=>t.stop());cst=null;}$("callUserVideo").srcObject=null;$("callPipWrap").hidden=true;$("callCamToggleBtn").classList.remove("on");}
+    const stopRec=()=>{if(cr){try{cr.onend=null;cr.stop();}catch{}cr=null;}};
+    function listen(){if(!co||cm||cb)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("callState").textContent="Utilisez le texte ci-dessous";return;}stopRec();try{const r=new SR();cr=r;r.lang="fr-FR";$("callState").textContent="Je vous écoute…";r.onresult=e=>{const s=e.results?.[0]?.[0]?.transcript?.trim();if(s)turn(s);};r.onerror=()=>{if(co&&!cm&&!cb)setTimeout(listen,900);};r.onend=()=>{if(co&&!cm&&!cb)setTimeout(listen,550);};r.start();}catch{$("callState").textContent="Appuyez sur 💬";}}
+    async function turn(txt,img=""){if(!co||cb)return;cb=true;stopRec();$("callYouTxt").textContent=`Vous : « ${txt} »`;$("callState").textContent="Sam réfléchit…";chh.push("U: "+txt);try{const rep=await gFast(img?`Regarde l'image : ${txt}`:`${chh.slice(-5).join("\n")}\nRéponds en 1-2 phrases.`,"Sam AI vocal burkinabè, français clair, sans markdown.",160,FM,img);chh.push("A: "+rep);$("callAiTxt").textContent=rep;$("callState").textContent="Sam parle…";await speakCall(rep);}catch(e){$("callAiTxt").textContent="Erreur : "+e.message;}finally{cb=false;if(co)listen();}}
+    function openCall(mode){co=true;cs=0;cm=false;cb=false;chh=[];$("callModal").hidden=false;$("callModePill").textContent=mode==="video"?"VIDÉO • SAM AI":"VOCAL • SAM AI";$("callAudio")?.play?.();const a=$("simliAudio");a.muted=false;a.play().catch(()=>{});if(ct)clearInterval(ct);ct=setInterval(()=>{cs++;$("callTimer").textContent=`${String(Math.floor(cs/60)).padStart(2,"0")}:${String(cs%60).padStart(2,"0")}`;},1000);startSimli();if(mode==="video")startCam();else stopCam();setTimeout(listen,450);}
+    function closeCall(){co=false;cb=false;if(ct){clearInterval(ct);ct=null;}stopRec();stopCam();stopSimli();try{speechSynthesis.cancel();}catch{}$("callModal").hidden=true;}
+    on("chatVoiceCallBtn","click",()=>openCall("voice"));on("chatVideoCallBtn","click",()=>openCall("video"));on("callHangupBtn","click",closeCall);
+    on("callMuteBtn","click",()=>{cm=!cm;$("callMuteBtn").classList.toggle("m",cm);if(cm){stopRec();$("callState").textContent="Micro coupé";}else listen();});
+    on("callCamToggleBtn","click",()=>cst?stopCam():startCam());on("callFlipBtn","click",()=>{cf=cf==="user"?"environment":"user";if(cst)startCam();});
+    on("callSnapBtn","click",()=>{const u=$("callUserVideo");if(!cst||!u.videoWidth)return toast("Activez la caméra");const c=document.createElement("canvas");c.width=480;c.height=Math.round(u.videoHeight/u.videoWidth*480);c.getContext("2d").drawImage(u,0,0,c.width,c.height);turn("Que vois-tu ?",c.toDataURL("image/jpeg",.7).split(",")[1]);});
+    on("callSpeakBtn","click",()=>{try{speechSynthesis.cancel();}catch{}cb=false;listen();});
+    on("callTextForm","submit",e=>{e.preventDefault();const i=$("callTextInput"),t=i.value.trim();if(!t)return;i.value="";turn(t);});
+
+    function renderProf(){if(!user)return;const p=getP();$("profName").textContent=user.displayName||"Utilisateur";$("profEmail").textContent=user.email||"";$("profStats").innerHTML=`Score Quiz : <strong>${p.s}</strong><br>Mots maîtrisés : <strong>${p.m}</strong><br>Favoris : <strong>${rj("sam_f3",[]).length}</strong>`;}
+
+    // AUTH (NON-BLOCKING FOR 3G + SAFARI FIX)
+    function showErr(msg,copyHost=false){const e=$("authErr"),h=location.hostname;e.innerHTML=esc(msg)+(copyHost?`<div style="margin-top:8px;"><button id="cpH" class="bo" style="min-height:36px;font-size:12px;">📋 Copier : ${esc(h)}</button></div>`:"");e.hidden=false;if(copyHost)on("cpH","click",()=>navigator.clipboard?.writeText(h).then(()=>toast("Copié !")).catch(()=>toast(h)));}
+    function handleErr(err){const c=err?.code||"",h=location.hostname;if(c.includes("unauthorized-domain"))return showErr(`Domaine non autorisé dans Firebase : « ${h} ». Ajoutez-le dans Authentication → Paramètres → Domaines autorisés.`,true);if(c.includes("popup-blocked"))return showErr("Safari a bloqué la fenêtre Google. Ouvrez dans Safari ou touchez « Essayer Google par redirection ».");if(c.includes("popup-closed")||c.includes("cancelled"))return showErr("Fenêtre Google fermée avant la fin.");if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found"))return showErr("E-mail ou mot de passe incorrect.");if(c.includes("email-already-in-use"))return showErr("Compte déjà existant.");showErr(`${c?"["+c+"] ":""}${err?.message||"Erreur connexion"}`);}
+    const ensureAuth=()=>{if(!auth||!fbApi){showErr("Connexion à Firebase encore en cours (réseau lent)…");return false;}return true;};
+
+    on("loginEmailBtn","click",async()=>{$("authErr").hidden=true;if(!ensureAuth())return;try{await fbApi.signInWithEmailAndPassword(auth,$("emailInput").value.trim(),$("passInput").value);}catch(e){handleErr(e);}});
+    on("signupEmailBtn","click",async()=>{$("authErr").hidden=true;if(!ensureAuth())return;try{await fbApi.createUserWithEmailAndPassword(auth,$("emailInput").value.trim(),$("passInput").value);}catch(e){handleErr(e);}});
+    on("resetHintBtn","click",()=>toast("Utilisez E-mail + mot de passe ou Google dans Safari."));
+    on("googleBtn","click",()=>{$("authErr").hidden=true;if(!ensureAuth())return;const p=new fbApi.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});fbApi.signInWithPopup(auth,p).catch(e=>{if(e?.code==="auth/popup-blocked"||e?.code==="auth/operation-not-supported-in-this-environment")fbApi.signInWithRedirect(auth,p).catch(handleErr);else handleErr(e);});});
+    on("googleRedirectBtn","click",()=>{$("authErr").hidden=true;if(!ensureAuth())return;const p=new fbApi.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});fbApi.signInWithRedirect(auth,p).catch(handleErr);});
+    on("logoutBtn","click",()=>{if(auth&&fbApi)fbApi.signOut(auth);});
+
+    // INSTANT UI RENDER
+    renderCar("moore");renderCar("dioula");renderSpec();renderHist();renLearn();
+    const cachedN=rj("sam_n24",null);if(cachedN?.x){nlc=cachedN.c||0;news=cachedN.x;pruneNews();}
+    setInterval(()=>{if(tab==="home"&&!co&&$("chatModal").hidden){di++;renderCar("dioula");}},4500);
+    setInterval(()=>{if(tab==="news")renderNews();else pruneNews();},30000);
+    setInterval(()=>{if(tab==="news"&&!nld)refreshNews();},120000);
+
+    // BACKGROUND FIREBASE LOAD (never blocks page on 3G!)
+    (async()=>{
+      try{
+        $("authStatus").textContent="Chargement Firebase…";
+        const [appM,authM,cfgM]=await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+          import("./config.js")
+        ]);
+        const ok=o=>o&&typeof o==="object"&&o.apiKey&&o.projectId&&o.authDomain;
+        const cfg=ok(cfgM.firebaseConfig)?cfgM.firebaseConfig:(ok(cfgM.FIREBASE_CONFIG)?cfgM.FIREBASE_CONFIG:(ok(cfgM.default)?cfgM.default:Object.values(cfgM).find(ok)));
+        if(!cfg)throw new Error("config.js introuvable ou incomplet");
+        auth=authM.getAuth(appM.initializeApp(cfg));fbApi=authM;
+        authM.setPersistence(auth,authM.browserLocalPersistence).catch(()=>{});
+        authM.getRedirectResult(auth).catch(handleErr);
+        $("authStatus").textContent="Prêt • "+location.hostname;
+        authM.onAuthStateChanged(auth,u=>{
+          user=u;$("authScreen").hidden=!!u;$("appShell").hidden=!u;
+          if(u){const fn=(u.displayName||u.email||"").split(/[\s@]/)[0];$("helloTitle").textContent=fn?`Bonjour ${fn} 🇧🇫`:"Bonjour 🇧🇫";setTab(tab);refreshNews();}
+          else closeCall();
+        });
+      }catch(e){
+        $("authStatus").textContent="Erreur chargement";
+        showErr("Impossible de charger Firebase/config.js en 3G : "+(e?.message||"réseau"));
+      }
+    })();
+  </script>
+</body>
+</html>
