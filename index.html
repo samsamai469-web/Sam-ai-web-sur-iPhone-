@@ -184,7 +184,7 @@
       <section id="view-profile" class="view" hidden>
         <div class="card"><strong id="profName" style="display:block;font-size:16px;">Utilisateur</strong><span id="profEmail" style="font-size:12px;color:var(--muted);"></span></div>
         <div class="card"><div class="sh"><h3>Statistiques</h3></div><div id="profStats" style="font-size:13px;color:var(--muted);line-height:1.8;"></div></div>
-        <div class="card"><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Version : <strong>v3.3.2-safe-fast</strong></div><button id="logoutBtn" class="bo" style="color:#b91c1c;border-color:#fecaca;">Se déconnecter</button></div>
+        <div class="card"><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Version : <strong>v3.3.3-config-fix</strong></div><button id="logoutBtn" class="bo" style="color:#b91c1c;border-color:#fecaca;">Se déconnecter</button></div>
       </section>
     </main>
 
@@ -240,7 +240,7 @@
   </div>
 
   <script type="module">
-    const V="v3.3.2-safe-fast",PROXY="https://sam-ai-proxy.samsamai469.workers.dev",SIMLI_WS="wss://api.simli.ai",FACE="f735e62c-dce7-4c0b-8e85-1c7e21774c45",YT="UCZl9utbYlPMssMhgrGUqXZA",DAY=864e5;
+    const V="v3.3.3-config-fix",PROXY="https://sam-ai-proxy.samsamai469.workers.dev",SIMLI_WS="wss://api.simli.ai",FACE="f735e62c-dce7-4c0b-8e85-1c7e21774c45",YT="UCZl9utbYlPMssMhgrGUqXZA",DAY=864e5;
     const FM=["gemini-3.5-flash-lite","gemini-2.5-flash-lite","gemini-3.8-flash","gemini-3.6-flash"];
     const CM=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash-lite"];
     const SC={"Mooré":["ẽ","ĩ","õ","ʋ","ɛ","ɩ","ũ"],"Dioula":["ɛ","ɔ","ɲ","ŋ"],"Haoussa":["ɓ","ɗ","ƙ","ƴ","Ɓ","Ɗ","Ƙ","Ƴ"]};
@@ -434,7 +434,7 @@
     const stopRec=()=>{if(cr){try{cr.onend=null;cr.stop();}catch{}cr=null;}};
     function listen(){if(!co||cm||cb)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("callState").textContent="Utilisez le texte ci-dessous";return;}stopRec();try{const r=new SR();cr=r;r.lang="fr-FR";$("callState").textContent="Je vous écoute…";r.onresult=e=>{const s=e.results?.[0]?.[0]?.transcript?.trim();if(s)turn(s);};r.onerror=()=>{if(co&&!cm&&!cb)setTimeout(listen,900);};r.onend=()=>{if(co&&!cm&&!cb)setTimeout(listen,550);};r.start();}catch{$("callState").textContent="Appuyez sur 💬";}}
     async function turn(txt,img=""){if(!co||cb)return;cb=true;stopRec();$("callYouTxt").textContent=`Vous : « ${txt} »`;$("callState").textContent="Sam réfléchit…";chh.push("U: "+txt);try{const rep=await gFast(img?`Regarde l'image : ${txt}`:`${chh.slice(-5).join("\n")}\nRéponds en 1-2 phrases.`,"Sam AI vocal burkinabè, français clair, sans markdown.",160,FM,img);chh.push("A: "+rep);$("callAiTxt").textContent=rep;$("callState").textContent="Sam parle…";await speakCall(rep);}catch(e){$("callAiTxt").textContent="Erreur : "+e.message;}finally{cb=false;if(co)listen();}}
-    function openCall(mode){co=true;cs=0;cm=false;cb=false;chh=[];$("callModal").hidden=false;$("callModePill").textContent=mode==="video"?"VIDÉO • SAM AI":"VOCAL • SAM AI";$("callAudio")?.play?.();const a=$("simliAudio");a.muted=false;a.play().catch(()=>{});if(ct)clearInterval(ct);ct=setInterval(()=>{cs++;$("callTimer").textContent=`${String(Math.floor(cs/60)).padStart(2,"0")}:${String(cs%60).padStart(2,"0")}`;},1000);startSimli();if(mode==="video")startCam();else stopCam();setTimeout(listen,450);}
+    function openCall(mode){co=true;cs=0;cm=false;cb=false;chh=[];$("callModal").hidden=false;$("callModePill").textContent=mode==="video"?"VIDÉO • SAM AI":"VOCAL • SAM AI";const a=$("simliAudio");a.muted=false;a.play().catch(()=>{});if(ct)clearInterval(ct);ct=setInterval(()=>{cs++;$("callTimer").textContent=`${String(Math.floor(cs/60)).padStart(2,"0")}:${String(cs%60).padStart(2,"0")}`;},1000);startSimli();if(mode==="video")startCam();else stopCam();setTimeout(listen,450);}
     function closeCall(){co=false;cb=false;if(ct){clearInterval(ct);ct=null;}stopRec();stopCam();stopSimli();try{speechSynthesis.cancel();}catch{}$("callModal").hidden=true;}
     on("chatVoiceCallBtn","click",()=>openCall("voice"));on("chatVideoCallBtn","click",()=>openCall("video"));on("callHangupBtn","click",closeCall);
     on("callMuteBtn","click",()=>{cm=!cm;$("callMuteBtn").classList.toggle("m",cm);if(cm){stopRec();$("callState").textContent="Micro coupé";}else listen();});
@@ -464,18 +464,27 @@
     setInterval(()=>{if(tab==="news")renderNews();else pruneNews();},30000);
     setInterval(()=>{if(tab==="news"&&!nld)refreshNews();},120000);
 
-    // BACKGROUND FIREBASE LOAD (never blocks page on 3G!)
+    // BACKGROUND FIREBASE LOAD (detects ANY config.js format)
     (async()=>{
       try{
         $("authStatus").textContent="Chargement Firebase…";
         const [appM,authM,cfgM]=await Promise.all([
           import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
           import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
-          import("./config.js")
+          import("./config.js").catch(()=>({}))
         ]);
-        const ok=o=>o&&typeof o==="object"&&o.apiKey&&o.projectId&&o.authDomain;
-        const cfg=ok(cfgM.firebaseConfig)?cfgM.firebaseConfig:(ok(cfgM.FIREBASE_CONFIG)?cfgM.FIREBASE_CONFIG:(ok(cfgM.default)?cfgM.default:Object.values(cfgM).find(ok)));
-        if(!cfg)throw new Error("config.js introuvable ou incomplet");
+        const findFb=(r,d=0,s=new Set())=>{if(!r||typeof r!=="object"||d>4||s.has(r))return null;s.add(r);if(typeof r.apiKey==="string"&&r.apiKey&&(r.projectId||r.authDomain))return r;for(const k of Object.keys(r)){try{const f=findFb(r[k],d+1,s);if(f)return f;}catch{}}return null;};
+        let cfg=findFb(cfgM)||findFb(window.firebaseConfig)||findFb(window.FIREBASE_CONFIG)||findFb(window.CONFIG)||findFb(window.APP_CONFIG)||findFb(window.SAM_CONFIG);
+        if(!cfg){
+          try{
+            const raw=await (await fetch("./config.js",{cache:"no-store"})).text();
+            const g=k=>{const m=raw.match(new RegExp(`["']?${k}["']?\\s*[:=]\\s*["']([^"']+)["']`));return m?m[1]:"";};
+            const apiKey=g("apiKey"),projectId=g("projectId"),authDomain=g("authDomain");
+            if(apiKey&&(projectId||authDomain))cfg={apiKey,projectId,authDomain:authDomain||(projectId+".firebaseapp.com"),appId:g("appId"),storageBucket:g("storageBucket"),messagingSenderId:g("messagingSenderId")};
+          }catch{}
+        }
+        if(cfg&&!cfg.authDomain&&cfg.projectId)cfg={...cfg,authDomain:cfg.projectId+".firebaseapp.com"};
+        if(!cfg)throw new Error("config.js introuvable ou incomplet (clés : "+Object.keys(cfgM||{}).join(",")+")");
         auth=authM.getAuth(appM.initializeApp(cfg));fbApi=authM;
         authM.setPersistence(auth,authM.browserLocalPersistence).catch(()=>{});
         authM.getRedirectResult(auth).catch(handleErr);
@@ -487,7 +496,7 @@
         });
       }catch(e){
         $("authStatus").textContent="Erreur chargement";
-        showErr("Impossible de charger Firebase/config.js en 3G : "+(e?.message||"réseau"));
+        showErr("Erreur Firebase/config.js : "+(e?.message||"réseau"));
       }
     })();
   </script>
