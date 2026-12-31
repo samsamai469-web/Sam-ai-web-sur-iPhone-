@@ -5,101 +5,230 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#C84B31" />
-  <title>Sam AI • Mooré &amp; Dioula</title>
+  <meta name="theme-color" content="#FF3B1D" />
+  <title>SAM AI • Mooré &amp; Dioula</title>
   <style>
     :root {
-      --bg:#FAF8F4; --card:#FFFFFF; --ink:#1E1B18; --muted:#6B655E;
-      --pri:#C84B31; --sec:#1B5E3F; --bd:#E6DFD3; --soft:#F3EDE3;
-      --okbg:#E8F5EE; --oktx:#155737; --warnbg:#FFF3E0; --warntx:#9A4C00;
+      --bg:#F7F6F4; --card:#FFFFFF; --ink:#000000; --sub:#1E2024; --muted:#4B5563;
+      --pri:#FF3B1D; --pri-soft:rgba(255,59,29,.12); --teal:#00897B; --bd:#ECEAEB;
+      --ok:#16A34A; --okbg:#E8F8EE; --warn:#F59E0B; --warnbg:#FEF3C7; --err:#DC2626;
     }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     html,body { margin:0; padding:0; height:100%; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
     button,input,textarea { font:inherit; }
-    #loginGate {
-      min-height:100dvh; display:flex; flex-direction:column; justify-content:center; align-items:center;
-      padding:24px; text-align:center; gap:16px;
-    }
-    .logo { width:72px; height:72px; border-radius:20px; background:linear-gradient(135deg,var(--pri),#E07A3F); color:#fff; display:grid; place-items:center; font-size:32px; font-weight:800; box-shadow:0 8px 24px rgba(200,75,49,.25); }
+    .ic { width:20px; height:20px; display:inline-block; vertical-align:middle; flex:0 0 auto; }
+
+    /* Login Gate */
+    #loginGate { min-height:100dvh; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; text-align:center; gap:18px; background:var(--bg); }
+    .sam-emblem { width:72px; height:72px; border-radius:20px; background:linear-gradient(135deg,#FF3B1D,#F59E0B); color:#fff; display:grid; place-items:center; font-size:28px; font-weight:900; letter-spacing:-.5px; box-shadow:0 10px 26px rgba(255,59,29,.28); }
     .btn { min-height:48px; padding:12px 18px; border-radius:14px; border:0; background:var(--pri); color:#fff; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
-    .btn.sec { background:var(--sec); }
-    .btn.soft { background:var(--soft); color:var(--ink); border:1px solid var(--bd); }
+    .btn.soft { background:var(--bd); color:var(--ink); }
+    .btn.dark { background:#10131A; color:#fff; }
     .btn:disabled { opacity:.55; }
+
+    /* App Shell */
     #appShell { display:none; flex-direction:column; height:100dvh; }
-    header.top {
-      padding:calc(env(safe-area-inset-top) + 10px) 16px 10px; background:var(--card);
-      border-bottom:1px solid var(--bd); display:flex; align-items:center; justify-content:space-between; gap:8px;
-    }
-    .brand { font-weight:800; font-size:18px; display:flex; align-items:center; gap:8px; }
-    .dot { width:10px; height:10px; border-radius:50%; background:var(--sec); }
-    main { flex:1; overflow-y:auto; padding:14px 14px 90px; }
+    header.top { padding:calc(env(safe-area-inset-top) + 10px) 16px 10px; background:var(--bg); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .top-brand { display:flex; align-items:center; gap:10px; }
+    .mini-logo { width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#FF3B1D,#F59E0B); color:#fff; display:grid; place-items:center; font-weight:900; font-size:15px; }
+    .top-title { font-weight:900; font-size:16px; line-height:1.1; }
+    .top-sub { font-size:11px; font-weight:600; color:var(--muted); }
+    .icon-btn { width:44px; height:44px; border-radius:50%; border:1px solid var(--bd); background:#fff; color:var(--ink); display:grid; place-items:center; cursor:pointer; }
+
+    main { flex:1; overflow-y:auto; padding:6px 14px 96px; }
     .view { display:none; flex-direction:column; gap:12px; max-width:620px; margin:0 auto; }
     .view.active { display:flex; }
-    .card { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:14px; }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:18px; padding:14px; }
     .row { display:flex; align-items:center; gap:8px; }
-    .langbar { display:grid; grid-template-columns:1fr 48px 1fr; gap:8px; align-items:center; }
-    .langbtn { min-height:48px; border-radius:12px; border:1px solid var(--bd); background:var(--soft); font-weight:700; color:var(--ink); }
-    textarea.box, input.box { width:100%; border:1px solid var(--bd); border-radius:14px; padding:12px; background:#fff; color:var(--ink); min-height:48px; }
-    textarea.box { min-height:92px; resize:vertical; }
-    .chips { display:flex; flex-wrap:wrap; gap:8px; }
-    .chip { min-height:40px; padding:8px 12px; border-radius:20px; border:1px solid var(--bd); background:#fff; font-size:13px; color:var(--ink); }
-    .badge { display:inline-block; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:700; background:var(--soft); color:var(--ink); margin-bottom:8px; }
-    .badge.ok, .pill.ok { background:var(--okbg); color:var(--oktx); }
-    .pill { display:inline-flex; align-items:center; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:700; background:var(--soft); }
-    .pill.warn { background:var(--warnbg); color:var(--warntx); }
-    .big { font-size:22px; font-weight:800; color:var(--sec); margin:4px 0 6px; }
     .muted { color:var(--muted); font-size:13px; }
-    .err { color:#B00020; font-size:13px; font-weight:600; }
-    .chatlog { display:flex; flex-direction:column; gap:8px; min-height:220px; max-height:54dvh; overflow-y:auto; padding:10px; background:var(--soft); border-radius:14px; }
-    .msg { padding:10px 12px; border-radius:14px; max-width:86%; line-height:1.4; font-size:15px; }
+    .err { color:var(--err); font-size:13px; font-weight:600; }
+
+    /* BonjourWelcomeBanner (style Android exact) */
+    .bf-banner { position:relative; border-radius:20px; padding:16px 42px 16px 18px; background:linear-gradient(105deg,#10131A 0%,#161B26 55%,#142820 100%); color:#fff; border:1px solid #262C38; overflow:hidden; }
+    .bf-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:10px; background:rgba(255,59,29,.18); border:1px solid rgba(255,59,29,.45); color:#FF6248; font-size:11px; font-weight:800; margin-bottom:10px; }
+    .bf-head { font-size:18px; font-weight:900; letter-spacing:.4px; }
+    .bf-head span { color:var(--pri); }
+    .bf-sub { font-size:12px; color:#C7CBD6; margin-top:3px; font-weight:500; }
+    .bf-flag { position:absolute; right:16px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:3px; }
+    .bf-flag .r { width:4px; height:26px; border-radius:2px; background:#E53935; }
+    .bf-flag .s { color:#FFD54F; font-size:16px; line-height:1; }
+    .bf-flag .g { width:4px; height:26px; border-radius:2px; background:#2E7D32; }
+
+    /* Chips & Home Carousels */
+    .chips { display:flex; gap:8px; overflow-x:auto; padding:2px 0; scrollbar-width:none; }
+    .chips::-webkit-scrollbar { display:none; }
+    .chip { min-height:36px; padding:6px 13px; border-radius:12px; border:0; background:var(--bd); color:var(--ink); font-size:12px; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .chip.on { background:var(--pri); color:#fff; }
+    .vis-card { display:flex; justify-content:space-between; align-items:stretch; gap:12px; background:#fff; border:1px solid var(--bd); border-radius:18px; padding:14px; min-height:142px; }
+    .vis-left { flex:1; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:6px; }
+    .cat-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:10px; background:var(--bd); font-size:11px; font-weight:700; }
+    .cat-dot { width:6px; height:6px; border-radius:50%; background:var(--pri); }
+    .vis-word { font-size:22px; font-weight:900; color:#000; }
+    .vis-fr { display:inline-block; padding:3px 10px; border-radius:8px; background:var(--pri); color:#fff; font-size:12px; font-weight:700; }
+    .vis-fr.dioula { background:var(--teal); }
+    .vis-art { width:108px; border-radius:14px; background:linear-gradient(145deg,#FFF1EE,#FFE0D8); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px; text-align:center; border:1px solid #FAD3CA; }
+    .vis-art.dioula { background:linear-gradient(145deg,#E6F6F4,#CCF0EB); border-color:#B2E3DC; }
+    .audio-btn { width:34px; height:34px; border-radius:50%; border:0; background:var(--pri); color:#fff; display:grid; place-items:center; cursor:pointer; }
+    .audio-btn.dioula { background:var(--teal); }
+    .nav-sm { width:32px; height:32px; border-radius:50%; border:0; background:var(--bd); color:var(--ink); font-weight:800; cursor:pointer; }
+
+    /* FAB Chat (HomeScreen) */
+    #fabChat { position:fixed; right:16px; bottom:78px; z-index:20; min-height:52px; padding:0 18px; border-radius:18px; border:0; background:var(--pri); color:#fff; font-weight:800; box-shadow:0 8px 24px rgba(255,59,29,.35); display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+
+    /* Traducteur */
+    .langbar { display:grid; grid-template-columns:1fr 48px 1fr; gap:8px; align-items:center; }
+    .langbtn { min-height:48px; border-radius:12px; border:1px solid var(--bd); background:var(--bd); font-weight:800; color:#000; }
+    textarea.box, input.box { width:100%; border:1px solid #D5D2D0; border-radius:14px; padding:12px; background:#fff; color:#000; min-height:48px; }
+    textarea.box { min-height:92px; resize:vertical; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:700; background:var(--bd); color:#000; margin-bottom:8px; }
+    .badge.ok { background:var(--okbg); color:var(--ok); }
+    .big { font-size:22px; font-weight:900; color:var(--pri); margin:4px 0 6px; }
+
+    /* Chat */
+    .chatlog { display:flex; flex-direction:column; gap:8px; min-height:240px; max-height:60dvh; overflow-y:auto; padding:12px; background:#EFECE8; border-radius:16px; }
+    .msg { padding:10px 13px; border-radius:16px; max-width:86%; line-height:1.42; font-size:15px; }
     .msg.me { align-self:flex-end; background:var(--pri); color:#fff; }
-    .msg.ai { align-self:flex-start; background:#fff; border:1px solid var(--bd); }
-    .news-it { display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--bd); border-radius:14px; padding:12px; margin-bottom:8px; }
-    .n-meta { font-size:12px; color:var(--pri); font-weight:700; margin-bottom:4px; }
+    .msg.ai { align-self:flex-start; background:#fff; border:1px solid var(--bd); color:#000; }
+
+    /* News */
+    .live-bf { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:6px; background:rgba(211,47,47,.14); color:#D32F2F; font-size:10px; font-weight:900; }
+    .live-dot { width:6px; height:6px; border-radius:50%; background:#D32F2F; }
+    .news-it { display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--bd); border-radius:16px; padding:12px 14px; margin-bottom:8px; }
+    .n-meta { font-size:12px; color:var(--pri); font-weight:800; margin-bottom:4px; }
     .n-title { font-weight:700; font-size:15px; line-height:1.35; }
-    .stage { position:relative; width:100%; aspect-ratio:3/4; max-height:46dvh; border-radius:18px; overflow:hidden; background:#141414; }
-    #simliVideo { width:100%; height:100%; object-fit:cover; }
-    #camPreview { position:absolute; right:10px; bottom:10px; width:96px; height:128px; object-fit:cover; border-radius:12px; border:2px solid #fff; background:#222; }
-    .callctrl { display:flex; flex-wrap:wrap; gap:8px; }
-    .callctrl .btn { flex:1 1 auto; }
-    .listening { background:var(--sec) !important; animation:pulse 1s infinite; }
-    #autoBtn.on { background:var(--sec); color:#fff; border-color:var(--sec); }
-    @keyframes pulse { 50% { opacity:.78; } }
-    nav.bot {
-      position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--bd);
-      display:grid; grid-template-columns:repeat(5,1fr); padding:4px 4px calc(env(safe-area-inset-bottom) + 4px);
-    }
-    nav.bot button { min-height:52px; border:0; background:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; font-weight:600; }
+
+    /* Fullscreen WhatsApp-style Video Call Overlay (SamAiVideoCallOverlay) */
+    #callOverlay { position:fixed; inset:0; z-index:50; background:#0B0D12; color:#fff; display:none; flex-direction:column; padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px); gap:10px; }
+    #callOverlay.open { display:flex; }
+    .call-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .call-pill { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:99px; font-size:12px; font-weight:700; background:#1C222D; border:1px solid rgba(255,255,255,.16); color:#fff; }
+    .call-pill.ok { border-color:rgba(76,175,80,.65); color:#A5D6A7; }
+    .call-pill.warn { border-color:rgba(255,202,40,.55); color:#FFE082; }
+    .call-stage { position:relative; flex:1; border-radius:22px; overflow:hidden; background:radial-gradient(circle at 50% 35%,#1F2633 0%,#0B0D12 75%); border:1px solid rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; }
+    #avatarFallback { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; padding:20px; }
+    .sara-ring { width:136px; height:136px; border-radius:50%; background:linear-gradient(135deg,#FF3B1D,#F59E0B); padding:4px; display:grid; place-items:center; box-shadow:0 0 36px rgba(255,59,29,.35); }
+    .sara-face { width:100%; height:100%; border-radius:50%; background:#141821; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+    .eq { display:flex; gap:5px; height:22px; align-items:center; }
+    .eq span { width:5px; height:8px; border-radius:3px; background:#FF6248; transition:.2s; }
+    #avatarFallback.speaking .eq span { animation:eq .55s infinite alternate; background:#FFCA28; }
+    #avatarFallback.speaking .eq span:nth-child(2) { animation-delay:.15s; }
+    #avatarFallback.speaking .eq span:nth-child(3) { animation-delay:.3s; }
+    @keyframes eq { to { height:22px; } }
+    #simliVideo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .35s; }
+    #simliVideo.ready { opacity:1; }
+    #camPreview { position:absolute; right:12px; top:12px; width:88px; height:128px; object-fit:cover; border-radius:14px; border:2px solid #fff; background:#1F2430; z-index:4; }
+    #callCap { position:absolute; left:12px; right:12px; bottom:12px; z-index:4; background:rgba(11,13,18,.78); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:10px 12px; font-size:14px; line-height:1.35; text-align:center; }
+    .call-ctrls { display:flex; justify-content:space-around; align-items:center; gap:8px; padding:4px 0; }
+    .cbtn { min-width:52px; min-height:52px; padding:0 12px; border-radius:26px; border:1px solid rgba(255,255,255,.16); background:#1C222D; color:#fff; font-weight:700; font-size:12px; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
+    .cbtn.pri { background:var(--pri); border-color:var(--pri); flex:1; }
+    .cbtn.listening { background:#16A34A; border-color:#16A34A; }
+    .cbtn.muted-btn, .cbtn.hang { background:#DC2626; border-color:#DC2626; }
+    .cbtn.on { background:#16A34A; border-color:#16A34A; }
+
+    /* Bottom Navigation (MainScreen exact) */
+    nav.bot { position:fixed; left:0; right:0; bottom:0; z-index:30; background:#fff; border-top:1px solid var(--bd); display:grid; grid-template-columns:repeat(5,1fr); padding:4px 4px calc(env(safe-area-inset-bottom) + 4px); }
+    nav.bot button { min-height:54px; border:0; background:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:11px; font-weight:700; cursor:pointer; }
     nav.bot button.active { color:var(--pri); }
-    nav.bot span.ic { font-size:19px; line-height:1; }
   </style>
 </head>
 <body>
 
   <section id="loginGate">
-    <div class="logo">S</div>
+    <div class="sam-emblem">SAM</div>
     <div>
-      <h1 style="margin:0 0 6px;font-size:24px;">Sam AI</h1>
-      <div class="muted">Traducteur Mooré &amp; Dioula • Vidéo IA • Actu Burkina</div>
+      <h1 style="margin:0 0 6px;font-size:26px;font-weight:900;">SAM AI</h1>
+      <div class="muted">Burkina Faso • Mooré, Dioula, Vidéo IA &amp; Actu</div>
     </div>
-    <button id="loginBtn" class="btn" style="width:100%;max-width:320px;">🔐 Continuer avec Google</button>
+    <button id="loginBtn" class="btn" style="width:100%;max-width:320px;">Continuer avec Google</button>
     <div id="bootErr" class="card" style="display:none;width:100%;max-width:360px;text-align:left;">
       <div id="bootErrText" class="err"></div>
       <div id="domainHelp" style="display:none;margin-top:8px;">
         <div class="muted" style="margin-bottom:6px;">Domaine actuel : <b id="domainVal"></b></div>
-        <button id="copyDomBtn" class="btn soft" style="width:100%;">📋 Copier ce domaine</button>
+        <button id="copyDomBtn" class="btn soft" style="width:100%;">Copier ce domaine</button>
       </div>
     </div>
   </section>
 
   <div id="appShell">
     <header class="top">
-      <div class="brand"><span class="dot"></span> Sam AI</div>
-      <div class="muted">Burkina Faso 🇧🇫</div>
+      <div class="top-brand">
+        <div class="mini-logo">SAM</div>
+        <div>
+          <div class="top-title">SAM AI</div>
+          <div class="top-sub">Langues &amp; Culture du Burkina Faso</div>
+        </div>
+      </div>
+      <button id="openCallBtn" class="btn" style="min-height:42px;padding:8px 14px;border-radius:99px;font-size:13px;">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        Vidéo
+      </button>
     </header>
 
     <main>
-      <section id="view-tr" class="view active">
+      <!-- 1. ACCUEIL (HomeScreen + BonjourWelcomeBanner) -->
+      <section id="view-home" class="view active">
+        <div class="bf-banner">
+          <div class="bf-badge"><span id="bannerTime">Matin</span></div>
+          <div class="bf-head"><span id="bannerTitle" style="color:#fff;">BONJOUR,</span> <span>BIENVENUE !</span></div>
+          <div class="bf-sub">Apprenons et comprenons nos langues locales.</div>
+          <div class="bf-flag"><div class="r"></div><div class="s">★</div><div class="g"></div></div>
+        </div>
+
+        <div id="mooreChips" class="chips"></div>
+        <div class="vis-card">
+          <div class="vis-left">
+            <span class="cat-pill"><span class="cat-dot"></span><span id="mooreCatPill">Salutation</span></span>
+            <div class="vis-word" id="mooreWord">Nii yi beogo</div>
+            <span class="vis-fr" id="mooreFr">Bonjour</span>
+            <div class="row">
+              <button id="mooreAudio" class="audio-btn" aria-label="Écouter Mooré">
+                <svg class="ic" style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+              </button>
+              <b id="moorePron" style="font-size:13px;">Nii yi beogo</b>
+            </div>
+          </div>
+          <div class="vis-art">
+            <span style="font-size:11px;font-weight:800;color:var(--pri);">MOORÉ</span>
+            <span style="font-size:12px;font-weight:700;margin-top:4px;color:#1E2024;">Burkina Faso</span>
+          </div>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <button id="moorePrev" class="nav-sm">‹</button>
+            <span id="mooreCount" class="muted" style="font-weight:700;">Mooré : 1 / 1</span>
+            <button id="mooreNext" class="nav-sm">›</button>
+          </div>
+        </div>
+
+        <div id="dioulaChips" class="chips"></div>
+        <div class="vis-card">
+          <div class="vis-left">
+            <span class="cat-pill"><span class="cat-dot" style="background:var(--teal);"></span><span id="dioulaCatPill">Salutation</span></span>
+            <div class="vis-word" id="dioulaWord">I ni sogoma</div>
+            <span class="vis-fr dioula" id="dioulaFr">Bonjour</span>
+            <div class="row">
+              <button id="dioulaAudio" class="audio-btn dioula" aria-label="Écouter Dioula">
+                <svg class="ic" style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+              </button>
+              <b id="dioulaPron" style="font-size:13px;">I ni sogoma</b>
+            </div>
+          </div>
+          <div class="vis-art dioula">
+            <span style="font-size:11px;font-weight:800;color:var(--teal);">DIOULA</span>
+            <span style="font-size:12px;font-weight:700;margin-top:4px;color:#1E2024;">Burkina Faso</span>
+          </div>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <button id="dioulaPrev" class="nav-sm">‹</button>
+            <span id="dioulaCount" class="muted" style="font-weight:700;">Dioula : 1 / 1</span>
+            <button id="dioulaNext" class="nav-sm">›</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. TRADUCTION (TranslationScreen) -->
+      <section id="view-tr" class="view">
         <div class="card langbar">
           <button id="fromLbl" class="langbtn">Français</button>
           <button id="swapBtn" class="btn soft" style="padding:0;min-height:48px;">⇄</button>
@@ -107,7 +236,7 @@
         </div>
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
           <textarea id="trIn" class="box" placeholder="Écris un mot ou une phrase (ex: Bonjour, Merci, Eau)..."></textarea>
-          <button id="trBtn" class="btn">Traduction + Voix</button>
+          <button id="trBtn" class="btn">Traduire + Voix</button>
         </div>
         <div class="chips">
           <button class="chip" data-q="Bonjour">Bonjour</button>
@@ -116,80 +245,122 @@
           <button class="chip" data-q="Eau">Eau</button>
           <button class="chip" data-q="Bienvenue">Bienvenue</button>
         </div>
-        <div id="trOut" class="card"><div class="muted">Le dictionnaire local Mooré / Dioula répond instantanément.</div></div>
+        <div id="trOut" class="card"><div class="muted">Dictionnaire local Mooré / Dioula instantané activé.</div></div>
       </section>
 
+      <!-- 3. CHAT SAM AI -->
       <section id="view-chat" class="view">
+        <div class="card row" style="justify-content:space-between;">
+          <div>
+            <b>SAM AI Assistant</b>
+            <div class="muted">Français, Mooré, Dioula</div>
+          </div>
+          <button id="chatVideoBtn" class="btn" style="min-height:42px;padding:8px 14px;">Appel vidéo</button>
+        </div>
         <div id="chatLog" class="chatlog">
-          <div class="msg ai">Bonjour ! Pose-moi une question en français, mooré ou dioula.</div>
+          <div class="msg ai">Bonjour ! Je suis SAM AI, créé par Abdoul Mohamine Sawadogo. Comment puis-je t'aider ?</div>
         </div>
         <div class="row">
-          <input id="chatIn" class="box" placeholder="Écris ton message..." />
+          <input id="chatIn" class="box" placeholder="Pose ta question à SAM AI..." />
           <button id="chatSend" class="btn">Envoyer</button>
         </div>
       </section>
 
+      <!-- 4. ACTUALITÉS (NewsScreen) -->
       <section id="view-news" class="view">
         <div class="row" style="justify-content:space-between;">
           <div>
-            <b>Actualités Burkina (&lt;24h)</b>
-            <div class="muted">Sources : AIB, RTB, Google News</div>
+            <div class="row">
+              <b>AIB &amp; RTB • Dépêches</b>
+              <span class="live-bf"><span class="live-dot"></span>LIVE BF</span>
+            </div>
+            <div class="muted">Dépêches vérifiées de moins de 24h</div>
           </div>
-          <button id="newsReload" class="btn soft">↻ Actualiser</button>
+          <button id="newsReload" class="btn soft">Actualiser</button>
         </div>
-        <a class="btn sec" href="https://www.youtube.com/channel/UCZl9utbYlPMssMhgrGUqXZA/live" target="_blank" rel="noopener">📺 Voir RTB Direct sur YouTube</a>
+        <a class="btn dark" href="https://www.youtube.com/channel/UCZl9utbYlPMssMhgrGUqXZA/live" target="_blank" rel="noopener">Voir RTB Direct sur YouTube</a>
         <div id="newsSum"></div>
         <div id="newsList"></div>
       </section>
 
-      <section id="view-call" class="view">
-        <div class="row" style="justify-content:space-between;">
-          <span id="simliPill" class="pill warn">Avatar veille</span>
-          <span id="visionPill" class="pill warn">📷 Caméra off</span>
-        </div>
-        <div class="stage">
-          <video id="simliVideo" playsinline autoplay muted></video>
-          <audio id="simliAudio" playsinline autoplay muted></audio>
-          <video id="camPreview" playsinline autoplay muted></video>
-        </div>
-        <div class="callctrl">
-          <button id="talkBtn" class="btn">🎙️ Parler</button>
-          <button id="micMuteBtn" class="btn soft">🎤 Micro actif</button>
-          <button id="flipCamBtn" class="btn soft">🔄 Cam</button>
-          <button id="autoBtn" class="btn soft">🔁 Auto</button>
-          <button id="typeToggleBtn" class="btn soft">💬 Taper</button>
-          <button id="hangupBtn" class="btn soft">✕ Quitter</button>
-        </div>
-        <div id="callTypeRow" class="row" style="display:none;">
-          <input id="callTypeIn" class="box" placeholder="Demande quelque chose à Sara..." />
-          <button id="callTypeSend" class="btn">Envoyer</button>
-        </div>
-        <div id="callLog" class="chatlog" style="max-height:24dvh;">
-          <div class="msg ai">Caméra prête. Appuie sur 🎙️ Parler et dis par exemple : « Est-ce que tu me vois ? »</div>
-        </div>
-      </section>
-
+      <!-- 5. PROFIL -->
       <section id="view-prof" class="view">
         <div class="card" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:18px;font-weight:800;" id="profName">Utilisateur Sam AI</div>
+          <div style="font-size:18px;font-weight:900;" id="profName">Utilisateur SAM AI</div>
           <div class="muted" id="profMail"></div>
-          <div>Version : <span class="pill ok" id="profVer">v3.4.3-cfg-fix</span></div>
+          <div>Version : <span class="badge ok" style="margin:0;" id="profVer">v3.5.0-sam-ui</span></div>
         </div>
         <button id="logoutBtn" class="btn soft">Se déconnecter</button>
       </section>
     </main>
 
+    <button id="fabChat">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/></svg>
+      Chat
+    </button>
+
     <nav class="bot">
-      <button id="nav-tr" class="active"><span class="ic">🗣️</span>Traduire</button>
-      <button id="nav-chat"><span class="ic">💬</span>Chat</button>
-      <button id="nav-news"><span class="ic">📰</span>Actu 24h</button>
-      <button id="nav-call"><span class="ic">📹</span>Appel</button>
-      <button id="nav-prof"><span class="ic">👤</span>Profil</button>
+      <button id="nav-home" class="active">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        Accueil
+      </button>
+      <button id="nav-tr">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 20l-5-10-5 10m1.4-4h7.2"/></svg>
+        Traduire
+      </button>
+      <button id="nav-chat">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Chat
+      </button>
+      <button id="nav-news">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+        Actualités
+      </button>
+      <button id="nav-prof">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        Profil
+      </button>
     </nav>
   </div>
 
+  <!-- APPEL VIDÉO PLEIN ÉCRAN (SamAiVideoCallOverlay) -->
+  <section id="callOverlay">
+    <div class="call-top">
+      <span id="simliPill" class="call-pill warn">Sara • Connexion...</span>
+      <span id="visionPill" class="call-pill warn">Caméra off</span>
+    </div>
+    <div class="call-stage">
+      <div id="avatarFallback">
+        <div class="sara-ring">
+          <div class="sara-face">
+            <b style="font-size:20px;letter-spacing:.5px;">SARA</b>
+            <span style="font-size:11px;color:#C7CBD6;">SAM AI • Burkina Faso</span>
+            <div class="eq"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#CBD5E1;">Appuie sur « Parler » pour discuter avec la caméra</div>
+      </div>
+      <video id="simliVideo" playsinline autoplay muted></video>
+      <audio id="simliAudio" playsinline autoplay muted></audio>
+      <video id="camPreview" playsinline autoplay muted></video>
+      <div id="callCap">Caméra prête. Demande par exemple : « Est-ce que tu me vois ? »</div>
+    </div>
+    <div id="callTypeRow" class="row" style="display:none;">
+      <input id="callTypeIn" class="box" placeholder="Écris ton message à Sara..." />
+      <button id="callTypeSend" class="btn">Envoyer</button>
+    </div>
+    <div class="call-ctrls">
+      <button id="talkBtn" class="cbtn pri">Parler</button>
+      <button id="micMuteBtn" class="cbtn">Micro</button>
+      <button id="flipCamBtn" class="cbtn">Cam</button>
+      <button id="autoBtn" class="cbtn">Auto</button>
+      <button id="typeToggleBtn" class="cbtn">Écrire</button>
+      <button id="hangupBtn" class="cbtn hang">Fin</button>
+    </div>
+  </section>
+
   <script type="module">
-    const VER = 'v3.4.3-cfg-fix';
+    const VER = 'v3.5.0-sam-ui';
     const PROXY = 'https://sam-ai-proxy.samsamai469.workers.dev';
     const SIMLI_FACE = 'f735e62c-dce7-4c0b-8e85-1c7e21774c45';
     const RTB_YT_CH = 'UCZl9utbYlPMssMhgrGUqXZA';
@@ -200,18 +371,18 @@
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     const state = {
-      auth: null, fbUser: null, authToken: '', tab: 'tr',
+      auth: null, fbUser: null, authToken: '', tab: 'home',
       fromLang: 'Français', toLang: 'Mooré',
+      mooreCat: 'Tout', mooreIdx: 0, dioulaCat: 'Tout', dioulaIdx: 0,
       camStream: null, camFront: true, micMuted: false, autoListen: false,
       isListening: false, isBusy: false, isSpeaking: false,
-      simliPc: null, simliWs: null, simliReady: false, simliLive: false, simliKeepAlive: null,
+      simliPc: null, simliWs: null, simliReady: false, simliLive: false, simliKeepAlive: null, simliTimer: null,
       audioUnlocked: false, audioCtx: null, recog: null, extraDict: null,
       chatHistory: [], callHistory: [], newsItems: []
     };
 
     const LOCAL_MOORE = [
       ['Bonjour', 'Nii yi beogo', 'ni yibeogo,ne y beogo,ne yeogo,n yibeogo', 'Nii yi beogo', 'Salutation'],
-      ['Bonjour quelles sont les nouvelles', 'Yibeo kibare', 'yibeoog kibare,yi beo kibare', 'Yibéo kibaré', 'Salutation'],
       ['Bon après-midi', 'Nii windga', 'niwinga,ne windga,midi', 'Nii windga', 'Salutation'],
       ['Bonsoir', 'Nii zabre', 'nii zaabre,ne zaabre,nezaabre', 'Nii zabre', 'Salutation'],
       ['Bonne nuit', 'Niyungo', 'nii yungo,ne yungo,bonsoir de nuit', 'Niyungo', 'Salutation'],
@@ -233,8 +404,6 @@
       ['Viande', 'Nemdo', 'nemndo', 'Nemdo', 'Aliments'],
       ['Poisson', 'Zĩm', 'zim,zinfu', 'Zim', 'Aliments'],
       ['Lait', 'Biisim', 'bisim', 'Biisim', 'Aliments'],
-      ['Sucre', 'Sikiri', 'sikir', 'Sikiri', 'Aliments'],
-      ['Sel', 'Yamsem', 'yamssem', 'Yamsem', 'Aliments'],
       ['Mère', "M'ma", 'ma,maman', 'Oum-ma', 'Famille'],
       ['Père', "M'ba", 'ba,papa', 'Em-ba', 'Famille'],
       ['Enfant', 'Biiga', 'biga,fils,fille', 'Bii-ga', 'Famille'],
@@ -242,52 +411,28 @@
       ['Homme', 'Raoa', 'daoa,rapa,mari', 'Raoa', 'Personne'],
       ['Femme', 'Paga', 'pagba,épouse', 'Paga', 'Personne'],
       ['Ami', 'Zoa', 'zoaga,amie', 'Zoa', 'Personne'],
-      ['Frère', 'Ba-biiga', 'kẽema,yao', 'Ba-biiga', 'Famille'],
       ['Maison', 'Roogo', 'yiri,zaka,chez moi', 'Roogo', 'Lieu'],
       ['Marché', 'Raaga', 'daaga', 'Raaga', 'Lieu'],
       ['École', 'Karẽn-doogo', 'karen-doogo,karengo', 'Karén-doogo', 'Lieu'],
-      ['Hôpital', 'Logtor yiri', 'logtor,dispensaire', 'Logtor yiri', 'Santé'],
       ['Travail', 'Tʋʋma', 'tuuma,tuma,travailler', 'Touma', 'Action'],
       ['Argent', 'Ligdi', 'ligidi,prix,combien', 'Ligdi', 'Commerce'],
-      ['Combien', 'Wãna', 'wana,quel prix', 'Wana', 'Commerce'],
-      ['Acheter', 'Da', 'ra', 'Da', 'Commerce'],
-      ['Vendre', 'Koosé', 'koose', 'Koosé', 'Commerce'],
       ['Aller', 'Kẽnge', 'kenge,kuli,partir', 'Kéngué', 'Mouvement'],
       ['Venir', 'Wa', 'waa,arriver', 'Wa', 'Mouvement'],
-      ['Dormir', 'Gũsi', 'gusi,goussi', 'Goussi', 'Action'],
-      ['Parler', 'Gome', 'goam,dire', 'Gomé', 'Action'],
-      ['Comprendre', 'Wʋm', 'wum,entendre,écouter', 'Woum', 'Action'],
-      ['Aimer', 'Nonge', 'nonglem,amour', 'Nongué', 'Sentiment'],
-      ['Aujourd hui', 'Rũnna', 'runna,dunda', 'Rounna', 'Temps'],
-      ['Demain', 'Beogo', 'beogo', 'Béogo', 'Temps'],
-      ['Hier', 'Zãam', 'zaam', 'Zaam', 'Temps'],
-      ['Dieu', 'Wẽnde', 'wend,wennam,wende', 'Wéndé', 'Culture'],
-      ['Soleil', 'Wĩndga', 'windga,journée', 'Windga', 'Nature'],
-      ['Pluie', 'Saaga', 'saga', 'Saaga', 'Nature'],
-      ['Un', 'Yembre', 'ye,yembo', 'Yembré', 'Nombre'],
-      ['Deux', 'Yiibu', 'yibu', 'Yiibou', 'Nombre'],
-      ['Trois', 'Tãabo', 'taabo', 'Taabo', 'Nombre'],
-      ['Quatre', 'Naase', 'nase', 'Naasé', 'Nombre'],
-      ['Cinq', 'Nu', 'nou', 'Nou', 'Nombre'],
-      ['Dix', 'Piiga', 'piga', 'Piiga', 'Nombre']
+      ['Dieu', 'Wẽnde', 'wend,wennam,wende', 'Wéndé', 'Culture']
     ];
 
     const LOCAL_DIOULA = [
-      ['Bonjour', 'I ni sogoma', 'ani sogoma,inisogoma,bonjour le matin', 'I ni sogoma', 'Salutations'],
-      ['Bon après-midi', 'I ni tilen', 'ani tile,i ni tile,bonjour midi', 'I ni tilen', 'Salutations'],
-      ['Bonsoir', 'I ni wula', 'ani houla,i ni houla', 'I ni woula', 'Salutations'],
-      ['Bonne nuit', 'I ni su', 'ani sou,k an su diya', 'I ni sou', 'Salutations'],
-      ['Merci', 'I ni ce', 'anitie,i ni tche,a barika', 'I ni tché', 'Salutations'],
-      ['Merci beaucoup', 'I ni ce kosɛbɛ', 'anitie kossobe,i ni ce kosebe', 'I ni tché kossèbè', 'Salutations'],
-      ['Bon travail', 'I ni baara', 'anibara,aw ni baara', 'I ni baara', 'Salutations'],
-      ['Comment ça va', 'I ka kɛnɛ wa ?', 'i kakene wa,i ka kene wa,comment vas-tu', 'I ka kènè wa', 'Salutations'],
-      ['Comment allez-vous', 'Aw ka kɛnɛ wa ?', 'ao kakene wa', 'Ao ka kènè wa', 'Salutations'],
-      ['Ça va bien', 'Tɔɔrɔ tɛ', 'toro t i la,toro te,n ka kene,je vais bien', 'Tôôrô tè', 'Salutations'],
-      ['S il te plaît', 'Sabali', 'sabari,s il vous plaît', 'Sabali', 'Politesse'],
-      ['Pardon', 'Yafa n ma', 'haketo,yafa ma,excuse-moi', 'Yafa n ma', 'Politesse'],
-      ['Bienvenue', 'I dansɛ', 'adanse,aw danse,bonne arrivée', 'I dansè', 'Salutations'],
-      ['À demain', 'An bɛ sini', 'anbissini,k an ben sini', 'An bè sini', 'Salutations'],
-      ['Au revoir', "K'an bɛn", 'anbedoni,k an ben sooni,à bientôt', 'Kan bèn', 'Salutations'],
+      ['Bonjour', 'I ni sogoma', 'ani sogoma,inisogoma,bonjour le matin', 'I ni sogoma', 'Salutation'],
+      ['Bon après-midi', 'I ni tilen', 'ani tile,i ni tile,bonjour midi', 'I ni tilen', 'Salutation'],
+      ['Bonsoir', 'I ni wula', 'ani houla,i ni houla', 'I ni woula', 'Salutation'],
+      ['Bonne nuit', 'I ni su', 'ani sou,k an su diya', 'I ni sou', 'Salutation'],
+      ['Merci', 'I ni ce', 'anitie,i ni tche,a barika', 'I ni tché', 'Salutation'],
+      ['Merci beaucoup', 'I ni ce kosɛbɛ', 'anitie kossobe,i ni ce kosebe', 'I ni tché kossèbè', 'Salutation'],
+      ['Bon travail', 'I ni baara', 'anibara,aw ni baara', 'I ni baara', 'Salutation'],
+      ['Comment ça va', 'I ka kɛnɛ wa ?', 'i kakene wa,i ka kene wa,comment vas-tu', 'I ka kènè wa', 'Salutation'],
+      ['Ça va bien', 'Tɔɔrɔ tɛ', 'toro t i la,toro te,n ka kene,je vais bien', 'Tôôrô tè', 'Salutation'],
+      ['Bienvenue', 'I dansɛ', 'adanse,aw danse,bonne arrivée', 'I dansè', 'Salutation'],
+      ['Au revoir', "K'an bɛn", 'anbedoni,k an ben sooni,à bientôt', 'Kan bèn', 'Salutation'],
       ['Oui', 'Awo', 'owo,awɔ', 'Awo', 'Grammaire'],
       ['Non', 'Ayi', 'ayii', 'Ayi', 'Grammaire'],
       ['Eau', 'Ji', 'dji', 'Dji', 'Aliments'],
@@ -305,24 +450,8 @@
       ['Marché', 'Lɔgɔ', 'logo,sugu', 'Lôgô', 'Lieu'],
       ['Travail', 'Baara', 'bara,travailler', 'Baara', 'Action'],
       ['Argent', 'Wari', 'warii,prix', 'Wari', 'Commerce'],
-      ['Combien', 'Joli', 'djoli,quel prix', 'Djoli', 'Commerce'],
-      ['Acheter', 'San', 'sanni', 'San', 'Commerce'],
-      ['Vendre', 'Feere', 'fere', 'Fééré', 'Commerce'],
       ['Aller', 'Taa', 'ta,tara,taara,partir', 'Taa', 'Mouvement'],
-      ['Venir', 'Na', 'nana,arriver', 'Na', 'Mouvement'],
-      ['Dormir', 'Sunɔgɔ', 'sunogo,sounogo', 'Sounôgô', 'Action'],
-      ['Parler', 'Kuma', 'kouma,dire', 'Kouma', 'Action'],
-      ['Comprendre', 'Faamu', 'famu,mɛn,écouter', 'Faamou', 'Action'],
-      ['Aimer', 'Kanu', 'kanou,fe,amour', 'Kanou', 'Sentiment'],
-      ['Aujourd hui', 'Bi', 'bii', 'Bi', 'Temps'],
-      ['Demain', 'Sini', 'sinii', 'Sini', 'Temps'],
-      ['Hier', 'Kunu', 'kounou', 'Kounou', 'Temps'],
-      ['Un', 'Kelen', 'kélen', 'Kélen', 'Nombre'],
-      ['Deux', 'Fila', 'flaa', 'Fila', 'Nombre'],
-      ['Trois', 'Saba', 'sabaa', 'Saba', 'Nombre'],
-      ['Quatre', 'Naani', 'nani', 'Naani', 'Nombre'],
-      ['Cinq', 'Duuru', 'dourou', 'Dourou', 'Nombre'],
-      ['Dix', 'Tan', 'tann', 'Tan', 'Nombre']
+      ['Venir', 'Na', 'nana,arriver', 'Na', 'Mouvement']
     ];
 
     const norm = (s) => String(s || '')
@@ -442,11 +571,7 @@
         const apiKey = pick(['apiKey', 'api_key', 'FIREBASE_API_KEY']);
         const projectId = pick(['projectId', 'project_id', 'FIREBASE_PROJECT_ID']);
         if (apiKey && projectId) {
-          const out = {
-            apiKey,
-            authDomain: pick(['authDomain', 'auth_domain']) || `${projectId}.firebaseapp.com`,
-            projectId
-          };
+          const out = { apiKey, authDomain: pick(['authDomain', 'auth_domain']) || `${projectId}.firebaseapp.com`, projectId };
           const sb = pick(['storageBucket', 'storage_bucket']);
           const ms = pick(['messagingSenderId', 'messaging_sender_id']);
           const aid = pick(['appId', 'app_id']);
@@ -455,9 +580,7 @@
           if (aid) out.appId = aid;
           return { cfg: out };
         }
-        return {
-          err: `config.js incomplet (${raw.length} o, exports: ${modKeys.join(', ') || 'aucun'}) : ajoutez apiKey et projectId valides dans config.js.`
-        };
+        return { err: `config.js incomplet (${raw.length} o, exports: ${modKeys.join(', ') || 'aucun'}).` };
       } catch (e) {
         return { err: `Impossible de lire config.js (${e.message}).` };
       }
@@ -469,12 +592,8 @@
       card.style.display = 'block';
       $('bootErrText').textContent = msg;
       const dWrap = $('domainHelp');
-      if (domainToCopy) {
-        dWrap.style.display = 'block';
-        $('domainVal').textContent = domainToCopy;
-      } else {
-        dWrap.style.display = 'none';
-      }
+      if (domainToCopy) { dWrap.style.display = 'block'; $('domainVal').textContent = domainToCopy; }
+      else { dWrap.style.display = 'none'; }
     }
 
     function unlockAudio() {
@@ -508,7 +627,7 @@
       const b = $('talkBtn');
       if (b) {
         b.classList.remove('listening');
-        b.textContent = state.micMuted ? '🔇 Micro coupé' : '🎙️ Parler';
+        b.textContent = state.micMuted ? 'Micro coupé' : 'Parler';
       }
     }
 
@@ -561,8 +680,7 @@
         offset = 44;
         for (let i = 12; i < Math.min(raw.length - 8, 256); i++) {
           if (raw[i] === 0x64 && raw[i + 1] === 0x61 && raw[i + 2] === 0x74 && raw[i + 3] === 0x61) {
-            offset = i + 8;
-            break;
+            offset = i + 8; break;
           }
         }
         const wavRate = new DataView(raw.buffer, raw.byteOffset + 24, 4).getUint32(0, true);
@@ -614,6 +732,11 @@
       return null;
     }
 
+    function setAvatarSpeaking(speaking) {
+      state.isSpeaking = speaking;
+      $('avatarFallback')?.classList.toggle('speaking', speaking);
+    }
+
     function speakSync(text, onStart) {
       stopMic();
       setSimliAudioActive(false);
@@ -629,12 +752,12 @@
           const fr = (window.speechSynthesis.getVoices() || []).find((v) => v.lang?.toLowerCase().startsWith('fr'));
           if (fr) u.voice = fr;
           const t = setTimeout(reveal, 280);
-          u.onstart = () => { clearTimeout(t); state.isSpeaking = true; reveal(); };
-          u.onend = () => { clearTimeout(t); state.isSpeaking = false; resolve(); };
-          u.onerror = () => { clearTimeout(t); state.isSpeaking = false; reveal(); resolve(); };
+          u.onstart = () => { clearTimeout(t); setAvatarSpeaking(true); reveal(); };
+          u.onend = () => { clearTimeout(t); setAvatarSpeaking(false); resolve(); };
+          u.onerror = () => { clearTimeout(t); setAvatarSpeaking(false); reveal(); resolve(); };
           window.speechSynthesis.speak(u);
         } catch (_) {
-          state.isSpeaking = false;
+          setAvatarSpeaking(false);
           reveal();
           resolve();
         }
@@ -647,7 +770,7 @@
         const pcm16 = await fetchGeminiTtsPcm(text, 'Aoede');
         if (pcm16 && pcm16.length > 0 && state.simliWs && state.simliWs.readyState === 1) {
           setSimliAudioActive(true);
-          state.isSpeaking = true;
+          setAvatarSpeaking(true);
           if (onReveal) onReveal();
           const FRAME = 4800;
           let n = 0;
@@ -658,12 +781,54 @@
             if (n % 4 === 0) await new Promise((r) => setTimeout(r, 25));
           }
           await new Promise((r) => setTimeout(r, Math.min(18000, Math.max(900, Math.round((pcm16.length / 32000) * 1000)))));
-          state.isSpeaking = false;
+          setAvatarSpeaking(false);
           setSimliAudioActive(false);
           return;
         }
       }
       await speakSync(text, onReveal);
+    }
+
+    function initHome() {
+      const h = new Date().getHours();
+      const [badge, title] = h < 12 ? ['Matin', 'BONJOUR,'] : (h < 18 ? ['Après-midi', 'BON APRÈS-MIDI,'] : ['Soirée', 'BONSOIR,']);
+      $('bannerTime').textContent = badge;
+      $('bannerTitle').textContent = title;
+      renderCarousels();
+    }
+
+    function renderCarousels() {
+      const mCats = ['Tout', 'Salutation', 'Famille', 'Aliments', 'Culture'];
+      $('mooreChips').innerHTML = mCats.map((c) => `<button class="chip ${state.mooreCat === c ? 'on' : ''}" data-mc="${c}">${c}</button>`).join('');
+      $('mooreChips').querySelectorAll('button').forEach((b) => {
+        b.onclick = () => { state.mooreCat = b.dataset.mc; state.mooreIdx = 0; renderCarousels(); };
+      });
+      const mPool = state.mooreCat === 'Tout' ? LOCAL_MOORE : LOCAL_MOORE.filter((r) => r[4] === state.mooreCat);
+      const mItem = mPool[state.mooreIdx % Math.max(1, mPool.length)] || LOCAL_MOORE[0];
+      $('mooreWord').textContent = mItem[1];
+      $('mooreFr').textContent = mItem[0];
+      $('moorePron').textContent = mItem[3] || mItem[1];
+      $('mooreCatPill').textContent = mItem[4];
+      $('mooreCount').textContent = `Mooré : ${(state.mooreIdx % mPool.length) + 1} / ${mPool.length}`;
+      $('mooreAudio').onclick = () => { unlockAudio(); speakSync(mItem[1]); };
+      $('moorePrev').onclick = () => { state.mooreIdx = (state.mooreIdx - 1 + mPool.length) % mPool.length; renderCarousels(); };
+      $('mooreNext').onclick = () => { state.mooreIdx = (state.mooreIdx + 1) % mPool.length; renderCarousels(); };
+
+      const dCats = ['Tout', 'Salutation', 'Famille', 'Aliments'];
+      $('dioulaChips').innerHTML = dCats.map((c) => `<button class="chip ${state.dioulaCat === c ? 'on' : ''}" data-dc="${c}">${c}</button>`).join('');
+      $('dioulaChips').querySelectorAll('button').forEach((b) => {
+        b.onclick = () => { state.dioulaCat = b.dataset.dc; state.dioulaIdx = 0; renderCarousels(); };
+      });
+      const dPool = state.dioulaCat === 'Tout' ? LOCAL_DIOULA : LOCAL_DIOULA.filter((r) => r[4] === state.dioulaCat);
+      const dItem = dPool[state.dioulaIdx % Math.max(1, dPool.length)] || LOCAL_DIOULA[0];
+      $('dioulaWord').textContent = dItem[1];
+      $('dioulaFr').textContent = dItem[0];
+      $('dioulaPron').textContent = dItem[3] || dItem[1];
+      $('dioulaCatPill').textContent = dItem[4];
+      $('dioulaCount').textContent = `Dioula : ${(state.dioulaIdx % dPool.length) + 1} / ${dPool.length}`;
+      $('dioulaAudio').onclick = () => { unlockAudio(); speakSync(dItem[1]); };
+      $('dioulaPrev').onclick = () => { state.dioulaIdx = (state.dioulaIdx - 1 + dPool.length) % dPool.length; renderCarousels(); };
+      $('dioulaNext').onclick = () => { state.dioulaIdx = (state.dioulaIdx + 1) % dPool.length; renderCarousels(); };
     }
 
     function renderLangs() {
@@ -683,7 +848,7 @@
         const localHit = lookupLocal(txt, state.fromLang, state.toLang);
         if (localHit) {
           $('trOut').innerHTML = `
-            <div class="badge ok">📚 Dico local Sam AI • ${esc(localHit.cat)}</div>
+            <div class="badge ok">Dico local Sam AI • ${esc(localHit.cat)}</div>
             <div class="big">${esc(localHit.text)}</div>
             <div class="muted">Prononciation : <b>${esc(localHit.pron)}</b></div>`;
           speakSync(localHit.text);
@@ -695,7 +860,7 @@
         const trLine = (lines[0] || res).replace(/^Traduction\s*:\s*/i, '');
         const prLine = (lines[1] || '').replace(/^Prononciation\s*:\s*/i, '');
         $('trOut').innerHTML = `
-          <div class="badge">✨ IA Sam AI (${esc(state.fromLang)} → ${esc(state.toLang)})</div>
+          <div class="badge">Sam AI (${esc(state.fromLang)} → ${esc(state.toLang)})</div>
           <div class="big">${esc(trLine)}</div>
           ${prLine ? `<div class="muted">Prononciation : <b>${esc(prLine)}</b></div>` : ''}`;
         speakSync(trLine);
@@ -722,7 +887,7 @@
       state.isBusy = true;
       try {
         const hist = state.chatHistory.slice(-6).map((m) => `${m.r}: ${m.t}`).join('\n');
-        const sys = 'Tu es Sam AI, assistant burkinabè bienveillant (français, mooré, dioula). Réponds de manière claire, courte et utile, sans markdown.';
+        const sys = 'Tu es SAM AI, créé par Abdoul Mohamine Sawadogo au Burkina Faso (français, mooré, dioula). Réponds clairement sans markdown.';
         const rep = (await callGemini([{ text: (hist ? hist + '\n' : '') + 'Moi: ' + txt }], sys, 260, 0.45)).replace(/[*#_`]+/g, '').trim();
         state.chatHistory.push({ r: 'Moi', t: txt }, { r: 'Sam AI', t: rep });
         await speakSync(rep, () => {
@@ -789,10 +954,10 @@
       const now = Date.now();
       const DAY = 24 * 3600 * 1000;
       const feeds = [
-        fetchRss('https://www.aib.bf/feed/', 'AIB Burkina'),
-        fetchRss('https://www.rtb.bf/feed/', 'RTB Burkina'),
+        fetchRss('https://www.aib.bf/feed/', 'AIB Direct'),
+        fetchRss('https://www.rtb.bf/feed/', 'RTB Actualités'),
         fetchRss(`https://www.youtube.com/feeds/videos.xml?channel_id=${RTB_YT_CH}`, 'RTB YouTube'),
-        fetchRss('https://news.google.com/rss/search?q=Burkina+Faso+when:1d&hl=fr&gl=BF&ceid=BF:fr', 'Google News BF')
+        fetchRss('https://news.google.com/rss/search?q=Burkina+Faso+when:1d&hl=fr&gl=BF&ceid=BF:fr', 'Burkina Faso')
       ];
       const all = (await Promise.all(feeds)).flat().filter((x) => x.title && x.ts > 0 && (now - x.ts) <= DAY);
       const seen = new Set();
@@ -819,7 +984,7 @@
         const rawList = clean.slice(0, 6).map((x, i) => `${i + 1}. [${x.src}] ${x.title}`).join('\n');
         const sys = 'Tu es journaliste factuel. Résume STRICTEMENT en 3 points courts les titres fournis ci-dessous. N’ajoute AUCUN fait, nom, lieu ou chiffre absent de ces titres.';
         const res = await callGemini([{ text: `Titres vérifiés (<24h) :\n${rawList}` }], sys, 200, 0.1);
-        sum.innerHTML = `<div class="card"><b>📰 Synthèse vérifiée (&lt;24h)</b><div style="margin-top:6px;white-space:pre-line">${esc(res)}</div></div>`;
+        sum.innerHTML = `<div class="card"><b>Synthèse vérifiée (&lt;24h)</b><div style="margin-top:6px;white-space:pre-line">${esc(res)}</div></div>`;
       } catch (_) {}
     }
 
@@ -827,15 +992,15 @@
       const p = $('visionPill');
       if (!p) return;
       const ok = !!(state.camStream && state.camStream.getVideoTracks().some((t) => t.readyState === 'live'));
-      p.textContent = ok ? '📷 Vision OK' : '📷 Caméra off';
-      p.className = 'pill ' + (ok ? 'ok' : 'warn');
+      p.textContent = ok ? 'Vision OK' : 'Caméra off';
+      p.className = 'call-pill ' + (ok ? 'ok' : 'warn');
     }
 
     function setCallStatus(txt, ok = false) {
       const el = $('simliPill');
       if (!el) return;
       el.textContent = txt;
-      el.className = 'pill ' + (ok ? 'ok' : 'warn');
+      el.className = 'call-pill ' + (ok ? 'ok' : 'warn');
     }
 
     async function startCam() {
@@ -876,37 +1041,44 @@
 
     function closeSimli() {
       clearInterval(state.simliKeepAlive);
+      clearTimeout(state.simliTimer);
       state.simliKeepAlive = null;
+      state.simliTimer = null;
       state.simliReady = false;
       state.simliLive = false;
       setSimliAudioActive(false);
+      $('simliVideo')?.classList.remove('ready');
       try { state.simliWs?.close(); } catch (_) {}
       try { state.simliPc?.close(); } catch (_) {}
       state.simliWs = null;
       state.simliPc = null;
-      setCallStatus('Avatar veille', false);
     }
 
     async function connectSimli() {
       closeSimli();
-      setCallStatus('Connexion avatar...', false);
+      setCallStatus('Sara • Connexion...', false);
+      state.simliTimer = setTimeout(() => {
+        if (!state.simliLive) setCallStatus('Sara • Voix active', true);
+      }, 8000);
+
       try {
         await refreshToken();
         const [tokR, iceR] = await Promise.all([
           fetch(`${PROXY}/simli/token`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...authHdr() },
-            body: JSON.stringify({ faceId: SIMLI_FACE, handleSilence: true, maxSessionLength: 600, maxIdleTime: 180 })
+            body: JSON.stringify({ faceId: SIMLI_FACE, handleSilence: true, maxSessionLength: 600, maxIdleTime: 180 }),
+            signal: AbortSignal.timeout(7000)
           }),
-          fetch(`${PROXY}/simli/ice`, { headers: authHdr() })
+          fetch(`${PROXY}/simli/ice`, { headers: authHdr(), signal: AbortSignal.timeout(7000) }).catch(() => null)
         ]);
-        if (!tokR.ok) throw new Error(`Simli token ${tokR.status}`);
+        if (!tokR.ok) throw new Error(`Simli ${tokR.status}`);
         const tokJ = await tokR.json();
         const sessionToken = tokJ.session_token || tokJ.sessionToken;
         if (!sessionToken) throw new Error('Token Simli absent');
         let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
-        if (iceR.ok) {
-          const iceJ = await iceR.json();
+        if (iceR && iceR.ok) {
+          const iceJ = await iceR.json().catch(() => null);
           if (Array.isArray(iceJ)) iceServers = iceJ;
           else if (Array.isArray(iceJ?.iceServers)) iceServers = iceJ.iceServers;
         }
@@ -919,18 +1091,35 @@
           const stream = ev.streams?.[0] || new MediaStream([ev.track]);
           if (ev.track.kind === 'video') {
             const v = $('simliVideo');
-            if (v) { v.srcObject = stream; v.play().catch(() => {}); }
-            state.simliLive = true;
-            setCallStatus('Vidéo en direct', true);
+            if (v) {
+              v.srcObject = stream;
+              v.onloadeddata = () => {
+                clearTimeout(state.simliTimer);
+                v.classList.add('ready');
+                state.simliLive = true;
+                setCallStatus('Sara • Vidéo en direct', true);
+              };
+              v.play().catch(() => {});
+            }
           } else if (ev.track.kind === 'audio') {
             const a = $('simliAudio');
             if (a) { a.srcObject = stream; a.muted = true; a.play().catch(() => {}); }
+          }
+        };
+        pc.oniceconnectionstatechange = () => {
+          if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'closed') {
+            if (!state.simliLive) setCallStatus('Sara • Voix active', true);
           }
         };
 
         const ws = new WebSocket(`wss://api.simli.ai/compose/webrtc/p2p?session_token=${encodeURIComponent(sessionToken)}`);
         state.simliWs = ws;
         ws.binaryType = 'arraybuffer';
+        ws.onclose = () => {
+          state.simliReady = false;
+          setSimliAudioActive(false);
+          if (!state.simliLive) setCallStatus('Sara • Voix active', true);
+        };
         ws.onmessage = async (ev) => {
           const msg = typeof ev.data === 'string' ? ev.data.trim() : '';
           if (!msg) return;
@@ -952,14 +1141,22 @@
           } else if (msg.startsWith('{')) {
             try {
               const j = JSON.parse(msg);
-              if (j.type === 'answer' && j.sdp) await pc.setRemoteDescription(j);
-            } catch (_) {}
+              if (j.type === 'answer' && j.sdp) {
+                await pc.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: j.sdp }));
+              } else if (j.error || j.detail) {
+                clearTimeout(state.simliTimer);
+                setCallStatus('Sara • Voix active', true);
+              }
+            } catch (_) {
+              setCallStatus('Sara • Voix active', true);
+            }
           }
         };
 
         await new Promise((res, rej) => {
-          ws.addEventListener('open', () => res(), { once: true });
-          ws.addEventListener('error', () => rej(new Error('WS Simli fermée')), { once: true });
+          const t = setTimeout(() => rej(new Error('Délai Simli WS')), 6500);
+          ws.addEventListener('open', () => { clearTimeout(t); res(); }, { once: true });
+          ws.addEventListener('error', () => { clearTimeout(t); rej(new Error('WS Simli fermée')); }, { once: true });
         });
 
         const offer = await pc.createOffer();
@@ -973,7 +1170,8 @@
         });
         ws.send(JSON.stringify({ sdp: pc.localDescription.sdp, type: pc.localDescription.type }));
       } catch (e) {
-        setCallStatus('Voix prête (vidéo secours)', false);
+        clearTimeout(state.simliTimer);
+        setCallStatus('Sara • Voix active', true);
       }
     }
 
@@ -981,12 +1179,12 @@
       if (state.micMuted || state.isBusy || state.isSpeaking) return;
       if (state.isListening) { stopMic(); return; }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { alert('Utilisez le champ 💬 Taper pour parler sur cet iPhone.'); return; }
+      if (!SR) { alert('Utilisez le champ Écrire sur cet iPhone.'); return; }
       stopMic();
       if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (_) {}
       setSimliAudioActive(false);
       const b = $('talkBtn');
-      if (b) { b.classList.add('listening'); b.textContent = '👂 Écoute... (touchez pour stopper)'; }
+      if (b) { b.classList.add('listening'); b.textContent = 'Écoute...'; }
       setTimeout(() => {
         if (state.micMuted || state.isBusy) { stopMic(); return; }
         try {
@@ -1014,9 +1212,7 @@
       stopMic();
       unlockAudio();
       state.isBusy = true;
-      const log = $('callLog');
-      log.insertAdjacentHTML('beforeend', `<div class="msg me">${esc(q)}</div>`);
-      log.scrollTop = log.scrollHeight;
+      $('callCap').textContent = `« ${q} »`;
       if (!state.camStream) await startCam();
       const frame = grabCamFrame();
       const parts = [];
@@ -1028,49 +1224,58 @@
           (frame ? '(Image actuelle de la caméra utilisateur jointe : utilise-la si l’utilisateur demande si tu le vois.)'
                  : '(Caméra off : explique poliment comment activer la caméra si on te demande si tu vois.)')
       });
-      const sys = 'Tu es Sara (Sam AI), assistante vidéo burkinabè chaleureuse et rapide. Réponds en 1 à 3 phrases courtes et naturelles en français (sans markdown ni astérisques).';
+      const sys = 'Tu es Sara (SAM AI), assistante vidéo burkinabè chaleureuse et rapide. Réponds en 1 à 3 phrases courtes et naturelles en français (sans markdown ni astérisques).';
       try {
         const rep = (await callGemini(parts, sys, 180, 0.45)).replace(/[*#_`]+/g, '').trim();
         state.callHistory.push({ r: 'Moi', t: q }, { r: 'Sara', t: rep });
         await deliverCallReply(rep, () => {
-          log.insertAdjacentHTML('beforeend', `<div class="msg ai">${esc(rep)}</div>`);
-          log.scrollTop = log.scrollHeight;
+          $('callCap').textContent = rep;
         });
       } catch (e) {
-        log.insertAdjacentHTML('beforeend', `<div class="msg err">Erreur : ${esc(e.message)}</div>`);
+        $('callCap').textContent = 'Erreur : ' + e.message;
       } finally {
         state.isBusy = false;
-        if (state.autoListen && !state.micMuted && state.tab === 'call') {
+        if (state.autoListen && !state.micMuted && $('callOverlay').classList.contains('open')) {
           setTimeout(() => listenCall(), 250);
         }
       }
     }
 
+    function openCallOverlay() {
+      unlockAudio();
+      $('callOverlay').classList.add('open');
+      startCam();
+      if (!state.simliWs || state.simliWs.readyState > 1) connectSimli();
+    }
+
+    function closeCallOverlay() {
+      $('callOverlay').classList.remove('open');
+      stopMic();
+      stopCam();
+      closeSimli();
+    }
+
     function setTab(tab) {
       state.tab = tab;
-      ['tr', 'chat', 'news', 'call', 'prof'].forEach((k) => {
+      ['home', 'tr', 'chat', 'news', 'prof'].forEach((k) => {
         $('view-' + k)?.classList.toggle('active', k === tab);
         $('nav-' + k)?.classList.toggle('active', k === tab);
       });
-      if (tab === 'call') {
-        unlockAudio();
-        startCam();
-        if (!state.simliWs || state.simliWs.readyState > 1) connectSimli();
-      } else {
-        stopMic();
-        stopCam();
-        closeSimli();
-      }
+      $('fabChat').style.display = tab === 'home' ? 'inline-flex' : 'none';
       if (tab === 'news' && !state.newsItems.length) loadNews();
     }
 
     async function boot() {
       $('profVer').textContent = VER;
+      initHome();
+
+      $('fabChat').onclick = () => { unlockAudio(); setTab('chat'); };
+      $('openCallBtn').onclick = openCallOverlay;
+      $('chatVideoBtn').onclick = openCallOverlay;
+      $('hangupBtn').onclick = closeCallOverlay;
+
       $('trBtn').onclick = doTranslate;
-      $('swapBtn').onclick = () => {
-        [state.fromLang, state.toLang] = [state.toLang, state.fromLang];
-        renderLangs();
-      };
+      $('swapBtn').onclick = () => { [state.fromLang, state.toLang] = [state.toLang, state.fromLang]; renderLangs(); };
       $('fromLbl').onclick = () => {
         const ls = ['Français', 'Mooré', 'Dioula'];
         state.fromLang = ls[(ls.indexOf(state.fromLang) + 1) % ls.length];
@@ -1084,17 +1289,20 @@
       document.querySelectorAll('[data-q]').forEach((b) => {
         b.onclick = () => { $('trIn').value = b.dataset.q; doTranslate(); };
       });
+
       $('chatSend').onclick = sendChat;
       $('chatIn').onkeydown = (e) => { if (e.key === 'Enter') sendChat(); };
       $('newsReload').onclick = loadNews;
+
       $('talkBtn').onclick = () => { unlockAudio(); listenCall(); };
       $('flipCamBtn').onclick = () => { state.camFront = !state.camFront; startCam(); };
       $('micMuteBtn').onclick = () => {
         state.micMuted = !state.micMuted;
         if (state.micMuted) { state.autoListen = false; stopMic(); }
-        $('micMuteBtn').textContent = state.micMuted ? '🔇 Micro coupé' : '🎤 Micro actif';
+        $('micMuteBtn').classList.toggle('muted-btn', state.micMuted);
+        $('micMuteBtn').textContent = state.micMuted ? 'Muet' : 'Micro';
         $('autoBtn').classList.toggle('on', state.autoListen);
-        $('talkBtn').textContent = state.micMuted ? '🔇 Micro coupé' : '🎙️ Parler';
+        $('talkBtn').textContent = state.micMuted ? 'Micro coupé' : 'Parler';
       };
       $('autoBtn').onclick = () => {
         if (state.micMuted) return;
@@ -1112,35 +1320,27 @@
         askCall(t);
       };
       $('callTypeIn').onkeydown = (e) => { if (e.key === 'Enter') $('callTypeSend').click(); };
-      $('hangupBtn').onclick = () => setTab('tr');
-      $('copyDomBtn').onclick = () => {
-        navigator.clipboard?.writeText(location.hostname).catch(() => {});
-      };
-      ['tr', 'chat', 'news', 'call', 'prof'].forEach((k) => {
+      $('copyDomBtn').onclick = () => { navigator.clipboard?.writeText(location.hostname).catch(() => {}); };
+
+      ['home', 'tr', 'chat', 'news', 'prof'].forEach((k) => {
         $('nav-' + k).onclick = () => setTab(k);
       });
 
       renderLangs();
 
       const loaded = await loadConfig();
-      if (!loaded.cfg) {
-        showBootError(loaded.err || 'config.js invalide.');
-        return;
-      }
-      const cfg = loaded.cfg;
+      if (!loaded.cfg) { showBootError(loaded.err || 'config.js invalide.'); return; }
 
       const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }] = await Promise.all([
         import('https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js'),
         import('https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js')
       ]);
-      const app = initializeApp(cfg);
+      const app = initializeApp(loaded.cfg);
       const auth = getAuth(app);
       state.auth = auth;
 
       getRedirectResult(auth).catch((err) => {
-        if (err?.code === 'auth/unauthorized-domain') {
-          showBootError('Domaine non autorisé dans Firebase Auth :', location.hostname);
-        }
+        if (err?.code === 'auth/unauthorized-domain') showBootError('Domaine non autorisé dans Firebase Auth :', location.hostname);
       });
 
       onAuthStateChanged(auth, async (user) => {
@@ -1149,7 +1349,7 @@
           await refreshToken();
           $('loginGate').style.display = 'none';
           $('appShell').style.display = 'flex';
-          $('profName').textContent = user.displayName || 'Utilisateur Sam AI';
+          $('profName').textContent = user.displayName || 'Utilisateur SAM AI';
           $('profMail').textContent = user.email || '';
         } else {
           state.authToken = '';
