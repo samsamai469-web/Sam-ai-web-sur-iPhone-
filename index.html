@@ -620,7 +620,7 @@
   <!-- VIDEO & VOICE CALL OVERLAY (SIMLI + SARA) -->
   <div class="call-overlay" id="callOverlay" aria-hidden="true">
     <div class="call-stage">
-      <video id="simliVideo" autoplay playsinline></video>
+      <video id="simliVideo" autoplay playsinline muted></video>
       <div class="sara-fallback" id="saraFallbackWrap">
         <div class="sara-avatar-ring" id="saraRing">
           <div class="sara-avatar-inner">
@@ -693,20 +693,9 @@
     const SIMLI_FACE_ID = "f735e62c-dce7-4c0b-8e85-1c7e21774c45";
     const RTB_YT_CHANNEL = "UCZl9utbYlPMssMhgrGUqXZA";
 
-    const GEMINI_MODELS = [
-      "gemini-2.5-flash",
-      "gemini-3-flash-preview",
-      "gemini-2.5-flash-lite",
-      "gemini-3.5-flash-lite",
-      "gemini-3.8-flash",
-      "gemini-3.6-flash"
-    ];
-    const TTS_MODELS = [
-      "gemini-2.5-flash-preview-tts",
-      "gemini-3.1-flash-tts-preview",
-      "gemini-3.8-flash-tts",
-      "gemini-3.8-flash-lite-tts"
-    ];
+    const FAST_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+    const SEARCH_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+    const TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCM2nqPMvLMYxCjHFlLiVXArBbxv1RtPNk",
@@ -746,6 +735,7 @@
       chatOpen: false,
       webSearch: true,
       chatBusy: false,
+      chatStreamText: "",
       camFacing: "user",
       pipSwapped: false,
       history: (() => { try { return JSON.parse(localStorage.getItem("sam_chat_history_v3") || "[]"); } catch (_) { return []; } })()
@@ -755,18 +745,24 @@
     let authResolved = false;
     let authWaiters = [];
     let anonTried = false;
-    let preferredWorkingModel = null;
+    let cachedToken = null;
+    let preferredFastModel = null;
     const unavailableModels = new Set();
 
-    onAuthStateChanged(auth, () => {
+    onAuthStateChanged(auth, async (u) => {
       authResolved = true;
+      if (u) {
+        try { cachedToken = await u.getIdToken(false); } catch (_) { cachedToken = null; }
+      } else {
+        cachedToken = null;
+      }
       authWaiters.forEach(fn => fn());
       authWaiters = [];
       renderProfile();
     });
     getRedirectResult(auth).catch(() => {});
 
-    async function ensureAuthReady(maxWaitMs = 2200) {
+    async function ensureAuthReady(maxWaitMs = 1200) {
       if (!authResolved) {
         await Promise.race([
           new Promise(res => authWaiters.push(res)),
@@ -781,9 +777,15 @@
     }
 
     async function getFirebaseToken(forceRefresh = false) {
+      if (!forceRefresh && cachedToken && auth.currentUser) return cachedToken;
       const user = await ensureAuthReady();
       if (!user) return null;
-      try { return await user.getIdToken(forceRefresh); } catch (_) { return null; }
+      try {
+        cachedToken = await user.getIdToken(forceRefresh);
+        return cachedToken;
+      } catch (_) {
+        return null;
+      }
     }
 
     function formatAuthError(err) {
@@ -824,7 +826,7 @@
       }
     }
 
-    async function fetchViaProxy(path, options = {}, timeoutMs = 15000) {
+    async function fetchViaProxy(path, options = {}, timeoutMs = 12000) {
       let token = await getFirebaseToken(false);
       for (let attempt = 0; attempt < 2; attempt++) {
         const headers = { ...(options.headers || {}) };
@@ -847,6 +849,7 @@
               continue;
             }
           }
+          if (options.rawStream && res.ok && res.body) return res;
           const rawText = await res.text();
           if (!res.ok) {
             let msg = rawText;
@@ -859,7 +862,7 @@
               res.status,
               needsGoogle
                 ? "Connectez-vous avec Google pour utiliser SAM AI."
-                : `SAM AI est indisponible (HTTP ${res.status}${msg ? " : " + String(msg).slice(0, 120) : ""}).`,
+                : `SAM AI est indisponible (HTTP ${res.status}${msg ? " : " + String(msg).slice(0, 100) : ""}).`,
               needsGoogle,
               false
             );
@@ -883,11 +886,10 @@
       throw new ProxyHttpError(401, "Authentification requise.", true, false);
     }
 
-    function buildThinkingConfig(model, minimizeThinking) {
+    function buildThinkingConfig(model, minimizeThinking = true) {
       if (!minimizeThinking) return undefined;
       const lower = model.toLowerCase();
       if (lower.includes("tts") || lower.includes("live")) return undefined;
-      if (lower.includes("2.5")) return { thinkingBudget: 0 };
       if (lower.includes("gemini-3")) return { thinkingLevel: "MINIMAL" };
       return undefined;
     }
@@ -899,16 +901,13 @@
       useSearch = false,
       temperature = 0.4,
       maxTokens = 700,
-      minimizeThinking = false,
-      timeoutMs = 15000
+      minimizeThinking = true,
+      timeoutMs = 11000
     }) {
-      const effectiveTimeout = useSearch ? Math.max(timeoutMs, 19000) : timeoutMs;
-      const searchPriority = ["gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash-lite"];
-      const models = [
-        ...(useSearch ? searchPriority : (preferredWorkingModel ? [preferredWorkingModel] : [])),
-        ...GEMINI_MODELS
-      ].filter((m, i, arr) => m && arr.indexOf(m) === i && !unavailableModels.has(m));
-      const pool = models.length ? models : ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+      const effectiveTimeout = useSearch ? Math.max(timeoutMs, 15000) : timeoutMs;
+      const models = (useSearch ? SEARCH_MODELS : [preferredFastModel, ...FAST_MODELS])
+        .filter((m, i, arr) => m && arr.indexOf(m) === i && !unavailableModels.has(m));
+      const pool = models.length ? models : ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
       const finalContents = contents || [{ role: "user", parts: [{ text: prompt }] }];
       let lastErr = null;
 
@@ -936,7 +935,7 @@
               }
             }
             if (text) {
-              preferredWorkingModel = model;
+              if (!useSearch) preferredFastModel = model;
               return { text, sources, model, usedSearch: useSearch };
             }
           } catch (err) {
@@ -958,6 +957,73 @@
       throw lastErr || new Error("SAM AI n’a pas répondu. Réessayez.");
     }
 
+    async function callProxyGeminiStream({ contents, system = "", useSearch = false, temperature = 0.45, maxTokens = 750, onDelta = null }) {
+      const models = (useSearch ? SEARCH_MODELS : [preferredFastModel, ...FAST_MODELS])
+        .filter((m, i, arr) => m && arr.indexOf(m) === i && !unavailableModels.has(m));
+      const pool = models.length ? models : ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+
+      for (const model of pool) {
+        const body = { contents, generationConfig: { temperature, maxOutputTokens: maxTokens } };
+        const tc = buildThinkingConfig(model, true);
+        if (tc) body.generationConfig.thinkingConfig = tc;
+        if (system) body.systemInstruction = { parts: [{ text: system }] };
+        if (useSearch) body.tools = [{ google_search: {} }];
+
+        try {
+          const res = await fetchViaProxy(
+            `/gemini/models/${model}:streamGenerateContent?alt=sse`,
+            { method: "POST", body: JSON.stringify(body), rawStream: true },
+            useSearch ? 16000 : 11000
+          );
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = "";
+          let fullText = "";
+          const sources = [];
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split("\n");
+            buf = lines.pop() || "";
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const jsonStr = trimmed.slice(5).trim();
+              if (!jsonStr || jsonStr === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(jsonStr);
+                const cand = parsed?.candidates?.[0];
+                const chunkText = (cand?.content?.parts || []).map(p => p.text || "").join("");
+                if (chunkText) {
+                  fullText += chunkText;
+                  if (onDelta) onDelta(fullText, sources);
+                }
+                for (const ch of (cand?.groundingMetadata?.groundingChunks || [])) {
+                  if (ch?.web?.uri && !sources.some(s => s.url === ch.web.uri)) {
+                    sources.push({ title: ch.web.title || ch.web.domain || "Source", url: ch.web.uri });
+                  }
+                }
+              } catch (_) {}
+            }
+          }
+          if (fullText.trim()) {
+            if (!useSearch) preferredFastModel = model;
+            return { text: fullText.trim(), sources, model, usedSearch: useSearch };
+          }
+        } catch (err) {
+          if (err instanceof ProxyHttpError) {
+            if (err.needsGoogleAuth || err.isCorsOrNetwork || err.status === 401 || err.status === 403) throw err;
+            if (err.status === 404) { unavailableModels.add(model); continue; }
+            if (err.status === 400) continue;
+          }
+          break;
+        }
+      }
+      return null;
+    }
+
     async function fetchLiveWebSnippets(query) {
       const cleanQ = String(query || "").trim();
       if (!cleanQ) return { contextText: "", sources: [] };
@@ -965,25 +1031,25 @@
       const lines = [];
 
       const gNewsUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(cleanQ)}&hl=fr&gl=BF&ceid=BF:fr`;
-      const wikiUrl = `https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&srlimit=3&format=json&origin=*`;
+      const wikiUrl = `https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&srlimit=2&format=json&origin=*`;
       const withTimeout = (p, ms) => Promise.race([p, new Promise(res => setTimeout(() => res(null), ms))]);
 
       const [newsRes, wikiRes] = await Promise.all([
         withTimeout(
           fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(gNewsUrl)}`)
             .then(r => r.ok ? r.json() : null).catch(() => null),
-          4200
+          1600
         ),
         withTimeout(
           fetch(wikiUrl).then(r => r.ok ? r.json() : null).catch(() => null),
-          3500
+          1400
         )
       ]);
 
       if (newsRes?.status === "ok" && Array.isArray(newsRes.items)) {
-        for (const it of newsRes.items.slice(0, 5)) {
+        for (const it of newsRes.items.slice(0, 4)) {
           const title = String(it.title || "").trim();
-          const desc = String(it.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+          const desc = String(it.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
           const dt = String(it.pubDate || "").slice(0, 16);
           if (title) {
             lines.push(`- [Actualité ${dt}] ${title}${desc ? " : " + desc : ""}`);
@@ -1008,7 +1074,7 @@
       }
 
       if (Array.isArray(state.news) && state.news.length && /burkina|ouaga|bobo|aib|rtb|actualit|nouvell/i.test(cleanQ)) {
-        for (const n of state.news.slice(0, 4)) {
+        for (const n of state.news.slice(0, 3)) {
           lines.push(`- [${n.source} ${String(n.date || "").slice(0, 10)}] ${n.title}`);
           if (n.link && !sources.some(s => s.url === n.link)) sources.push({ title: `${n.source} : ${n.title.slice(0, 36)}`, url: n.link });
         }
@@ -1032,27 +1098,37 @@
       });
     }
 
+    function isLiveQueryText(text) {
+      return /actualit|nouvell|aujourd|hier|demain|2026|2025|météo|meteo|temps|score|match|résultat|resultat|gagn|président|president|ministre|gouvernement|prix|fcfa|euro|dollar|burkina|ouaga|bobo|aib|rtb|qui est|dernier|récent|recent|direct|live|combien|cours|cherche|internet|web/i.test(text || "");
+    }
+
+    function isSmallTalk(text) {
+      return /^(bonjour|salut|bonsoir|coucou|merci|ok|d'accord|ça va|comment tu vas|tu vas bien)[!?. ]*$/i.test(String(text || "").trim());
+    }
+
     async function askSamSmart({
       userText,
       contents,
       systemBase = "",
       useSearch = true,
       temperature = 0.45,
-      maxTokens = 750,
-      minimizeThinking = false,
-      timeoutMs = 19000
+      maxTokens = 700,
+      stream = false,
+      onDelta = null,
+      timeoutMs = 13000
     }) {
       const todayStr = new Date().toLocaleDateString("fr-FR", {
         weekday: "long", day: "numeric", month: "long", year: "numeric"
       });
       const baseSys = (systemBase ? systemBase + "\n" : "") +
         `Date actuelle : ${todayStr}. Tu es SAM AI, l'assistant intelligent du Burkina Faso (Français, Mooré, Dioula, Haoussa et Actualités). ` +
-        `Réponds de façon claire, utile et directe sans jamais rien inventer. Si une information récente manque, dis-le honnêtement.`;
+        `Réponds de façon claire, rapide et directe sans jamais rien inventer.`;
 
-      const isLiveQuery = useSearch && /actualit|nouvell|aujourd|hier|demain|2026|2025|météo|meteo|temps|score|match|résultat|resultat|gagn|président|president|ministre|gouvernement|prix|fcfa|euro|dollar|burkina|ouaga|bobo|aib|rtb|qui est|dernier|récent|recent|direct|live|combien|cours/i.test(userText || "");
+      const wantSearch = Boolean(useSearch && !isSmallTalk(userText));
+      const liveQuery = Boolean(wantSearch && isLiveQueryText(userText));
 
       let livePack = { contextText: "", sources: [] };
-      if (isLiveQuery) {
+      if (liveQuery) {
         livePack = await fetchLiveWebSnippets(userText);
       }
 
@@ -1060,33 +1136,27 @@
         ? injectContextIntoLastTurn(contents, `[Résultats web en direct du ${todayStr}]\n${livePack.contextText}`)
         : contents;
 
-      let res = await callProxyGemini({
-        contents: finalContents,
-        system: baseSys,
-        useSearch,
-        temperature,
-        maxTokens,
-        minimizeThinking,
-        timeoutMs
-      });
-
-      if (useSearch && !isLiveQuery && userText && (!res.usedSearch || !res.sources.length)) {
-        const backup = await fetchLiveWebSnippets(userText);
-        if (backup.contextText) {
-          livePack = backup;
-          if (!res.usedSearch) {
-            const enriched = injectContextIntoLastTurn(contents, `[Résultats web en direct du ${todayStr}]\n${backup.contextText}`);
-            res = await callProxyGemini({
-              contents: enriched,
-              system: baseSys,
-              useSearch: false,
-              temperature,
-              maxTokens,
-              minimizeThinking,
-              timeoutMs
-            });
-          }
-        }
+      let res = null;
+      if (stream && onDelta) {
+        res = await callProxyGeminiStream({
+          contents: finalContents,
+          system: baseSys,
+          useSearch: wantSearch,
+          temperature,
+          maxTokens,
+          onDelta
+        });
+      }
+      if (!res) {
+        res = await callProxyGemini({
+          contents: finalContents,
+          system: baseSys,
+          useSearch: wantSearch,
+          temperature,
+          maxTokens,
+          minimizeThinking: true,
+          timeoutMs
+        });
       }
 
       const mergedSources = [...(res.sources || [])];
@@ -1628,7 +1698,7 @@
     };
     $("btnClearTrHist").onclick = () => { store.sam_tr_hist = []; persist("sam_tr_hist"); };
 
-    // ==================== CHAT SAM AI ====================
+    // ==================== CHAT SAM AI (STREAMING RAPIDE) ====================
     function renderChat() {
       const box = $("chatMsgs");
       if (!state.history.length && !state.chatBusy) {
@@ -1647,7 +1717,7 @@
       }).join("");
 
       if (state.chatBusy) {
-        html += `<div class="msg ai">${state.webSearch ? "🌐 Recherche web et réponse en cours…" : "✨ SAM AI réfléchit…"}</div>`;
+        html += `<div class="msg ai" id="chatStreamingBubble">${state.chatStreamText ? esc(state.chatStreamText) : (state.webSearch ? "🌐 Recherche…" : "✨ …")}</div>`;
       }
       box.innerHTML = html;
       box.querySelectorAll("[data-chat-auth]").forEach(btn => {
@@ -1692,10 +1762,11 @@
       state.history.push({ role: "user", text: txt });
       saveHistory();
       state.chatBusy = true;
+      state.chatStreamText = "";
       renderChat();
       try {
         const contents = state.history
-          .slice(-8)
+          .slice(-6)
           .filter(m => !m.authRequired && !String(m.text || "").startsWith("❌"))
           .map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] }));
         const res = await askSamSmart({
@@ -1703,7 +1774,16 @@
           contents: contents.length ? contents : [{ role: "user", parts: [{ text: txt }] }],
           useSearch: state.webSearch,
           temperature: 0.45,
-          maxTokens: 850
+          maxTokens: 750,
+          stream: true,
+          onDelta: (partial) => {
+            state.chatStreamText = partial;
+            const bubble = $("chatStreamingBubble");
+            if (bubble) {
+              bubble.textContent = partial;
+              $("chatMsgs").scrollTop = $("chatMsgs").scrollHeight;
+            }
+          }
         });
         state.history.push({ role: "ai", text: res.text, sources: res.sources || [] });
         saveHistory();
@@ -1717,13 +1797,35 @@
         saveHistory();
       } finally {
         state.chatBusy = false;
+        state.chatStreamText = "";
         renderChat();
       }
     }
     $("btnSendChat").onclick = sendChatMessage;
     $("chatInput").onkeydown = (e) => { if (e.key === "Enter") sendChatMessage(); };
 
-    // ==================== APPEL VIDÉO & VOCAL (SIMLI + SARA + GEMINI TTS) ====================
+    // ==================== APPEL VIDÉO & VOCAL (SANS BRUIT, DÉTECTION FINE, CONNEXION RAPIDE) ====================
+    const VAD_WORKLET_CODE = `
+      class SamVadProcessor extends AudioWorkletProcessor {
+        constructor() { super(); this._acc = new Float32Array(1024); this._pos = 0; }
+        process(inputs) {
+          const ch = inputs[0] && inputs[0][0];
+          if (!ch || !ch.length) return true;
+          for (let i = 0; i < ch.length; i++) {
+            this._acc[this._pos++] = ch[i];
+            if (this._pos >= 1024) {
+              let sum = 0;
+              for (let j = 0; j < 1024; j++) sum += this._acc[j] * this._acc[j];
+              this.port.postMessage({ rms: Math.sqrt(sum / 1024), pcm: this._acc.slice() });
+              this._pos = 0;
+            }
+          }
+          return true;
+        }
+      }
+      registerProcessor('sam-vad-proc', SamVadProcessor);
+    `;
+
     const callState = {
       active: false,
       videoMode: true,
@@ -1738,15 +1840,19 @@
       audioCtx: null,
       outCtx: null,
       currentAudioSrc: null,
-      scriptNode: null,
+      workletNode: null,
+      mediaRec: null,
+      mediaRecChunks: [],
       vadRaf: 0,
       silenceTimer: 0,
       speechActive: false,
+      activeFrames: 0,
+      preRoll: [],
       pcmChunks: [],
       sr: null,
       liveTranscript: "",
       finalTranscript: "",
-      ambientFloor: 0.015,
+      ambientFloor: 0.0035,
       history: []
     };
 
@@ -1758,6 +1864,11 @@
       streamReady: false,
       connectTimer: 0
     };
+
+    function setMicTracksEnabled(on) {
+      const enabled = Boolean(on && callState.active && !callState.muted);
+      callState.micStream?.getAudioTracks().forEach(t => { t.enabled = enabled; });
+    }
 
     function unlockAudioOnTap() {
       try {
@@ -1852,13 +1963,11 @@
                 }
               })
             },
-            13000
+            4800
           );
           const parts = data?.candidates?.[0]?.content?.parts || [];
           const audioPart = parts.find(p => p?.inlineData?.data);
-          if (audioPart?.inlineData?.data) {
-            return audioPart.inlineData.data;
-          }
+          if (audioPart?.inlineData?.data) return audioPart.inlineData.data;
         } catch (err) {
           if (err instanceof ProxyHttpError && (err.needsGoogleAuth || err.status === 401)) throw err;
         }
@@ -1906,16 +2015,19 @@
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(toSpokenPhonetics(text, "Français"));
           u.lang = "fr-FR";
-          u.rate = 1.03;
+          u.rate = 1.05;
           const voices = window.speechSynthesis.getVoices();
           const fr = voices.find(v => v.lang.toLowerCase().startsWith("fr"));
           if (fr) u.voice = fr;
           let started = false;
+          let finished = false;
+          const done = () => { if (!finished) { finished = true; resolve(); } };
           const markBegin = () => { if (!started) { started = true; onBegin(); } };
           u.onstart = markBegin;
-          u.onend = () => resolve();
-          u.onerror = () => { markBegin(); resolve(); };
-          setTimeout(() => { markBegin(); }, 350);
+          u.onend = done;
+          u.onerror = () => { markBegin(); done(); };
+          setTimeout(markBegin, 250);
+          setTimeout(done, Math.min(9000, Math.max(2500, text.length * 75)));
           window.speechSynthesis.speak(u);
         } catch (_) {
           onBegin();
@@ -1924,9 +2036,11 @@
       });
     }
 
-    async function speakCallReplySynced(text, token) {
+    async function speakCallReplySynced(text, token, instantNative = false) {
       if (!callState.active || token !== callState.turnSeq) return;
       callState.aiSpeaking = true;
+      setMicTracksEnabled(false);
+
       let began = false;
       const onBegin = () => {
         if (began || !callState.active || token !== callState.turnSeq) return;
@@ -1936,11 +2050,17 @@
       };
 
       try {
+        if (instantNative) {
+          await speakNativeAsync(text, token, onBegin);
+          return;
+        }
         const b64 = await callProxyGeminiTts(text);
         if (!callState.active || token !== callState.turnSeq) return;
         if (b64) {
           const pcm24 = base64ToInt16(b64);
           if (callState.videoMode && simliState.streamReady && simliState.dc?.readyState === "open") {
+            const vid = $("simliVideo");
+            if (vid) vid.muted = false;
             const pcm16 = resample24kTo16k(pcm24);
             const bytes = new Uint8Array(pcm16.buffer);
             const CHUNK = 3200;
@@ -1948,9 +2068,10 @@
             for (let off = 0; off < bytes.length; off += CHUNK) {
               if (!callState.active || token !== callState.turnSeq || simliState.dc?.readyState !== "open") break;
               simliState.dc.send(bytes.slice(off, Math.min(bytes.length, off + CHUNK)));
-              await new Promise(r => setTimeout(r, 95));
+              await new Promise(r => setTimeout(r, 92));
             }
-            await new Promise(r => setTimeout(r, 250));
+            await new Promise(r => setTimeout(r, 220));
+            if (vid) vid.muted = true;
           } else {
             const ok = await playPcm24k(pcm24, token, onBegin);
             if (!ok && callState.active && token === callState.turnSeq) {
@@ -1965,12 +2086,24 @@
           await speakNativeAsync(text, token, onBegin);
         }
       } finally {
+        if ($("simliVideo")) $("simliVideo").muted = true;
         if (!began && callState.active && token === callState.turnSeq) {
           $("callCap").textContent = text;
         }
         $("saraRing").classList.remove("speaking");
         callState.aiSpeaking = false;
-        callState.cooldownUntil = Date.now() + 450;
+        callState.finalTranscript = "";
+        callState.liveTranscript = "";
+        callState.pcmChunks = [];
+        callState.preRoll = [];
+        callState.speechActive = false;
+        callState.cooldownUntil = Date.now() + 300;
+        setTimeout(() => {
+          if (callState.active && !callState.aiSpeaking && !callState.busy) {
+            setMicTracksEnabled(true);
+            $("callStatusText").textContent = callState.videoMode ? "En écoute…" : "Vocal • En écoute";
+          }
+        }, 280);
       }
     }
 
@@ -1984,14 +2117,17 @@
       simliState.pc = null;
       simliState.connected = false;
       simliState.streamReady = false;
-      if ($("simliVideo")) $("simliVideo").srcObject = null;
+      if ($("simliVideo")) {
+        $("simliVideo").muted = true;
+        $("simliVideo").srcObject = null;
+      }
       $("saraFallbackWrap")?.classList.remove("hidden");
     }
 
     async function startSimliSession() {
       closeSimliSession();
-      $("simliBadge").textContent = "Connexion vidéo…";
-      $("simliFallbackSub").textContent = "Connexion à l’avatar Sara…";
+      $("simliBadge").textContent = "Connexion…";
+      $("simliFallbackSub").textContent = "Connexion vidéo en cours…";
       try {
         const [tokData, iceData] = await Promise.all([
           fetchViaProxy("/simli/token", {
@@ -2003,8 +2139,8 @@
               maxSessionLength: 1800,
               maxIdleTime: 300
             })
-          }, 10000),
-          fetchViaProxy("/simli/ice", { method: "GET" }, 8000).catch(() => null)
+          }, 7000),
+          fetchViaProxy("/simli/ice", { method: "GET" }, 5000).catch(() => null)
         ]);
 
         const sessionToken = tokData?.session_token || tokData?.token;
@@ -2029,7 +2165,7 @@
           const vid = $("simliVideo");
           if (vid.srcObject !== stream) {
             vid.srcObject = stream;
-            vid.muted = false;
+            vid.muted = true;
             vid.play().catch(() => {});
             const markReady = () => {
               simliState.streamReady = true;
@@ -2057,17 +2193,21 @@
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
         await new Promise(res => {
-          if (pc.iceGatheringState === "complete") { res(); return; }
-          const done = () => { if (pc.iceGatheringState === "complete") res(); };
-          pc.onicegatheringstatechange = done;
-          setTimeout(res, 1500);
+          let settled = false;
+          const finish = () => { if (!settled) { settled = true; res(); } };
+          if (pc.iceGatheringState === "complete") { finish(); return; }
+          pc.onicecandidate = (e) => {
+            if (!e.candidate) finish();
+            else setTimeout(finish, 420);
+          };
+          setTimeout(finish, 650);
         });
 
         await new Promise((res, rej) => {
           if (ws.readyState === WebSocket.OPEN) { res(); return; }
           ws.onopen = () => res();
           ws.onerror = () => rej(new Error("WS failed"));
-          setTimeout(() => rej(new Error("WS timeout")), 6000);
+          setTimeout(() => rej(new Error("WS timeout")), 4500);
         });
 
         if (callState.active && pc.localDescription) {
@@ -2077,13 +2217,13 @@
         simliState.connectTimer = setTimeout(() => {
           if (callState.active && !simliState.streamReady) {
             $("simliBadge").textContent = "🟡 Sara Audio";
-            $("simliFallbackSub").textContent = "Mode vocal rapide actif";
+            $("simliFallbackSub").textContent = "Sara prête en mode rapide";
           }
-        }, 8500);
+        }, 5000);
       } catch (_) {
         if (callState.active) {
           $("simliBadge").textContent = "🟡 Sara Audio";
-          $("simliFallbackSub").textContent = "Sara vous écoute en mode vocal";
+          $("simliFallbackSub").textContent = "Sara prête en mode vocal";
         }
       }
     }
@@ -2092,31 +2232,32 @@
       try {
         const v = $("callLocalVideo");
         if (!callState.videoMode || !callState.hasCam || !v || v.readyState < 2) return null;
-        const w = 256;
-        const h = Math.max(144, Math.round((v.videoHeight / Math.max(1, v.videoWidth)) * w));
+        const w = 224;
+        const h = Math.max(126, Math.round((v.videoHeight / Math.max(1, v.videoWidth)) * w));
         const c = document.createElement("canvas");
         c.width = w; c.height = h;
         const ctx = c.getContext("2d");
         ctx.drawImage(v, 0, 0, w, h);
-        const dataUrl = c.toDataURL("image/jpeg", 0.55);
+        const dataUrl = c.toDataURL("image/jpeg", 0.5);
         return dataUrl.split(",")[1] || null;
       } catch (_) {
         return null;
       }
     }
 
-    async function handleCallTurn(userText, audioWavB64 = "") {
+    async function handleCallTurn(userText, audioPayload = null) {
       if (!callState.active) return;
       const cleanText = String(userText || "").trim();
-      if (!cleanText && !audioWavB64) return;
+      if (!cleanText && !audioPayload) return;
       if (callState.busy) return;
 
       callState.busy = true;
+      setMicTracksEnabled(false);
       const mySeq = ++callState.turnSeq;
       try { window.speechSynthesis?.cancel(); } catch (_) {}
       try { callState.currentAudioSrc?.stop(); } catch (_) {}
       $("callAuthPrompt").style.display = "none";
-      $("callUserSub").textContent = cleanText ? `Vous : ${cleanText}` : "Vous : 🎙️ (message vocal)";
+      $("callUserSub").textContent = cleanText ? `Vous : ${cleanText}` : "Vous : 🎙️ (envoi audio…)";
       $("callStatusText").textContent = "Sara réfléchit…";
 
       try {
@@ -2125,38 +2266,38 @@
         if (camB64) {
           parts.push({ inlineData: { mimeType: "image/jpeg", data: camB64 } });
         }
-        if (audioWavB64 && !cleanText) {
-          parts.push({ inlineData: { mimeType: "audio/wav", data: audioWavB64 } });
-          parts.push({ text: "Écoute attentivement ce que l'utilisateur vient de dire en français (ou mooré/dioula) et réponds naturellement en 1 à 3 phrases courtes." });
+        if (audioPayload && !cleanText) {
+          parts.push({ inlineData: { mimeType: audioPayload.mimeType, data: audioPayload.data } });
+          parts.push({ text: "Écoute attentivement la voix de l'utilisateur (français, mooré ou dioula) et réponds naturellement en 1 à 2 phrases courtes." });
         } else {
           parts.push({ text: cleanText });
         }
 
-        const hist = callState.history.slice(-6).map(h => ({ role: h.role, parts: [{ text: h.text }] }));
+        const hist = callState.history.slice(-4).map(h => ({ role: h.role, parts: [{ text: h.text }] }));
         hist.push({ role: "user", parts });
 
-        const sys = `Tu es Sara, l'assistante vocale et vidéo chaleureuse de SAM AI (Burkina Faso). ` +
-          `Tu parles français naturellement en 1 à 3 phrases courtes adaptées à la conversation orale. ` +
-          `${callState.videoMode && callState.hasCam ? "La caméra de l'utilisateur est active : si on te demande si tu vois quelque chose, décris brièvement ce que montre l'image." : ""} ` +
-          `Pour les questions d'actualité ou faits récents, utilise les résultats web sans rien inventer.`;
+        const sys = `Tu es Sara, l'assistante vocale et vidéo de SAM AI (Burkina Faso). ` +
+          `Réponds en français en 1 à 2 phrases courtes et naturelles. ` +
+          `${callState.videoMode && callState.hasCam ? "Si l'utilisateur demande ce que tu vois, décris brièvement l'image de la caméra." : ""} ` +
+          `Pour les questions d'actualité, utilise uniquement les faits vérifiés.`;
 
+        const wantSearch = Boolean(cleanText && isLiveQueryText(cleanText));
         const res = await askSamSmart({
           userText: cleanText,
           contents: hist,
           systemBase: sys,
-          useSearch: true,
-          temperature: 0.5,
-          maxTokens: 280,
-          minimizeThinking: true,
-          timeoutMs: 16000
+          useSearch: wantSearch,
+          temperature: 0.45,
+          maxTokens: 200,
+          timeoutMs: 11000
         });
 
         if (!callState.active || mySeq !== callState.turnSeq) return;
         if (cleanText) callState.history.push({ role: "user", text: cleanText });
         callState.history.push({ role: "model", text: res.text });
 
-        $("callStatusText").textContent = callState.videoMode ? "Sara vous parle…" : "Appel vocal actif";
-        await speakCallReplySynced(res.text, mySeq);
+        $("callStatusText").textContent = callState.videoMode ? "Sara vous parle…" : "Vocal • Sara parle";
+        await speakCallReplySynced(res.text, mySeq, false);
       } catch (err) {
         if (!callState.active || mySeq !== callState.turnSeq) return;
         const msg = err?.message || "Erreur pendant l’appel.";
@@ -2170,9 +2311,11 @@
             else alert(g.error);
           };
         }
+        setMicTracksEnabled(true);
       } finally {
-        if (callState.active) {
-          $("callStatusText").textContent = callState.videoMode ? "Appel vidéo en cours" : "Appel vocal en cours";
+        if (callState.active && !callState.aiSpeaking) {
+          $("callStatusText").textContent = callState.videoMode ? "En écoute…" : "Vocal • En écoute";
+          setMicTracksEnabled(true);
         }
         callState.busy = false;
       }
@@ -2186,72 +2329,139 @@
       callState.finalTranscript = "";
       callState.liveTranscript = "";
       callState.speechActive = false;
+      callState.activeFrames = 0;
 
       if (callState.busy || callState.aiSpeaking || callState.muted || !callState.active) return;
+
       if (text.length >= 2) {
-        handleCallTurn(text, "");
-      } else if (chunks.length >= 6) {
+        handleCallTurn(text, null);
+        return;
+      }
+
+      if (chunks.length >= 5) {
         const wavB64 = encodeWavBase64(chunks, srRate);
-        if (wavB64) handleCallTurn("", wavB64);
+        if (wavB64) handleCallTurn("", { mimeType: "audio/wav", data: wavB64 });
+        return;
+      }
+
+      if (callState.mediaRec && callState.mediaRec.state === "recording") {
+        try {
+          const rec = callState.mediaRec;
+          rec.onstop = async () => {
+            const blob = new Blob(callState.mediaRecChunks.splice(0), { type: rec.mimeType || "audio/mp4" });
+            if (blob.size < 1800) return;
+            const buf = await blob.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            let bin = "";
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+              bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            }
+            handleCallTurn("", { mimeType: (rec.mimeType || "audio/mp4").split(";")[0], data: btoa(bin) });
+          };
+          rec.stop();
+        } catch (_) {}
       }
     }
 
-    function startMicAndVad() {
+    function onVadFrame(rms, pcmFrame) {
+      if (!callState.active || callState.muted || callState.aiSpeaking || callState.busy || Date.now() < callState.cooldownUntil) {
+        return;
+      }
+      if (pcmFrame) {
+        callState.preRoll.push(pcmFrame);
+        if (callState.preRoll.length > 18) callState.preRoll.shift();
+      }
+
+      if (!callState.speechActive) {
+        callState.ambientFloor = callState.ambientFloor * 0.94 + Math.min(rms, 0.02) * 0.06;
+      }
+      const onsetThresh = Math.max(0.0055, callState.ambientFloor * 1.75);
+      const sustainThresh = Math.max(0.0038, callState.ambientFloor * 1.3);
+
+      if (rms > (callState.speechActive ? sustainThresh : onsetThresh)) {
+        callState.activeFrames++;
+        if (!callState.speechActive && (callState.activeFrames >= 2 || rms > onsetThresh * 1.35)) {
+          callState.speechActive = true;
+          callState.pcmChunks = [...callState.preRoll];
+          if (!callState.liveTranscript && !callState.finalTranscript) {
+            $("callUserSub").textContent = "🎙️ Voix détectée…";
+          }
+          $("callStatusText").textContent = "Je vous écoute…";
+        } else if (callState.speechActive && pcmFrame) {
+          callState.pcmChunks.push(pcmFrame);
+          if (callState.pcmChunks.length > 90) callState.pcmChunks.shift();
+        }
+        clearTimeout(callState.silenceTimer);
+        callState.silenceTimer = setTimeout(commitSpokenTurn, 680);
+      } else {
+        callState.activeFrames = 0;
+        if (callState.speechActive && pcmFrame) {
+          callState.pcmChunks.push(pcmFrame);
+        }
+      }
+    }
+
+    async function startMicAndVad() {
       if (!callState.micStream) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
         const ctx = new AC();
         callState.audioCtx = ctx;
         const src = ctx.createMediaStreamSource(callState.micStream);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 1024;
-        const zeroGain = ctx.createGain();
-        zeroGain.gain.value = 0;
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 110;
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 3600;
+        src.connect(hp);
+        hp.connect(lp);
 
-        const proc = ctx.createScriptProcessor(4096, 1, 1);
-        callState.scriptNode = proc;
-        proc.onaudioprocess = (e) => {
-          if (!callState.active || callState.muted || callState.aiSpeaking || callState.busy || Date.now() < callState.cooldownUntil) return;
-          if (callState.speechActive) {
-            const ch = e.inputBuffer.getChannelData(0);
-            callState.pcmChunks.push(new Float32Array(ch));
-            if (callState.pcmChunks.length > 60) callState.pcmChunks.shift();
-          }
-        };
+        let workletReady = false;
+        if (ctx.audioWorklet) {
+          try {
+            const blob = new Blob([VAD_WORKLET_CODE], { type: "application/javascript" });
+            const url = URL.createObjectURL(blob);
+            await ctx.audioWorklet.addModule(url);
+            URL.revokeObjectURL(url);
+            if (!callState.active) return;
+            const node = new AudioWorkletNode(ctx, "sam-vad-proc", { numberOfInputs: 1, numberOfOutputs: 0 });
+            node.port.onmessage = (e) => {
+              onVadFrame(e.data.rms, e.data.pcm);
+            };
+            lp.connect(node);
+            callState.workletNode = node;
+            workletReady = true;
+          } catch (_) {}
+        }
 
-        src.connect(analyser);
-        analyser.connect(proc);
-        proc.connect(zeroGain);
-        zeroGain.connect(ctx.destination);
-
-        const timeData = new Uint8Array(analyser.fftSize);
-        const tick = () => {
-          if (!callState.active) return;
-          if (!callState.muted && !callState.aiSpeaking && !callState.busy && Date.now() >= callState.cooldownUntil) {
-            analyser.getByteTimeDomainData(timeData);
+        if (!workletReady) {
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 1024;
+          lp.connect(analyser);
+          const timeData = new Float32Array(analyser.fftSize);
+          const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(t => window.MediaRecorder?.isTypeSupported?.(t)) || "";
+          const tick = () => {
+            if (!callState.active) return;
+            analyser.getFloatTimeDomainData(timeData);
             let sum = 0;
-            for (let i = 0; i < timeData.length; i++) {
-              const v = (timeData[i] - 128) / 128;
-              sum += v * v;
-            }
+            for (let i = 0; i < timeData.length; i++) sum += timeData[i] * timeData[i];
             const rms = Math.sqrt(sum / timeData.length);
-            if (!callState.speechActive) {
-              callState.ambientFloor = callState.ambientFloor * 0.96 + Math.min(rms, 0.04) * 0.04;
+            const prevSpeech = callState.speechActive;
+            onVadFrame(rms, null);
+            if (!prevSpeech && callState.speechActive && window.MediaRecorder && !callState.mediaRec) {
+              try {
+                const rec = mime ? new MediaRecorder(callState.micStream, { mimeType: mime }) : new MediaRecorder(callState.micStream);
+                callState.mediaRecChunks = [];
+                rec.ondataavailable = (ev) => { if (ev.data?.size) callState.mediaRecChunks.push(ev.data); };
+                rec.start(250);
+                callState.mediaRec = rec;
+              } catch (_) {}
             }
-            const thresh = Math.max(0.024, callState.ambientFloor * 2.2);
-            if (rms > thresh) {
-              if (!callState.speechActive) {
-                callState.speechActive = true;
-                callState.pcmChunks = [];
-                $("callStatusText").textContent = "Je vous écoute…";
-              }
-              clearTimeout(callState.silenceTimer);
-              callState.silenceTimer = setTimeout(commitSpokenTurn, 850);
-            }
-          }
+            callState.vadRaf = requestAnimationFrame(tick);
+          };
           callState.vadRaf = requestAnimationFrame(tick);
-        };
-        callState.vadRaf = requestAnimationFrame(tick);
+        }
       }
 
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2278,12 +2488,12 @@
               callState.speechActive = true;
               $("callUserSub").textContent = `Vous : ${combined}`;
               clearTimeout(callState.silenceTimer);
-              callState.silenceTimer = setTimeout(commitSpokenTurn, 950);
+              callState.silenceTimer = setTimeout(commitSpokenTurn, 650);
             }
           };
           r.onend = () => {
             if (callState.active && callState.sr === r) {
-              setTimeout(() => { if (callState.active) startSr(); }, 250);
+              setTimeout(() => { if (callState.active) startSr(); }, 200);
             }
           };
           r.onerror = () => {};
@@ -2305,6 +2515,8 @@
       callState.finalTranscript = "";
       callState.liveTranscript = "";
       callState.pcmChunks = [];
+      callState.preRoll = [];
+      callState.ambientFloor = 0.0035;
 
       const overlay = $("callOverlay");
       overlay.classList.add("open");
@@ -2315,49 +2527,58 @@
       $("btnCallMute").classList.remove("active");
       $("callAuthPrompt").style.display = "none";
       $("callUserSub").textContent = "";
-      $("callStatusText").textContent = video ? "Appel vidéo en cours" : "Appel vocal en cours";
-      $("simliBadge").textContent = video ? "Connexion vidéo…" : "📞 Vocal";
-      $("simliFallbackSub").textContent = video ? "Connexion à l’avatar Sara…" : "Appel vocal en direct • SAM AI";
+      $("callStatusText").textContent = video ? "Connexion vidéo…" : "Connexion vocale…";
+      $("simliBadge").textContent = video ? "Connexion…" : "📞 Vocal";
+      $("simliFallbackSub").textContent = video ? "Connexion vidéo…" : "Appel vocal en direct • SAM AI";
       $("callCap").textContent = video
         ? "🎙️ Parlez en français, Sara vous écoute et vous voit…"
         : "🎙️ Appel vocal actif — parlez en français à SAM AI…";
 
+      if (video) startSimliSession();
+
+      const greetSeq = ++callState.turnSeq;
+      speakCallReplySynced(
+        video ? "Bonjour ! Je suis Sara. Comment puis-je vous aider ?" : "Bonjour ! Je vous écoute.",
+        greetSeq,
+        true
+      );
+
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-          video: video ? { facingMode: state.camFacing, width: { ideal: 640 }, height: { ideal: 480 } } : false
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            channelCount: 1
+          },
+          video: video ? { facingMode: state.camFacing, width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 } } : false
         });
         if (!callState.active) { stream.getTracks().forEach(t => t.stop()); return; }
         callState.micStream = new MediaStream(stream.getAudioTracks());
+        if (callState.aiSpeaking) setMicTracksEnabled(false);
         if (video && stream.getVideoTracks().length) {
           callState.camStream = new MediaStream(stream.getVideoTracks());
           callState.hasCam = true;
           $("callLocalVideo").srcObject = callState.camStream;
         }
-        startMicAndVad();
+        await startMicAndVad();
       } catch (_) {
         if (video) {
           try {
             const audioOnly = await navigator.mediaDevices.getUserMedia({
-              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
             });
             if (!callState.active) { audioOnly.getTracks().forEach(t => t.stop()); return; }
             callState.micStream = audioOnly;
-            startMicAndVad();
+            if (callState.aiSpeaking) setMicTracksEnabled(false);
+            await startMicAndVad();
           } catch (_) {
-            $("callCap").textContent = "🎙️ Micro indisponible. Utilisez le clavier ⌨️ pour écrire à Sara.";
+            $("callCap").textContent = "🎙️ Micro indisponible. Utilisez le clavier ⌨️.";
           }
         } else {
-          $("callCap").textContent = "🎙️ Micro indisponible. Utilisez le clavier ⌨️ pour parler à Sara.";
+          $("callCap").textContent = "🎙️ Micro indisponible. Utilisez le clavier ⌨️.";
         }
       }
-
-      if (video) startSimliSession();
-      const greetSeq = ++callState.turnSeq;
-      speakCallReplySynced(
-        video ? "Bonjour ! Je suis Sara. Comment puis-je vous aider aujourd’hui ?" : "Bonjour ! Je vous écoute, comment puis-je vous aider ?",
-        greetSeq
-      );
     }
 
     function stopCall() {
@@ -2369,7 +2590,10 @@
       try { callState.currentAudioSrc?.stop(); } catch (_) {}
       try { callState.sr?.stop(); } catch (_) {}
       callState.sr = null;
-      try { callState.scriptNode?.disconnect(); } catch (_) {}
+      try { if (callState.mediaRec?.state === "recording") callState.mediaRec.stop(); } catch (_) {}
+      callState.mediaRec = null;
+      try { callState.workletNode?.disconnect(); } catch (_) {}
+      callState.workletNode = null;
       try { callState.audioCtx?.close(); } catch (_) {}
       callState.audioCtx = null;
       try { callState.micStream?.getTracks().forEach(t => t.stop()); } catch (_) {}
@@ -2391,7 +2615,7 @@
       callState.muted = !callState.muted;
       $("btnCallMute").textContent = callState.muted ? "🔇" : "🎙️";
       $("btnCallMute").classList.toggle("active", callState.muted);
-      callState.micStream?.getAudioTracks().forEach(t => { t.enabled = !callState.muted; });
+      setMicTracksEnabled(!callState.muted && !callState.aiSpeaking && !callState.busy);
     };
     $("btnCallDoneTalking").onclick = () => {
       clearTimeout(callState.silenceTimer);
@@ -2405,7 +2629,7 @@
       const txt = $("callTextInput").value.trim();
       if (!txt) return;
       $("callTextInput").value = "";
-      handleCallTurn(txt, "");
+      handleCallTurn(txt, null);
     };
     $("callTextInput").onkeydown = (e) => { if (e.key === "Enter") $("btnCallTextSend").click(); };
     $("btnSwitchCam").onclick = async () => {
@@ -2414,7 +2638,7 @@
       try {
         callState.camStream?.getTracks().forEach(t => t.stop());
         const ns = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: state.camFacing, width: { ideal: 640 }, height: { ideal: 480 } }
+          video: { facingMode: state.camFacing, width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 } }
         });
         callState.camStream = ns;
         callState.hasCam = true;
@@ -2435,7 +2659,7 @@
       const card = $("profileAuthCard");
       if (isGoogle) {
         card.innerHTML = `<div class="row" style="justify-content:space-between;"><div><div style="font-weight:900;">${esc(u.displayName || "Utilisateur")}</div><div class="muted">${esc(u.email)}</div></div><button class="btn btn-soft" id="btnSignOut" type="button">Déconnexion</button></div>`;
-        $("btnSignOut").onclick = async () => { await signOut(auth); anonTried = false; renderProfile(); };
+        $("btnSignOut").onclick = async () => { await signOut(auth); anonTried = false; cachedToken = null; renderProfile(); };
       } else {
         card.innerHTML = `<h3>Compte SAM AI</h3><button class="btn btn-google" id="btnGoogleSignIn" type="button" style="width:100%;">🔐 Se connecter avec Google</button>`;
         $("btnGoogleSignIn").onclick = async () => { const r = await signInWithGoogle(); if (!r.ok) alert(r.error); };
