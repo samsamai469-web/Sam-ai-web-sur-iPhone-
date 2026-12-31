@@ -364,6 +364,14 @@
     .call-text-bar input {
       flex: 1; border-radius: 999px; background: rgba(255,255,255,0.95); color: #131B2E; min-height: 46px;
     }
+    :root{--primary:#FF3B1D;--primary-dark:#FF3B1D;--bg:#F7F6F4;--border:#ECEAEB;--ink:#000}
+    .topbar{background:rgba(247,246,244,.94)}
+    .btn-video-top,.fab-chat,.brand-logo{background:#FF3B1D}
+    .btn-soft,.cat-pill{background:#ECEAEB}
+    .saved{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border)}
+    .people{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .people figure{margin:0;font-size:12.5px}
+    .people img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:14px}
   </style>
 </head>
 <body>
@@ -477,6 +485,7 @@
           <div class="row">
             <button class="btn btn-green" id="btnSpeakTr" type="button">🔊 Écouter</button>
             <button class="btn btn-soft" id="btnCopyTr" type="button">📋 Copier</button>
+            <button class="btn btn-soft" id="btnFavTr" type="button">☆ Favori</button>
             <span class="muted" id="trSourceTag" style="margin-left:auto;font-size:11.5px;font-weight:700;"></span>
           </div>
           <div id="trAuthBox" style="margin-top:10px;display:none;"></div>
@@ -488,6 +497,30 @@
     <section class="page" id="page-learn">
       <div class="chips" id="learnChips"></div>
       <div id="learnContainer"></div>
+      <details class="card"><summary><strong>Personnalités du Burkina Faso</strong></summary>
+        <div class="people">
+          <figure><img src="img_yennenga.jpg" alt="Yennenga" loading="lazy"><figcaption><strong>Yennenga</strong><br>Princesse, ancêtre des Mossé</figcaption></figure>
+          <figure><img src="img_naaba_oubri.jpg" alt="Naaba Oubri" loading="lazy"><figcaption><strong>Naaba Oubri</strong><br>Fondateur du royaume de Ouagadougou</figcaption></figure>
+          <figure><img src="img_moogho_naaba_baongo.jpg" alt="Moogho Naaba Baongo" loading="lazy"><figcaption><strong>Moogho Naaba Baongo</strong><br>Chef suprême des Mossé</figcaption></figure>
+          <figure><img src="img_maurice_yameogo.jpg" alt="Maurice Yaméogo" loading="lazy"><figcaption><strong>Maurice Yaméogo</strong><br>Président, 1960–1966</figcaption></figure>
+          <figure><img src="img_sangoule_lamizana.jpg" alt="Sangoulé Lamizana" loading="lazy"><figcaption><strong>Sangoulé Lamizana</strong><br>Chef de l’État, 1966–1980</figcaption></figure>
+          <figure><img src="img_saye_zerbo.jpg" alt="Saye Zerbo" loading="lazy"><figcaption><strong>Saye Zerbo</strong><br>Chef de l’État, 1980–1982</figcaption></figure>
+          <figure><img src="img_jean_baptiste_ouedraogo.jpg" alt="Jean-Baptiste Ouédraogo" loading="lazy"><figcaption><strong>Jean-Baptiste Ouédraogo</strong><br>Chef de l’État, 1982–1983</figcaption></figure>
+          <figure><img src="img_thomas_sankara.png" alt="Thomas Sankara" loading="lazy"><figcaption><strong>Thomas Sankara</strong><br>Président, 1983–1987</figcaption></figure>
+          <figure><img src="img_blaise_compaore.jpg" alt="Blaise Compaoré" loading="lazy"><figcaption><strong>Blaise Compaoré</strong><br>Président, 1987–2014</figcaption></figure>
+          <figure><img src="img_roch_marc_kabore.jpg" alt="Roch Marc Christian Kaboré" loading="lazy"><figcaption><strong>Roch Marc Christian Kaboré</strong><br>Président, 2015–2022</figcaption></figure>
+          <figure><img src="img_ibrahim_traore.jpg" alt="Ibrahim Traoré" loading="lazy"><figcaption><strong>Ibrahim Traoré</strong><br>Chef de l’État depuis 2022</figcaption></figure>
+          <figure><img src="img_philippe_zinda_kabore.jpg" alt="Philippe Zinda Kaboré" loading="lazy"><figcaption><strong>Philippe Zinda Kaboré</strong><br>Homme politique anticolonial</figcaption></figure>
+          <figure><img src="img_nazi_boni.jpg" alt="Nazi Boni" loading="lazy"><figcaption><strong>Nazi Boni</strong><br>Écrivain et homme politique</figcaption></figure>
+          <figure><img src="img_joseph_ki_zerbo.jpg" alt="Joseph Ki-Zerbo" loading="lazy"><figcaption><strong>Joseph Ki-Zerbo</strong><br>Historien</figcaption></figure>
+          <figure><img src="img_norbert_zongo.jpg" alt="Norbert Zongo" loading="lazy"><figcaption><strong>Norbert Zongo</strong><br>Journaliste</figcaption></figure>
+          <figure><img src="img_gaston_kabore.jpg" alt="Gaston Kaboré" loading="lazy"><figcaption><strong>Gaston Kaboré</strong><br>Cinéaste</figcaption></figure>
+          <figure><img src="img_idrissa_ouedraogo.jpg" alt="Idrissa Ouédraogo" loading="lazy"><figcaption><strong>Idrissa Ouédraogo</strong><br>Cinéaste</figcaption></figure>
+          <figure><img src="img_hugues_fabrice_zongo.jpg" alt="Hugues Fabrice Zongo" loading="lazy"><figcaption><strong>Hugues Fabrice Zongo</strong><br>Athlète du triple saut</figcaption></figure>
+          <figure><img src="img_jonathan_pitroipa.jpg" alt="Jonathan Pitroipa" loading="lazy"><figcaption><strong>Jonathan Pitroipa</strong><br>Footballeur</figcaption></figure>
+          <figure><img src="img_iron_biby.jpg" alt="Iron Biby" loading="lazy"><figcaption><strong>Iron Biby</strong><br>Athlète de force</figcaption></figure>
+        </div>
+      </details>
     </section>
 
     <!-- ACTUALITÉS -->
@@ -505,6 +538,9 @@
 
     <!-- PROFIL -->
     <section class="page" id="page-profile">
+      <div class="card"><h3>⭐ Favoris</h3><div id="favList"></div></div>
+      <div class="card"><h3>🕘 Historique des traductions</h3><div id="histList"></div>
+        <button class="btn btn-soft" id="btnClearTrHist" type="button">Effacer l’historique</button></div>
       <div class="card" id="profileAuthCard"></div>
       <div class="card">
         <h3>Serveur Proxy SAM AI</h3>
@@ -719,7 +755,7 @@
       }
       if (!auth.currentUser && !anonTried) {
         anonTried = true;
-        try { await signInAnonymously(auth); } catch (_) {}
+        
       }
       return auth.currentUser;
     }
@@ -941,6 +977,9 @@
       try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(imgCache)); } catch (_) {}
     }
 
+    const LOCAL_IMG = {"mo_101": "img_burkinabe_mother_1786879056257.jpg", "mo_102": "img_burkinabe_father_1786953039606.jpg", "mo_103": "img_burkinabe_child_1786953052232.jpg", "mo_104": "img_burkinabe_family_1786879044801.jpg", "mo_701": "img_burkinabe_water_1786881881442.jpg", "mo_702": "img_burkinabe_eating_rice_1786881902148.jpg", "mo_703": "img_burkinabe_sagbo_1786953068024.jpg", "mo_705": "img_burkinabe_sleeping_peace_1786881948233.jpg", "mo_502": "img_burkinabe_house_1786881867414.jpg", "mo_504": "img_burkinabe_farmer_1786879067110.jpg", "mo_505": "img_burkinabe_blacksmith_1786881777979.jpg", "mo_401": "img_faso_dan_fani_1786953081141.jpg", "mo_301": "img_burkinabe_horse_weefo_1786881763857.jpg", "mo_302": "img_burkinabe_goat_1786881820618.jpg", "mo_901": "img_burkinabe_sorghum_field_1786881963412.jpg"};
+    Object.assign(imgCache, LOCAL_IMG);
+
     async function resolveSinglePhoto(item) {
       if (imgCache[item.key]) return imgCache[item.key];
       const queries = [item.searchQuery, `${item.fr.split("/")[0].trim()} Burkina Faso`, item.fr.split("/")[0].trim()];
@@ -967,7 +1006,7 @@
 
     async function resolveAllCardPhotos(force = false) {
       if (force) {
-        imgCache = {};
+        imgCache = { ...LOCAL_IMG };
         saveImgCache();
       }
       const needTitle = MOORE_ITEMS.filter(it => it.wikiFile && !imgCache[it.key]);
@@ -1223,6 +1262,7 @@
         $("trOutText").textContent = hit.text;
         $("trPhonText").textContent = hit.phon ? `Phonétique : ${hit.phon}` : "";
         $("trSourceTag").textContent = "Dictionnaire certifié";
+        remember(txt, hit.text, src, tgt);
         return;
       }
       try {
@@ -1236,6 +1276,7 @@
         $("trOutText").textContent = res.text;
         $("trPhonText").textContent = `Phonétique : ${toSpokenPhonetics(res.text, tgt)}`;
         $("trSourceTag").textContent = "IA Proxy SAM AI";
+        remember(txt, res.text, src, tgt);
       } catch (err) {
         $("trOutText").textContent = `❌ ${err.message}`;
         if (err instanceof ProxyHttpError && err.needsGoogleAuth) {
@@ -1459,6 +1500,7 @@
             temperature: 0.2,
             maxTokens: 550
           });
+          if (!aiRes.sources.length) throw new Error("Aucune source vérifiable.");
           const m = aiRes.text.match(/\[[\s\S]*\]/);
           if (m) {
             const arr = JSON.parse(m[0]);
@@ -1540,6 +1582,35 @@
       }
       box.scrollTop = box.scrollHeight;
     }
+
+    const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (_) { return []; } };
+    const store = { sam_favs: load("sam_favs"), sam_tr_hist: load("sam_tr_hist") };
+    let lastTr = null;
+    const same = (a, b) => a.q === b.q && a.tgt === b.tgt && a.src === b.src;
+    function persist(k) {
+      try { localStorage.setItem(k, JSON.stringify(store[k])); } catch (_) {}
+      renderSaved();
+    }
+    function remember(q, out, src, tgt) {
+      lastTr = { q, out, src, tgt };
+      store.sam_tr_hist = [lastTr, ...store.sam_tr_hist.filter(x => !same(x, lastTr))].slice(0, 30);
+      persist("sam_tr_hist");
+    }
+    function renderSaved() {
+      const isFav = lastTr && store.sam_favs.some(x => same(x, lastTr));
+      $("btnFavTr").textContent = isFav ? "★ Favori" : "☆ Favori";
+      for (const [id, key] of [["favList", "sam_favs"], ["histList", "sam_tr_hist"]]) {
+        $(id).innerHTML = store[key].map((x, i) => `<div class="saved"><div><div class="muted">${esc(x.src)} → ${esc(x.tgt)} : ${esc(x.q)}</div><strong>${esc(x.out)}</strong></div>${key === "sam_favs" ? `<button class="btn btn-soft" data-del="${i}" type="button" aria-label="Retirer">✕</button>` : ""}</div>`).join("") || '<p class="muted">Rien pour l’instant.</p>';
+      }
+      $("favList").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { store.sam_favs.splice(Number(b.dataset.del), 1); persist("sam_favs"); });
+    }
+    $("btnFavTr").onclick = () => {
+      if (!lastTr || $("trOutText").textContent !== lastTr.out) return;
+      const had = store.sam_favs.some(x => same(x, lastTr));
+      store.sam_favs = had ? store.sam_favs.filter(x => !same(x, lastTr)) : [lastTr, ...store.sam_favs];
+      persist("sam_favs");
+    };
+    $("btnClearTrHist").onclick = () => { store.sam_tr_hist = []; persist("sam_tr_hist"); };
 
     function saveHistory() {
       try { localStorage.setItem("sam_chat_history_v3", JSON.stringify(state.history.slice(-30))); } catch (_) {}
@@ -2306,6 +2377,7 @@
 
     // ==================== INITIALISATION ====================
     updateGreeting();
+    renderSaved();
     renderHome();
     renderLearn();
     renderProfile();
