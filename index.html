@@ -1,504 +1,1114 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#ff3d1f" />
-  <title>Sam AI</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#C84B31" />
+  <title>Sam AI • Mooré &amp; Dioula</title>
   <style>
-    :root{--bg:#f6f5f3;--card:#fff;--ink:#1a1a1a;--muted:#6c6c70;--line:#e9e6e1;--accent:#ff3d1f;--accent2:#ff7a00;--red:#ef2b2d;--green:#009e49;--yel:#fcd116;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-    html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:none}
-    button,input,textarea,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation}
-    #authScreen{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(18px + var(--st)) 16px calc(18px + var(--sb));background:linear-gradient(160deg,#fff6f2,#f6f5f3 55%,#eef8f2)}
-    .ac{width:100%;max-width:390px;background:#fff;border-radius:26px;padding:24px 20px;box-shadow:0 16px 40px rgba(0,0,0,.08);text-align:center}
-    .bm{width:64px;height:64px;border-radius:18px;overflow:hidden;margin:0 auto 10px;background:#111;display:grid;place-items:center;color:#fff;font-weight:800;font-size:26px}
-    .bm img,.tl img{width:100%;height:100%;object-fit:cover;display:block}
-    .ac h1{margin:0;font-size:23px}.ac p{margin:5px 0 14px;color:var(--muted);font-size:13px}
-    .fld{width:100%;height:46px;border-radius:13px;border:1.5px solid var(--line);padding:0 13px;margin-bottom:9px;background:#fbfbfa;font-size:15px;outline:none}
-    .fld:focus{border-color:var(--accent);background:#fff}
-    .bp{width:100%;min-height:46px;border-radius:13px;font-weight:700;font-size:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px}
-    .bo{width:100%;min-height:46px;border-radius:13px;font-weight:600;font-size:14px;background:#fff;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:7px}
-    .ar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-    .sep{margin:12px 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
-    .al{margin-top:9px;font-size:13px;color:var(--accent);font-weight:600;text-decoration:underline}
-    .ae{margin-top:11px;font-size:13px;color:#b91c1c;background:#fef2f2;border-radius:11px;padding:9px 11px;text-align:left;line-height:1.4}
-    .ast{margin-top:8px;font-size:12px;color:var(--muted)}
-    #appShell{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-    header.tb{display:flex;align-items:center;gap:9px;padding:calc(9px + var(--st)) 12px 9px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);flex-shrink:0}
-    .tl{width:38px;height:38px;border-radius:11px;overflow:hidden;background:#111;display:grid;place-items:center;color:#fff;font-weight:800;flex-shrink:0}
-    .tt{flex:1;min-width:0}.tt h2{margin:0;font-size:17px}.tt span{font-size:11px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .ib{width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:16px;flex-shrink:0}
-    main#views{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(88px + var(--sb))}
-    .view{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-    .card{background:#fff;border-radius:18px;padding:14px;border:1px solid var(--line);box-shadow:0 3px 12px rgba(0,0,0,.03)}
-    .hb{border-radius:20px;overflow:hidden;background:#fff;border:1px solid var(--line)}
-    .bfs{height:7px;background:linear-gradient(90deg,var(--red) 0 48%,var(--yel) 48% 52%,var(--green) 52% 100%)}
-    .hbb{padding:14px}.hbb h3{margin:0;font-size:20px}.hbb p{margin:3px 0 0;font-size:13px;color:var(--muted)}
-    .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:6px}.sh h3{margin:0;font-size:15px}
-    .pill{font-size:11px;font-weight:700;color:var(--accent);background:#fff0ed;padding:3px 9px;border-radius:99px;flex-shrink:0}
-    .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:5px;margin-bottom:6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-    .ch{flex-shrink:0;min-height:34px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--line)}
-    .ch.on{background:var(--accent);border-color:var(--accent);color:#fff}
-    .sc{position:relative;border-radius:18px;overflow:hidden;background:#1c1c1e;aspect-ratio:16/10;display:grid;place-items:center}
-    .sc img{width:100%;height:100%;object-fit:cover;display:block}.fb{font-size:44px}
-    .sg{position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.78))}
-    .sm{position:absolute;left:12px;right:58px;bottom:10px;color:#fff}.sm .w{font-size:20px;font-weight:800}.sm .f{font-size:13px}.sm .p{font-size:11px;opacity:.8}
-    .af{position:absolute;right:10px;bottom:10px;width:42px;height:42px;border-radius:99px;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:18px}
-    .na{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;font-size:21px;display:grid;place-items:center}
-    .na.pv{left:7px}.na.nx{right:7px}
-    .dots{display:flex;justify-content:center;gap:5px;margin-top:8px;flex-wrap:wrap}.dot{width:7px;height:7px;border-radius:99px;background:#d6d3ce}.dot.on{width:16px;background:var(--accent)}
-    #chatFab{position:fixed;right:14px;bottom:calc(74px + var(--sb));z-index:40;min-height:48px;padding:0 18px;border-radius:99px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:800;font-size:14px;box-shadow:0 8px 22px rgba(255,61,31,.38)}
-    .lb{display:grid;grid-template-columns:1fr auto 1fr;gap:7px;align-items:center}
-    .ls{width:100%;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 10px;font-weight:700;font-size:13px}
-    .sw{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:17px}
-    .sr{display:flex;gap:5px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
-    .sb{min-width:38px;height:38px;border-radius:11px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:15px;flex-shrink:0}
-    textarea.ti{width:100%;min-height:104px;border-radius:14px;border:1.5px solid var(--line);padding:12px;font-size:15px;background:#fbfbfa;resize:vertical;outline:none}
-    .br{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:7px;margin-top:9px}
-    .bs{min-height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
-    .tr{min-height:64px;padding:12px;border-radius:13px;background:#f8f7f5;font-size:16px;font-weight:600;white-space:pre-wrap}
-    .hi{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.hi:last-child{border-bottom:0}.hi .m{font-size:11px;color:var(--muted)}
-    .qh{border-radius:20px;padding:18px 16px;color:#fff;background:linear-gradient(125deg,var(--red),#c93b1a 46%,var(--green))}.qh h3{margin:4px 0;font-size:22px}.qh p{margin:0;font-size:13px;opacity:.92}
-    .pb{height:8px;border-radius:99px;background:#eceae5;overflow:hidden;margin:8px 0 5px}.pf{height:100%;background:linear-gradient(90deg,var(--green),#28c76f)}
-    .qo{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;text-align:left;font-weight:600;font-size:14px;margin-bottom:7px}
-    .qo.ok{background:#e8f8ee;border-color:#16a34a;color:#166534}.qo.ko{background:#fef2f2;border-color:#dc2626;color:#991b1b}
-    .lr{display:flex;align-items:center;gap:10px;padding:10px;border-radius:13px;background:#f8f7f5;margin-bottom:7px;width:100%;text-align:left}.lr:last-child{margin-bottom:0}
-    .li{width:40px;height:40px;border-radius:11px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:20px;flex-shrink:0}
-    .pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pc{border-radius:14px;overflow:hidden;background:#f8f7f5;border:1px solid var(--line)}
-    .pi{width:100%;aspect-ratio:4/3;background:#1c1c1e;display:grid;place-items:center;overflow:hidden}.pi img{width:100%;height:100%;object-fit:cover;object-position:top}
-    .pin{padding:7px 8px}.pin strong{font-size:12px;display:block}.pin span{font-size:11px;color:var(--muted)}
-    .ld{display:inline-block;width:8px;height:8px;border-radius:99px;background:#16a34a;margin-right:5px}
-    .nl{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
-    .nl a{display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:11px;font-size:12px;font-weight:700;text-decoration:none}
-    .nc{background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
-    .nt{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#1c1c1e}
-    .nb{padding:12px}.nm{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:6px}
-    .bdg{font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;background:#1d4ed8;color:#fff}.bdg.rtb{background:#dc2626}.bdg.rtbtv{background:#991b1b}
-    .exp{font-size:10px;font-weight:700;color:#b45309;background:#fef3c7;padding:2px 7px;border-radius:99px;margin-left:auto}
-    .nb h4{margin:0 0 5px;font-size:15px;line-height:1.3}.nb p{margin:0 0 9px;font-size:12px;color:var(--muted);line-height:1.4}
-    .na2{display:flex;gap:7px}.na2 a,.na2 button{flex:1;min-height:38px;border-radius:11px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-    nav.tab{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);padding:5px 2px calc(5px + var(--sb));background:rgba(255,255,255,.95);border-top:1px solid var(--line)}
-    .tabb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0;font-size:10px;font-weight:600;color:var(--muted)}.tabb .i{font-size:19px}.tabb.on{color:var(--accent);font-weight:800}
-    .mb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
-    .sht{width:100%;max-width:620px;height:90dvh;background:var(--bg);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:var(--sb)}.sht.c{height:auto;max-height:78dvh}
-    .shd{display:flex;align-items:center;gap:7px;padding:11px 12px;background:#fff;border-bottom:1px solid var(--line)}.shd h3{margin:0;font-size:16px;flex:1}
-    .cl{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-    .msg{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.45;word-wrap:break-word}.msg.u{align-self:flex-end;background:var(--accent);color:#fff}.msg.a{align-self:flex-start;background:#fff;border:1px solid var(--line)}
-    .cf{display:flex;gap:7px;padding:9px 11px;background:#fff;border-top:1px solid var(--line)}.cf input{flex:1;height:44px;border-radius:99px;border:1.5px solid var(--line);padding:0 14px;outline:none}.cf button{min-width:46px;height:44px;border-radius:99px;background:var(--accent);color:#fff;font-weight:800}
-    #callModal{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 25%,#2b1d1c,#110f12 72%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(12px + var(--st)) 14px calc(16px + var(--sb))}
-    .ct{width:100%;max-width:500px;display:flex;justify-content:space-between;align-items:center}
-    .cp{padding:4px 11px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(255,61,31,.24);color:#ff8b78}
-    .cs{position:relative;width:100%;max-width:400px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
-    .aw{width:205px;height:205px;border-radius:99px;padding:4px;background:linear-gradient(135deg,var(--accent),var(--yel),var(--green));transition:all .25s}.aw.lv{width:238px;height:290px;border-radius:26px}
-    .ai{position:relative;width:100%;height:100%;border-radius:inherit;overflow:hidden;background:#1a181c;display:flex;align-items:center;justify-content:center}
-    #simliVideo,#callAvatarImg{width:100%;height:100%;object-fit:cover;display:block}#callAvatarImg{object-position:top}
-    .asv{width:100%;height:100%;display:none;flex-direction:column;align-items:center;justify-content:center;background:#1d1924;gap:6px}
-    .sbd{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(255,255,255,.14);max-width:92%;text-align:center}.sbd.live{background:rgba(0,158,73,.3);color:#86efac}.sbd.err{background:rgba(239,68,68,.26);color:#fca5a5}
-    .mcb{padding:5px 11px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);color:#fff}
-    #callPipWrap{position:absolute;top:2px;right:2px;width:86px;height:122px;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.55);background:#000}
-    #callUserVideo{width:100%;height:100%;object-fit:cover;display:block}
-    .sub{width:100%;max-width:480px;background:rgba(255,255,255,.09);border-radius:16px;padding:10px 12px;text-align:center;font-size:13px;max-height:100px;overflow-y:auto}.sub .y{font-size:11px;color:#ccc;margin-bottom:3px}
-    .cir{width:100%;max-width:480px;display:flex;gap:7px;margin-top:7px}.cir input{flex:1;height:42px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;padding:0 13px;outline:none}.cir button{min-height:42px;padding:0 14px;border-radius:99px;background:var(--accent);color:#fff;font-weight:700}
-    .cc{display:flex;gap:10px;margin-top:10px}.cb{width:46px;height:46px;border-radius:99px;font-size:19px;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}.cb.on{background:var(--green)}.cb.m{background:#ef4444}
-    .hu{width:56px;height:56px;border-radius:99px;background:#dc2626;color:#fff;font-size:22px;margin-top:8px}
-    #toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + var(--st));z-index:300;background:#1a1a1a;color:#fff;padding:9px 15px;border-radius:99px;font-size:12px;font-weight:600;max-width:90vw;text-align:center}
+    :root {
+      --bg:#FAF8F4; --card:#FFFFFF; --ink:#1E1B18; --muted:#6B655E;
+      --pri:#C84B31; --sec:#1B5E3F; --bd:#E6DFD3; --soft:#F3EDE3;
+      --okbg:#E8F5EE; --oktx:#155737; --warnbg:#FFF3E0; --warntx:#9A4C00;
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; padding:0; height:100%; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    button,input,textarea { font:inherit; }
+    #loginGate {
+      min-height:100dvh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+      padding:24px; text-align:center; gap:16px;
+    }
+    .logo { width:72px; height:72px; border-radius:20px; background:linear-gradient(135deg,var(--pri),#E07A3F); color:#fff; display:grid; place-items:center; font-size:32px; font-weight:800; box-shadow:0 8px 24px rgba(200,75,49,.25); }
+    .btn { min-height:48px; padding:12px 18px; border-radius:14px; border:0; background:var(--pri); color:#fff; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .btn.sec { background:var(--sec); }
+    .btn.soft { background:var(--soft); color:var(--ink); border:1px solid var(--bd); }
+    .btn:disabled { opacity:.55; }
+    #appShell { display:none; flex-direction:column; height:100dvh; }
+    header.top {
+      padding:calc(env(safe-area-inset-top) + 10px) 16px 10px; background:var(--card);
+      border-bottom:1px solid var(--bd); display:flex; align-items:center; justify-content:space-between; gap:8px;
+    }
+    .brand { font-weight:800; font-size:18px; display:flex; align-items:center; gap:8px; }
+    .dot { width:10px; height:10px; border-radius:50%; background:var(--sec); }
+    main { flex:1; overflow-y:auto; padding:14px 14px 90px; }
+    .view { display:none; flex-direction:column; gap:12px; max-width:620px; margin:0 auto; }
+    .view.active { display:flex; }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:14px; }
+    .row { display:flex; align-items:center; gap:8px; }
+    .langbar { display:grid; grid-template-columns:1fr 48px 1fr; gap:8px; align-items:center; }
+    .langbtn { min-height:48px; border-radius:12px; border:1px solid var(--bd); background:var(--soft); font-weight:700; color:var(--ink); }
+    textarea.box, input.box { width:100%; border:1px solid var(--bd); border-radius:14px; padding:12px; background:#fff; color:var(--ink); min-height:48px; }
+    textarea.box { min-height:92px; resize:vertical; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .chip { min-height:40px; padding:8px 12px; border-radius:20px; border:1px solid var(--bd); background:#fff; font-size:13px; color:var(--ink); }
+    .badge { display:inline-block; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:700; background:var(--soft); color:var(--ink); margin-bottom:8px; }
+    .badge.ok, .pill.ok { background:var(--okbg); color:var(--oktx); }
+    .pill { display:inline-flex; align-items:center; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:700; background:var(--soft); }
+    .pill.warn { background:var(--warnbg); color:var(--warntx); }
+    .big { font-size:22px; font-weight:800; color:var(--sec); margin:4px 0 6px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .err { color:#B00020; font-size:13px; font-weight:600; }
+    .chatlog { display:flex; flex-direction:column; gap:8px; min-height:220px; max-height:54dvh; overflow-y:auto; padding:10px; background:var(--soft); border-radius:14px; }
+    .msg { padding:10px 12px; border-radius:14px; max-width:86%; line-height:1.4; font-size:15px; }
+    .msg.me { align-self:flex-end; background:var(--pri); color:#fff; }
+    .msg.ai { align-self:flex-start; background:#fff; border:1px solid var(--bd); }
+    .news-it { display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--bd); border-radius:14px; padding:12px; margin-bottom:8px; }
+    .n-meta { font-size:12px; color:var(--pri); font-weight:700; margin-bottom:4px; }
+    .n-title { font-weight:700; font-size:15px; line-height:1.35; }
+    .stage { position:relative; width:100%; aspect-ratio:3/4; max-height:46dvh; border-radius:18px; overflow:hidden; background:#141414; }
+    #simliVideo { width:100%; height:100%; object-fit:cover; }
+    #camPreview { position:absolute; right:10px; bottom:10px; width:96px; height:128px; object-fit:cover; border-radius:12px; border:2px solid #fff; background:#222; }
+    .callctrl { display:flex; flex-wrap:wrap; gap:8px; }
+    .callctrl .btn { flex:1 1 auto; }
+    .listening { background:var(--sec) !important; animation:pulse 1s infinite; }
+    #autoBtn.on { background:var(--sec); color:#fff; border-color:var(--sec); }
+    @keyframes pulse { 50% { opacity:.78; } }
+    nav.bot {
+      position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--bd);
+      display:grid; grid-template-columns:repeat(5,1fr); padding:4px 4px calc(env(safe-area-inset-bottom) + 4px);
+    }
+    nav.bot button { min-height:52px; border:0; background:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; font-weight:600; }
+    nav.bot button.active { color:var(--pri); }
+    nav.bot span.ic { font-size:19px; line-height:1; }
   </style>
 </head>
 <body>
-  <div id="toast" hidden></div>
 
-  <section id="authScreen">
-    <div class="ac">
-      <div class="bm"><img id="authLogoImg" src="./logo.png" alt="Sam AI" /></div>
-      <h1>Sam AI</h1>
-      <p>Assistant intelligent, Traducteur & Actualités du Faso</p>
-      <input id="emailInput" class="fld" type="email" placeholder="Adresse e-mail" autocomplete="email" />
-      <input id="passInput" class="fld" type="password" placeholder="Mot de passe" autocomplete="current-password" />
-      <button id="loginEmailBtn" class="bp">Se connecter</button>
-      <div class="ar">
-        <button id="signupEmailBtn" class="bo">Créer un compte</button>
-        <button id="resetHintBtn" class="bo">Aide connexion</button>
+  <section id="loginGate">
+    <div class="logo">S</div>
+    <div>
+      <h1 style="margin:0 0 6px;font-size:24px;">Sam AI</h1>
+      <div class="muted">Traducteur Mooré &amp; Dioula • Vidéo IA • Actu Burkina</div>
+    </div>
+    <button id="loginBtn" class="btn" style="width:100%;max-width:320px;">🔐 Continuer avec Google</button>
+    <div id="bootErr" class="card" style="display:none;width:100%;max-width:360px;text-align:left;">
+      <div id="bootErrText" class="err"></div>
+      <div id="domainHelp" style="display:none;margin-top:8px;">
+        <div class="muted" style="margin-bottom:6px;">Domaine actuel : <b id="domainVal"></b></div>
+        <button id="copyDomBtn" class="btn soft" style="width:100%;">📋 Copier ce domaine</button>
       </div>
-      <div class="sep">ou</div>
-      <button id="googleBtn" class="bo">Continuer avec Google</button>
-      <button id="googleRedirectBtn" class="al" type="button">Essayer Google par redirection</button>
-      <div id="authStatus" class="ast">Initialisation…</div>
-      <div id="authErr" class="ae" hidden></div>
     </div>
   </section>
 
-  <div id="appShell" hidden>
-    <header class="tb">
-      <div class="tl"><img id="topLogoImg" src="./logo.png" alt="Sam AI" /></div>
-      <div class="tt"><h2 id="topTitle">Accueil</h2><span>Assistant intelligent & Traducteur</span></div>
-      <button id="headerProfileBtn" class="ib" aria-label="Profil">👤</button>
-      <button id="headerInfoBtn" class="ib" aria-label="Info">ℹ️</button>
+  <div id="appShell">
+    <header class="top">
+      <div class="brand"><span class="dot"></span> Sam AI</div>
+      <div class="muted">Burkina Faso 🇧🇫</div>
     </header>
-    <main id="views">
-      <section id="view-home" class="view">
-        <div class="hb"><div class="bfs"></div><div class="hbb"><h3 id="helloTitle">Bonjour 🇧🇫</h3><p>Explorez le mooré et le dioula ou touchez <strong>✨ Chat</strong>.</p></div></div>
-        <div class="card"><div class="sh"><h3>Mooré</h3><span id="mooreCount" class="pill">1 / 15</span></div><div id="mooreCats" class="chips"></div><div id="mooreCard" class="sc"></div><div id="mooreDots" class="dots"></div></div>
-        <div class="card"><div class="sh"><h3>Dioula</h3><span id="dioulaCount" class="pill">1 / 12</span></div><div id="dioulaCats" class="chips"></div><div id="dioulaCard" class="sc"></div><div id="dioulaDots" class="dots"></div></div>
-      </section>
 
-      <section id="view-translate" class="view" hidden>
-        <div class="card">
-          <div class="lb">
-            <select id="srcLang" class="ls"><option>Français</option><option>Mooré</option><option>Dioula</option><option>Haoussa</option><option>Anglais</option></select>
-            <button id="swapLangBtn" class="sw">⇄</button>
-            <select id="tgtLang" class="ls"><option>Mooré</option><option>Dioula</option><option>Haoussa</option><option>Français</option><option>Anglais</option></select>
-          </div>
-          <div id="specLabel" style="font-size:11px;color:var(--muted);margin:8px 0 4px;">Caractères spéciaux Mooré :</div>
-          <div id="specBar" class="sr"></div>
-          <textarea id="transInput" class="ti" placeholder="Tapez votre texte…"></textarea>
-          <div class="br"><button id="dictateBtn" class="bs">🎤 Dicter</button><button id="clearTransBtn" class="bs">Effacer</button><button id="doTransBtn" class="bp">Traduire</button></div>
+    <main>
+      <section id="view-tr" class="view active">
+        <div class="card langbar">
+          <button id="fromLbl" class="langbtn">Français</button>
+          <button id="swapBtn" class="btn soft" style="padding:0;min-height:48px;">⇄</button>
+          <button id="toLbl" class="langbtn">Mooré</button>
         </div>
-        <div class="card"><div class="sh"><h3>Résultat</h3></div><div id="transResult" class="tr">La traduction s'affichera ici.</div><div class="br" style="grid-template-columns:1fr 1fr 1fr;"><button id="speakTransBtn" class="bs">🔊 Écouter</button><button id="copyTransBtn" class="bs">📋 Copier</button><button id="favTransBtn" class="bs">⭐ Favori</button></div></div>
-        <div class="card"><div class="sh"><h3>Traductions récentes</h3></div><div id="transHistory"></div></div>
-      </section>
-
-      <section id="view-learn" class="view" hidden>
-        <div class="qh"><div style="font-size:11px;font-weight:800;letter-spacing:1px;">BURKINA FASO</div><h3>QUIZ BURKINA 🇧🇫</h3><p>Mooré, Dioula & Haoussa interactifs.</p></div>
-        <div class="card"><div class="sh"><h3>1. Langue d'apprentissage :</h3></div><div id="learnLangChips" class="chips" style="margin:0;"></div></div>
-        <div class="card"><div class="sh"><h3>Progression</h3><span id="progLevel" class="pill">Niveau 1</span></div><div class="pb"><div id="progFill" class="pf" style="width:12%;"></div></div><div id="progText" style="font-size:12px;color:var(--muted);"></div></div>
-        <div class="card"><div class="sh"><h3 id="quizTitle">Grand Défi Quiz • Mooré</h3></div><div id="quizCatChips" class="chips"></div><div id="quizFormatChips" class="chips"></div><button id="launchQuizBtn" class="bp">▶ Lancer le Vrai Quiz</button><div id="quizBox" style="margin-top:12px;" hidden></div></div>
-        <div class="card"><div class="sh"><h3>Modules de Leçons Thématiques</h3></div><div id="lessonModules"></div></div>
-        <div class="card"><div class="sh"><h3>Personnalités du Burkina Faso</h3></div><div id="persGrid" class="pg"></div></div>
-      </section>
-
-      <section id="view-news" class="view" hidden>
-        <div class="card">
-          <div class="sh"><span id="newsStatusText" style="font-size:12px;color:var(--muted);"><span class="ld"></span>Direct AIB & RTB (&lt;24h)</span><button id="refreshNewsBtn" class="ch" style="min-height:30px;">↻ Actualiser</button></div>
-          <div style="font-size:11px;color:var(--muted);">Les actualités de plus de 24h disparaissent automatiquement.</div>
-          <div class="nl">
-            <a style="background:#eff6ff;color:#1d4ed8;" href="https://www.facebook.com/share/1ErsffNdsd/?mibextid=wwXIfr" target="_blank" rel="noopener">AIB Facebook →</a>
-            <a style="background:#fef2f2;color:#b91c1c;" href="https://www.youtube.com/@rtburkina" target="_blank" rel="noopener">RTB YouTube →</a>
-          </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <textarea id="trIn" class="box" placeholder="Écris un mot ou une phrase (ex: Bonjour, Merci, Eau)..."></textarea>
+          <button id="trBtn" class="btn">Traduction + Voix</button>
         </div>
-        <div id="newsFilterChips" class="chips" style="margin:0;"></div>
-        <div id="newsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div class="chips">
+          <button class="chip" data-q="Bonjour">Bonjour</button>
+          <button class="chip" data-q="Comment ça va">Comment ça va</button>
+          <button class="chip" data-q="Merci beaucoup">Merci beaucoup</button>
+          <button class="chip" data-q="Eau">Eau</button>
+          <button class="chip" data-q="Bienvenue">Bienvenue</button>
+        </div>
+        <div id="trOut" class="card"><div class="muted">Le dictionnaire local Mooré / Dioula répond instantanément.</div></div>
       </section>
 
-      <section id="view-profile" class="view" hidden>
-        <div class="card"><strong id="profName" style="display:block;font-size:16px;">Utilisateur</strong><span id="profEmail" style="font-size:12px;color:var(--muted);"></span></div>
-        <div class="card"><div class="sh"><h3>Statistiques</h3></div><div id="profStats" style="font-size:13px;color:var(--muted);line-height:1.8;"></div></div>
-        <div class="card"><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Version : <strong>v3.3.3-config-fix</strong></div><button id="logoutBtn" class="bo" style="color:#b91c1c;border-color:#fecaca;">Se déconnecter</button></div>
+      <section id="view-chat" class="view">
+        <div id="chatLog" class="chatlog">
+          <div class="msg ai">Bonjour ! Pose-moi une question en français, mooré ou dioula.</div>
+        </div>
+        <div class="row">
+          <input id="chatIn" class="box" placeholder="Écris ton message..." />
+          <button id="chatSend" class="btn">Envoyer</button>
+        </div>
+      </section>
+
+      <section id="view-news" class="view">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <b>Actualités Burkina (&lt;24h)</b>
+            <div class="muted">Sources : AIB, RTB, Google News</div>
+          </div>
+          <button id="newsReload" class="btn soft">↻ Actualiser</button>
+        </div>
+        <a class="btn sec" href="https://www.youtube.com/channel/UCZl9utbYlPMssMhgrGUqXZA/live" target="_blank" rel="noopener">📺 Voir RTB Direct sur YouTube</a>
+        <div id="newsSum"></div>
+        <div id="newsList"></div>
+      </section>
+
+      <section id="view-call" class="view">
+        <div class="row" style="justify-content:space-between;">
+          <span id="simliPill" class="pill warn">Avatar veille</span>
+          <span id="visionPill" class="pill warn">📷 Caméra off</span>
+        </div>
+        <div class="stage">
+          <video id="simliVideo" playsinline autoplay muted></video>
+          <audio id="simliAudio" playsinline autoplay muted></audio>
+          <video id="camPreview" playsinline autoplay muted></video>
+        </div>
+        <div class="callctrl">
+          <button id="talkBtn" class="btn">🎙️ Parler</button>
+          <button id="micMuteBtn" class="btn soft">🎤 Micro actif</button>
+          <button id="flipCamBtn" class="btn soft">🔄 Cam</button>
+          <button id="autoBtn" class="btn soft">🔁 Auto</button>
+          <button id="typeToggleBtn" class="btn soft">💬 Taper</button>
+          <button id="hangupBtn" class="btn soft">✕ Quitter</button>
+        </div>
+        <div id="callTypeRow" class="row" style="display:none;">
+          <input id="callTypeIn" class="box" placeholder="Demande quelque chose à Sara..." />
+          <button id="callTypeSend" class="btn">Envoyer</button>
+        </div>
+        <div id="callLog" class="chatlog" style="max-height:24dvh;">
+          <div class="msg ai">Caméra prête. Appuie sur 🎙️ Parler et dis par exemple : « Est-ce que tu me vois ? »</div>
+        </div>
+      </section>
+
+      <section id="view-prof" class="view">
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:18px;font-weight:800;" id="profName">Utilisateur Sam AI</div>
+          <div class="muted" id="profMail"></div>
+          <div>Version : <span class="pill ok" id="profVer">v3.4.2-clean-audio</span></div>
+        </div>
+        <button id="logoutBtn" class="btn soft">Se déconnecter</button>
       </section>
     </main>
 
-    <button id="chatFab">✨ Chat</button>
-    <nav class="tab">
-      <button class="tabb on" data-tab="home"><span class="i">🏠</span><span>Accueil</span></button>
-      <button class="tabb" data-tab="translate"><span class="i">🌐</span><span>Traduire</span></button>
-      <button class="tabb" data-tab="learn"><span class="i">🎓</span><span>Apprendre</span></button>
-      <button class="tabb" data-tab="news"><span class="i">📰</span><span>Actus</span></button>
-      <button class="tabb" data-tab="profile"><span class="i">👤</span><span>Profil</span></button>
+    <nav class="bot">
+      <button id="nav-tr" class="active"><span class="ic">🗣️</span>Traduire</button>
+      <button id="nav-chat"><span class="ic">💬</span>Chat</button>
+      <button id="nav-news"><span class="ic">📰</span>Actu 24h</button>
+      <button id="nav-call"><span class="ic">📹</span>Appel</button>
+      <button id="nav-prof"><span class="ic">👤</span>Profil</button>
     </nav>
   </div>
 
-  <div id="chatModal" class="mb" hidden>
-    <div class="sht">
-      <div class="shd"><h3>✨ Sam AI Chat</h3><button id="chatVoiceCallBtn" class="ib">📞</button><button id="chatVideoCallBtn" class="ib">📹</button><button id="closeChatBtn" class="ib">✕</button></div>
-      <div id="chatLog" class="cl"></div>
-      <form id="chatForm" class="cf"><input id="chatInput" placeholder="Posez une question…" /><button type="submit">➤</button></form>
-    </div>
-  </div>
-
-  <div id="summaryModal" class="mb" hidden>
-    <div class="sht c"><div class="shd"><h3 id="sumTitle">Résumé IA</h3><button id="closeSumBtn" class="ib">✕</button></div><div id="sumBody" style="padding:14px;overflow-y:auto;font-size:14px;line-height:1.5;"></div></div>
-  </div>
-
-  <div id="callModal" hidden>
-    <div class="ct"><span id="callModePill" class="cp">VOCAL • SAM AI</span><span id="callTimer" style="font-weight:700;">00:00</span></div>
-    <div class="cs">
-      <div id="callAvatarWrap" class="aw">
-        <div class="ai">
-          <video id="simliVideo" autoplay playsinline webkit-playsinline muted hidden></video>
-          <audio id="simliAudio" autoplay playsinline></audio>
-          <img id="callAvatarImg" src="./img_sam_pose_wave.jpg" alt="Sam AI" />
-          <div id="callAvatarFallbackSvg" class="asv">
-            <svg width="80" height="80" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="36" r="20" fill="#ff7a00"/><path d="M18 88c2-19 16-30 32-30s30 11 32 30" fill="#ff3d1f"/></svg>
-            <span style="font-size:12px;">Sam AI</span>
-          </div>
-        </div>
-      </div>
-      <div id="simliBadge" class="sbd">Connexion avatar Simli…</div>
-      <div style="display:flex;gap:6px;"><button id="simliUnmuteBtn" class="mcb" hidden>🔊 Activer son</button><button id="simliRetryBtn" class="mcb" hidden>🔄 Reconnecter</button></div>
-      <div id="callPipWrap" hidden><video id="callUserVideo" autoplay playsinline webkit-playsinline muted></video></div>
-      <strong style="font-size:19px;">SAM AI</strong>
-      <div id="callState" style="font-size:12px;color:#fcd116;font-weight:600;">Préparation…</div>
-    </div>
-    <div class="sub"><div id="callYouTxt" class="y">Touchez 💬 ou parlez</div><div id="callAiTxt">Bonjour ! Je suis prêt.</div></div>
-    <form id="callTextForm" class="cir"><input id="callTextInput" placeholder="Écrire pendant l'appel…" /><button type="submit">Envoyer</button></form>
-    <div class="cc">
-      <button id="callMuteBtn" class="cb">🎤</button><button id="callCamToggleBtn" class="cb">📹</button>
-      <button id="callFlipBtn" class="cb">🔄</button><button id="callSnapBtn" class="cb">📸</button><button id="callSpeakBtn" class="cb">💬</button>
-    </div>
-    <button id="callHangupBtn" class="hu">✕</button>
-  </div>
-
   <script type="module">
-    const V="v3.3.3-config-fix",PROXY="https://sam-ai-proxy.samsamai469.workers.dev",SIMLI_WS="wss://api.simli.ai",FACE="f735e62c-dce7-4c0b-8e85-1c7e21774c45",YT="UCZl9utbYlPMssMhgrGUqXZA",DAY=864e5;
-    const FM=["gemini-3.5-flash-lite","gemini-2.5-flash-lite","gemini-3.8-flash","gemini-3.6-flash"];
-    const CM=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash-lite"];
-    const SC={"Mooré":["ẽ","ĩ","õ","ʋ","ɛ","ɩ","ũ"],"Dioula":["ɛ","ɔ","ɲ","ŋ"],"Haoussa":["ɓ","ɗ","ƙ","ƴ","Ɓ","Ɗ","Ƙ","Ƴ"]};
-    const MOORE=[["M'ma","Oum-ma","Famille","Mère / Maman","img_burkinabe_mother_1786879056257.jpg"],["M'ba","Em-ba","Famille","Père / Papa","img_burkinabe_father_1786953039606.jpg"],["Biiga","Bii-ga","Famille","Enfant","img_burkinabe_child_1786953052232.jpg"],["Saamba","Saam-ba","Famille","Famille / Parents","img_burkinabe_family_1786879044801.jpg"],["Koom","Koum","Aliments","Eau (Source de vie)","img_burkinabe_water_1786881881442.jpg"],["Rii","Rii","Aliments","Manger / Repas","img_burkinabe_eating_rice_1786881902148.jpg"],["Sagbo","Sag-bo","Aliments","Tô (Plat traditionnel)","img_burkinabe_sagbo_1786953068024.jpg"],["Gõse","Gonn-sé","Nature","Dormir / Se reposer","img_burkinabe_sleeping_peace_1786881948233.jpg"],["Yiri","Yi-ri","Maison","Maison / Concession","img_burkinabe_house_1786881867414.jpg"],["Kooda","Kou-da","Métiers","Agriculteur","img_burkinabe_farmer_1786879067110.jpg"],["Saba","Sa-ba","Métiers","Forgeron artisan","img_burkinabe_blacksmith_1786881777979.jpg"],["Faso Dan Fani","Fa-so Dan Fa-ni","Vêtements","Pagne tissé","img_faso_dan_fani_1786953081141.jpg"],["Wéefo","Wé-fo","Animaux","Cheval (Étalon)","img_burkinabe_horse_weefo_1786881763857.jpg"],["Bua","Bou-a","Animaux","Chèvre","img_burkinabe_goat_1786881820618.jpg"],["Koodo","Kou-do","Nature","Champ de sorgho","img_burkinabe_sorghum_field_1786881963412.jpg"]].map(x=>({w:x[0],p:x[1],c:x[2],f:x[3],i:x[4]}));
-    const DIOULA=[["Den","Dèn","Famille","Enfant","img_burkinabe_child_1786953052232.jpg"],["Ba","Ba","Famille","Mère / Maman","img_burkinabe_mother_1786879056257.jpg"],["Fa","Fa","Famille","Père / Papa","img_burkinabe_father_1786953039606.jpg"],["Dumuni","Dou-mou-ni","Nourriture","Repas","img_burkinabe_eating_rice_1786881902148.jpg"],["Ji","Dji","Nourriture","Eau","img_burkinabe_water_1786881881442.jpg"],["Tô","Tô","Nourriture","Tô traditionnel","img_burkinabe_sagbo_1786953068024.jpg"],["So","So","Famille","Maison","img_burkinabe_house_1786881867414.jpg"],["Sènɛkɛla","Sè-nè-kè-la","Objets & Métiers","Cultivateur","img_burkinabe_farmer_1786879067110.jpg"],["Numun","Nou-moun","Objets & Métiers","Forgeron","img_burkinabe_blacksmith_1786881777979.jpg"],["Sô","Sô","Animaux","Cheval","img_burkinabe_horse_weefo_1786881763857.jpg"],["Ba (Sagaba)","Ba","Animaux","Chèvre","img_burkinabe_goat_1786881820618.jpg"],["Faso Dan Fani","Fa-so Dan Fa-ni","Vêtements","Pagne tissé","img_faso_dan_fani_1786953081141.jpg"]].map(x=>({w:x[0],p:x[1],c:x[2],f:x[3],i:x[4]}));
-    const MC=["Toutes","Famille","Aliments","Animaux","Vêtements","Métiers","Maison","Nature"];
-    const DC=["Tous","Famille","Nourriture","Objets & Métiers","Animaux","Vêtements"];
-    const PERS=[["Thomas Sankara","Leader (1949–1987)","img_thomas_sankara.png"],["Joseph Ki-Zerbo","Historien","img_joseph_ki_zerbo.jpg"],["Idrissa Ouédraogo","Cinéaste","img_idrissa_ouedraogo.jpg"],["Hugues Fabrice Zango","Champion triple saut","img_hugues_fabrice_zongo.jpg"]];
-    const QCAT=["Tous","Salutations","Famille","Commerce","Nourriture","Nombres"];
-    const QB={"Mooré":[["Salutations","Ne yibeogo ?",["Bonjour (matin)","Bonsoir","Merci","Au revoir"]],["Salutations","« Merci » ?",["Barka","Koom","Yiri","Biiga"]],["Famille","M'ma ?",["Mère","Père","Enfant","Ami"]],["Famille","Biiga ?",["Enfant","Maison","Cheval","Eau"]],["Nourriture","Koom ?",["Eau","Riz","Maison","Chèvre"]],["Nourriture","Tô en mooré ?",["Sagbo","Yiri","Saba","Bua"]],["Commerce","Raaga ?",["Marché","École","Champ","Route"]],["Nombres","« Un » ?",["Yembre","Yiibu","Tãabo","Naase"]]],"Dioula":[["Salutations","Bonjour (matin) ?",["I ni sɔgɔma","I ni wula","I ni su","I ni ce"]],["Salutations","Merci ?",["I ni ce","Ji","So","Ba"]],["Famille","Den ?",["Enfant","Père","Mère","Maison"]],["Nourriture","Ji ?",["Eau","Repas","Maison","Chèvre"]],["Nourriture","Dumuni ?",["Repas","Eau","Marché","Champ"]],["Commerce","Lɔgɔ ?",["Marché","Village","Cheval","Forgeron"]],["Nombres","« Un » ?",["Kelen","Fila","Saba","Naani"]]],"Haoussa":[["Salutations","Bonjour ?",["Ina kwana","Nagode","Sai anjima","Barka"]],["Salutations","Merci ?",["Nagode","Ruwa","Gida","Yaro"]],["Famille","Uwa ?",["Mère","Père","Maison","Eau"]],["Nourriture","Ruwa ?",["Eau","Pain","Repas","Pagne"]],["Commerce","Kasuwa ?",["Marché","Route","École","Maison"]],["Nombres","« Un » ?",["Ɗaya","Biyu","Uku","Huɗu"]]]};
-    const MODS=[["Débutant","Salutations & Politesse","Bonjour, merci & nouvelles","👋"],["Intermédiaire","Famille & Quotidien","Proches, repas & maison","🏠"],["Avancé","Commerce & Proverbes","Négocier au marché","🛒"]];
+    const VER = 'v3.4.2-clean-audio';
+    const PROXY = 'https://sam-ai-proxy.samsamai469.workers.dev';
+    const SIMLI_FACE = 'f735e62c-dce7-4c0b-8e85-1c7e21774c45';
+    const RTB_YT_CH = 'UCZl9utbYlPMssMhgrGUqXZA';
+    const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+    const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-3.1-flash-tts-preview'];
 
-    const $=id=>document.getElementById(id),on=(id,e,f)=>{const x=$(id);if(x)x.addEventListener(e,f);};
-    const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const strip=s=>{const d=document.createElement("div");d.innerHTML=String(s||"");return(d.textContent||"").replace(/\s+/g," ").trim();};
-    const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
-    const rj=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??f;}catch{return f;}};
-    const wj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
-    const toast=m=>{const e=$("toast");if(!e)return;e.textContent=m;e.hidden=false;clearTimeout(window.__t);window.__t=setTimeout(()=>e.hidden=true,3000);};
-    const fbImg=(el,file,em="🇧🇫")=>{if(!el)return;el.onerror=()=>{const s=Number(el.dataset.s||0);if(s===0){el.dataset.s="1";el.src="./images/"+file;}else if(s===1&&file==="logo.png"){el.dataset.s="2";el.src="./sam_ai_logo.png";}else{el.style.display="none";const sp=document.createElement("span");sp.className="fb";sp.textContent=em;el.parentNode?.appendChild(sp);}};};
-    fbImg($("authLogoImg"),"logo.png","S");fbImg($("topLogoImg"),"logo.png","S");
-    const ci=$("callAvatarImg");if(ci)ci.onerror=()=>{if(sfv)return;const f=Number(ci.dataset.f||0),fn=(ci.getAttribute("src")||"").replace(/^\.\/(images\/)?/,"");if(f===0&&fn){ci.dataset.f="1";ci.src="./images/"+fn;}else{ci.dataset.f="done";ci.style.display="none";$("callAvatarFallbackSvg").style.display="flex";}};
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    let auth=null,fbApi=null,user=null,tab="home",mc="Toutes",mi=0,dc="Tous",di=0,ll="Mooré",qc="Tous",qn=5,qa=null,ch=[];
-    let news=[],nf="ALL",nlc=0,nld=false;
-    let co=false,ct=null,cs=0,cm=false,cf="user",cst=null,cb=false,cr=null,chh=[],spc=null,sws=null,scon=false,sfv=false,ska=null,sstop=false,sse=0,stts=true;
+    const state = {
+      auth: null, fbUser: null, authToken: '', tab: 'tr',
+      fromLang: 'Français', toLang: 'Mooré',
+      camStream: null, camFront: true, micMuted: false, autoListen: false,
+      isListening: false, isBusy: false, isSpeaking: false,
+      simliPc: null, simliWs: null, simliReady: false, simliLive: false, simliKeepAlive: null,
+      audioUnlocked: false, audioCtx: null, recog: null, extraDict: null,
+      chatHistory: [], callHistory: [], newsItems: []
+    };
 
-    const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t||"").replace(/\*\*/g,""));u.lang="fr-FR";const v=(speechSynthesis.getVoices()||[]).find(x=>/^fr/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch{}};
-    const pfetch=async(path,opts={},ms=14000)=>{const tok=await auth.currentUser.getIdToken(false);const c=new AbortController(),id=setTimeout(()=>c.abort(),ms);try{let r=await fetch(PROXY+path,{...opts,signal:c.signal,headers:{...(opts.headers||{}),Authorization:"Bearer "+tok}});if(r.status===401){const t2=await auth.currentUser.getIdToken(true);r=await fetch(PROXY+path,{...opts,signal:c.signal,headers:{...(opts.headers||{}),Authorization:"Bearer "+t2}});}return r;}finally{clearTimeout(id);}};
-    const tcfg=m=>m.startsWith("gemini-3")?{thinkingConfig:{thinkingLevel:"MINIMAL"}}:(m.includes("2.5")?{thinkingConfig:{thinkingBudget:0}}:{});
-    async function gFast(prompt,sys="",max=220,models=FM,img=""){
-      let err=null;
-      for(const m of models){try{const parts=[];if(img)parts.push({inlineData:{mimeType:"image/jpeg",data:img}});parts.push({text:prompt});const b={contents:[{role:"user",parts}],generationConfig:{maxOutputTokens:max,temperature:.35,...tcfg(m)}};if(sys)b.systemInstruction={parts:[{text:sys}]};const r=await pfetch(`/gemini/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)},12000);if(!r.ok){err=new Error("HTTP "+r.status);continue;}const j=await r.json(),t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();if(t)return t;}catch(e){err=e;}}
-      throw err||new Error("Vide");
-    }
-    async function gStream(contents,sys,onD){
-      let err=null;
-      for(const m of CM){try{const b={contents,generationConfig:{maxOutputTokens:650,temperature:.6,...tcfg(m)}};if(sys)b.systemInstruction={parts:[{text:sys}]};const r=await pfetch(`/gemini/models/${m}:streamGenerateContent?alt=sse`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)},20000);if(!r.ok||!r.body){err=new Error("HTTP "+r.status);continue;}const rd=r.body.getReader(),dc=new TextDecoder();let buf="",full="";while(true){const{value,done}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});const ls=buf.split("\n");buf=ls.pop()||"";for(const l of ls){if(!l.startsWith("data:"))continue;const raw=l.slice(5).trim();if(!raw||raw==="[DONE]")continue;try{const ck=(JSON.parse(raw).candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");if(ck){full+=ck;onD(full);}}catch{}}}if(full.trim())return full.trim();}catch(e){err=e;}}
-      throw err||new Error("Stream indisponible");
-    }
+    const LOCAL_MOORE = [
+      ['Bonjour', 'Nii yi beogo', 'ni yibeogo,ne y beogo,ne yeogo,n yibeogo', 'Nii yi beogo', 'Salutation'],
+      ['Bonjour quelles sont les nouvelles', 'Yibeo kibare', 'yibeoog kibare,yi beo kibare', 'Yibéo kibaré', 'Salutation'],
+      ['Bon après-midi', 'Nii windga', 'niwinga,ne windga,midi', 'Nii windga', 'Salutation'],
+      ['Bonsoir', 'Nii zabre', 'nii zaabre,ne zaabre,nezaabre', 'Nii zabre', 'Salutation'],
+      ['Bonne nuit', 'Niyungo', 'nii yungo,ne yungo,bonsoir de nuit', 'Niyungo', 'Salutation'],
+      ['Bienvenue', 'Neewôgô', 'ne waongo,ne waogo,waoongo', 'Neewôgô', 'Salutation'],
+      ['Comment ça va', 'Kibaré', 'kibare,kibaare,comment vas-tu,comment allez-vous', 'Kibaré', 'Salutation'],
+      ['Ça va bien', 'Ya sonma', 'yaa soama,ya soma,laafi,laafi bala,je vais bien', 'Ya sonma', 'Salutation'],
+      ['Et la santé', 'Laafi beeme', 'lafi beme,laafi beme,santé', 'Laafi beeme', 'Santé'],
+      ['Merci', 'Barka', 'barka woto,bark-woto,m puousame', 'Barka', 'Formule'],
+      ['Merci beaucoup', 'Barka woto', 'barka wousgo,barka wusgo', 'Barka woto', 'Formule'],
+      ['Au revoir', 'Nindaaré', 'nindaare,wend na wat ne,à bientôt', 'Nindaaré', 'Salutation'],
+      ['Oui', 'N-n', 'ee,aye,awo,d accord', 'N-n', 'Grammaire'],
+      ['Non', 'Ayo', 'ayo,ayi', 'Ayo', 'Grammaire'],
+      ['S il te plaît', 'Maan sũguri', 'maan sugri,s il vous plaît,pardon', 'Maan sougouri', 'Politesse'],
+      ['Pardon', 'Kõ maam sugri', 'ko maam sugri,sugri,excuse-moi', 'Kon maam sougri', 'Politesse'],
+      ['Eau', 'Koom', 'kom,boire eau', 'Koum', 'Aliments'],
+      ['Manger', 'Di', 'rii,repas,nourriture', 'Di', 'Aliments'],
+      ['Tô', 'Sagbo', 'sagabo', 'Sag-bo', 'Aliments'],
+      ['Riz', 'Mui', 'muii', 'Moui', 'Aliments'],
+      ['Viande', 'Nemdo', 'nemndo', 'Nemdo', 'Aliments'],
+      ['Poisson', 'Zĩm', 'zim,zinfu', 'Zim', 'Aliments'],
+      ['Lait', 'Biisim', 'bisim', 'Biisim', 'Aliments'],
+      ['Sucre', 'Sikiri', 'sikir', 'Sikiri', 'Aliments'],
+      ['Sel', 'Yamsem', 'yamssem', 'Yamsem', 'Aliments'],
+      ['Mère', "M'ma", 'ma,maman', 'Oum-ma', 'Famille'],
+      ['Père', "M'ba", 'ba,papa', 'Em-ba', 'Famille'],
+      ['Enfant', 'Biiga', 'biga,fils,fille', 'Bii-ga', 'Famille'],
+      ['Famille', 'Saamba', 'zak ramba,parents', 'Saam-ba', 'Famille'],
+      ['Homme', 'Raoa', 'daoa,rapa,mari', 'Raoa', 'Personne'],
+      ['Femme', 'Paga', 'pagba,épouse', 'Paga', 'Personne'],
+      ['Ami', 'Zoa', 'zoaga,amie', 'Zoa', 'Personne'],
+      ['Frère', 'Ba-biiga', 'kẽema,yao', 'Ba-biiga', 'Famille'],
+      ['Maison', 'Roogo', 'yiri,zaka,chez moi', 'Roogo', 'Lieu'],
+      ['Marché', 'Raaga', 'daaga', 'Raaga', 'Lieu'],
+      ['École', 'Karẽn-doogo', 'karen-doogo,karengo', 'Karén-doogo', 'Lieu'],
+      ['Hôpital', 'Logtor yiri', 'logtor,dispensaire', 'Logtor yiri', 'Santé'],
+      ['Travail', 'Tʋʋma', 'tuuma,tuma,travailler', 'Touma', 'Action'],
+      ['Argent', 'Ligdi', 'ligidi,prix,combien', 'Ligdi', 'Commerce'],
+      ['Combien', 'Wãna', 'wana,quel prix', 'Wana', 'Commerce'],
+      ['Acheter', 'Da', 'ra', 'Da', 'Commerce'],
+      ['Vendre', 'Koosé', 'koose', 'Koosé', 'Commerce'],
+      ['Aller', 'Kẽnge', 'kenge,kuli,partir', 'Kéngué', 'Mouvement'],
+      ['Venir', 'Wa', 'waa,arriver', 'Wa', 'Mouvement'],
+      ['Dormir', 'Gũsi', 'gusi,goussi', 'Goussi', 'Action'],
+      ['Parler', 'Gome', 'goam,dire', 'Gomé', 'Action'],
+      ['Comprendre', 'Wʋm', 'wum,entendre,écouter', 'Woum', 'Action'],
+      ['Aimer', 'Nonge', 'nonglem,amour', 'Nongué', 'Sentiment'],
+      ['Aujourd hui', 'Rũnna', 'runna,dunda', 'Rounna', 'Temps'],
+      ['Demain', 'Beogo', 'beogo', 'Béogo', 'Temps'],
+      ['Hier', 'Zãam', 'zaam', 'Zaam', 'Temps'],
+      ['Dieu', 'Wẽnde', 'wend,wennam,wende', 'Wéndé', 'Culture'],
+      ['Soleil', 'Wĩndga', 'windga,journée', 'Windga', 'Nature'],
+      ['Pluie', 'Saaga', 'saga', 'Saaga', 'Nature'],
+      ['Un', 'Yembre', 'ye,yembo', 'Yembré', 'Nombre'],
+      ['Deux', 'Yiibu', 'yibu', 'Yiibou', 'Nombre'],
+      ['Trois', 'Tãabo', 'taabo', 'Taabo', 'Nombre'],
+      ['Quatre', 'Naase', 'nase', 'Naasé', 'Nombre'],
+      ['Cinq', 'Nu', 'nou', 'Nou', 'Nombre'],
+      ['Dix', 'Piiga', 'piga', 'Piiga', 'Nombre']
+    ];
 
-    function setTab(t){
-      tab=t;document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="view-"+t);
-      document.querySelectorAll(".tabb").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
-      $("topTitle").textContent={home:"Accueil",translate:"Traduire",learn:"Apprendre",news:"Actus AIB & RTB",profile:"Profil"}[t]||"Sam AI";
-      $("chatFab").hidden=t!=="home";
-      if(t==="news"){pruneNews();renderNews();refreshNews();}
-      if(t==="profile")renderProf();
-    }
-    document.querySelectorAll(".tabb").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-    on("headerProfileBtn","click",()=>setTab("profile"));on("headerInfoBtn","click",()=>toast("Sam AI "+V));
+    const LOCAL_DIOULA = [
+      ['Bonjour', 'I ni sogoma', 'ani sogoma,inisogoma,bonjour le matin', 'I ni sogoma', 'Salutations'],
+      ['Bon après-midi', 'I ni tilen', 'ani tile,i ni tile,bonjour midi', 'I ni tilen', 'Salutations'],
+      ['Bonsoir', 'I ni wula', 'ani houla,i ni houla', 'I ni woula', 'Salutations'],
+      ['Bonne nuit', 'I ni su', 'ani sou,k an su diya', 'I ni sou', 'Salutations'],
+      ['Merci', 'I ni ce', 'anitie,i ni tche,a barika', 'I ni tché', 'Salutations'],
+      ['Merci beaucoup', 'I ni ce kosɛbɛ', 'anitie kossobe,i ni ce kosebe', 'I ni tché kossèbè', 'Salutations'],
+      ['Bon travail', 'I ni baara', 'anibara,aw ni baara', 'I ni baara', 'Salutations'],
+      ['Comment ça va', 'I ka kɛnɛ wa ?', 'i kakene wa,i ka kene wa,comment vas-tu', 'I ka kènè wa', 'Salutations'],
+      ['Comment allez-vous', 'Aw ka kɛnɛ wa ?', 'ao kakene wa', 'Ao ka kènè wa', 'Salutations'],
+      ['Ça va bien', 'Tɔɔrɔ tɛ', 'toro t i la,toro te,n ka kene,je vais bien', 'Tôôrô tè', 'Salutations'],
+      ['S il te plaît', 'Sabali', 'sabari,s il vous plaît', 'Sabali', 'Politesse'],
+      ['Pardon', 'Yafa n ma', 'haketo,yafa ma,excuse-moi', 'Yafa n ma', 'Politesse'],
+      ['Bienvenue', 'I dansɛ', 'adanse,aw danse,bonne arrivée', 'I dansè', 'Salutations'],
+      ['À demain', 'An bɛ sini', 'anbissini,k an ben sini', 'An bè sini', 'Salutations'],
+      ['Au revoir', "K'an bɛn", 'anbedoni,k an ben sooni,à bientôt', 'Kan bèn', 'Salutations'],
+      ['Oui', 'Awo', 'owo,awɔ', 'Awo', 'Grammaire'],
+      ['Non', 'Ayi', 'ayii', 'Ayi', 'Grammaire'],
+      ['Eau', 'Ji', 'dji', 'Dji', 'Aliments'],
+      ['Manger', 'Dumuni kɛ', 'domoni,dumuni,repas', 'Doumouni kè', 'Aliments'],
+      ['Riz', 'Malo', 'maloo', 'Malo', 'Aliments'],
+      ['Viande', 'Sogo', 'sogoo', 'Sogo', 'Aliments'],
+      ['Poisson', 'Jɛgɛ', 'djege,jege', 'Djègè', 'Aliments'],
+      ['Mère', 'Ba', 'na,maman', 'Ba', 'Famille'],
+      ['Père', 'Fa', 'papa', 'Fa', 'Famille'],
+      ['Enfant', 'Den', 'denmisɛn,fils,fille', 'Dèn', 'Famille'],
+      ['Homme', 'Cɛ', 'tche,mari', 'Tchè', 'Personne'],
+      ['Femme', 'Muso', 'mouso,épouse', 'Mouso', 'Personne'],
+      ['Ami', 'Teri', 'tericɛ,amie', 'Téri', 'Personne'],
+      ['Maison', 'So', 'soo,chez moi', 'So', 'Lieu'],
+      ['Marché', 'Lɔgɔ', 'logo,sugu', 'Lôgô', 'Lieu'],
+      ['Travail', 'Baara', 'bara,travailler', 'Baara', 'Action'],
+      ['Argent', 'Wari', 'warii,prix', 'Wari', 'Commerce'],
+      ['Combien', 'Joli', 'djoli,quel prix', 'Djoli', 'Commerce'],
+      ['Acheter', 'San', 'sanni', 'San', 'Commerce'],
+      ['Vendre', 'Feere', 'fere', 'Fééré', 'Commerce'],
+      ['Aller', 'Taa', 'ta,tara,taara,partir', 'Taa', 'Mouvement'],
+      ['Venir', 'Na', 'nana,arriver', 'Na', 'Mouvement'],
+      ['Dormir', 'Sunɔgɔ', 'sunogo,sounogo', 'Sounôgô', 'Action'],
+      ['Parler', 'Kuma', 'kouma,dire', 'Kouma', 'Action'],
+      ['Comprendre', 'Faamu', 'famu,mɛn,écouter', 'Faamou', 'Action'],
+      ['Aimer', 'Kanu', 'kanou,fe,amour', 'Kanou', 'Sentiment'],
+      ['Aujourd hui', 'Bi', 'bii', 'Bi', 'Temps'],
+      ['Demain', 'Sini', 'sinii', 'Sini', 'Temps'],
+      ['Hier', 'Kunu', 'kounou', 'Kounou', 'Temps'],
+      ['Un', 'Kelen', 'kélen', 'Kélen', 'Nombre'],
+      ['Deux', 'Fila', 'flaa', 'Fila', 'Nombre'],
+      ['Trois', 'Saba', 'sabaa', 'Saba', 'Nombre'],
+      ['Quatre', 'Naani', 'nani', 'Naani', 'Nombre'],
+      ['Cinq', 'Duuru', 'dourou', 'Dourou', 'Nombre'],
+      ['Dix', 'Tan', 'tann', 'Tan', 'Nombre']
+    ];
 
-    function renderCar(kind){
-      const isM=kind==="moore",cats=isM?MC:DC,cur=isM?mc:dc,all=isM?MOORE:DIOULA;
-      const list=(cur==="Toutes"||cur==="Tous")?all:all.filter(x=>x.c===cur);if(!list.length)return;
-      let idx=((isM?mi:di)%list.length+list.length)%list.length;if(isM)mi=idx;else di=idx;
-      const it=list[idx],cb=$(isM?"mooreCats":"dioulaCats");
-      cb.innerHTML=cats.map(c=>`<button class="ch ${c===cur?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
-      cb.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(isM){mc=b.dataset.c;mi=0;}else{dc=b.dataset.c;di=0;}renderCar(kind);});
-      $(isM?"mooreCount":"dioulaCount").textContent=`${idx+1} / ${list.length}`;
-      const card=$(isM?"mooreCard":"dioulaCard");
-      card.innerHTML=`<img src="./${esc(it.i)}" alt="${esc(it.w)}" /><div class="sg"></div><button class="na pv">‹</button><button class="na nx">›</button><div class="sm"><div class="w">${esc(it.w)}</div><div class="f">${esc(it.f)}</div><div class="p">Prononciation : ${esc(it.p)}</div></div><button class="af">🔊</button>`;
-      fbImg(card.querySelector("img"),it.i);
-      card.querySelector(".pv").onclick=()=>{if(isM)mi--;else di--;renderCar(kind);};
-      card.querySelector(".nx").onclick=()=>{if(isM)mi++;else di++;renderCar(kind);};
-      card.querySelector(".af").onclick=()=>say(it.w+". "+it.f);
-      const dt=$(isM?"mooreDots":"dioulaDots");
-      dt.innerHTML=list.map((_,i)=>`<button class="dot ${i===idx?"on":""}"></button>`).join("");
-      dt.querySelectorAll(".dot").forEach((d,i)=>d.onclick=()=>{if(isM)mi=i;else di=i;renderCar(kind);});
-    }
+    const norm = (s) => String(s || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[’‘`']/g, ' ')
+      .replace(/[ɛ]/gi, 'e').replace(/[ɔ]/gi, 'o').replace(/[ʋ]/gi, 'u').replace(/[ɩ]/gi, 'i')
+      .replace(/[ãẽĩõũ]/gi, (c) => ({ 'ã': 'a', 'ẽ': 'e', 'ĩ': 'i', 'õ': 'o', 'ũ': 'u' }[c.toLowerCase()] || c))
+      .toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 
-    function renderSpec(){
-      const s=$("srcLang").value,t=$("tgtLang").value,k=SC[t]?t:(SC[s]?s:"Mooré");
-      $("specLabel").textContent=`Caractères spéciaux ${k} :`;
-      const b=$("specBar");b.innerHTML=SC[k].map(c=>`<button class="sb" type="button">${esc(c)}</button>`).join("");
-      b.querySelectorAll("button").forEach(x=>x.onclick=()=>{const i=$("transInput"),p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+x.textContent+i.value.slice(i.selectionEnd??p);i.focus();});
-    }
-    on("srcLang","change",renderSpec);on("tgtLang","change",renderSpec);
-    on("swapLangBtn","click",()=>{const a=$("srcLang"),b=$("tgtLang"),t=a.value;a.value=b.value;b.value=t;renderSpec();});
-    on("clearTransBtn","click",()=>{$("transInput").value="";$("transResult").textContent="La traduction s'affichera ici.";});
-    on("dictateBtn","click",()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast("Dictée indisponible");const r=new SR();r.lang="fr-FR";r.onresult=e=>{$("transInput").value=e.results[0][0].transcript;};r.start();toast("Parlez…");});
-    const renderHist=()=>{const l=rj("sam_h3",[]);$("transHistory").innerHTML=l.length?l.slice(0,8).map(h=>`<div class="hi"><div class="m">${esc(h.s)} → ${esc(h.t)}</div><div>${esc(h.q)}</div><strong>${esc(h.a)}</strong></div>`).join(""):`<span style="font-size:12px;color:var(--muted);">Aucune traduction récente.</span>`;};
-    on("doTransBtn","click",async()=>{
-      const q=$("transInput").value.trim();if(!q)return toast("Écrivez un texte");if(!auth?.currentUser)return toast("Connectez-vous");
-      const s=$("srcLang").value,t=$("tgtLang").value;$("transResult").textContent="Traduction rapide…";
-      try{const a=await gFast(`Traduis de ${s} vers ${t} : "${q}"`,"Traducteur expert Burkina Faso. Réponds UNIQUEMENT par la traduction.",200,FM);$("transResult").textContent=a;const l=rj("sam_h3",[]);l.unshift({s,t,q,a});wj("sam_h3",l.slice(0,20));renderHist();}
-      catch(e){$("transResult").textContent="Erreur : "+(e?.message||"réseau");}
-    });
-    on("speakTransBtn","click",()=>say($("transResult").textContent));
-    on("copyTransBtn","click",()=>navigator.clipboard?.writeText($("transResult").textContent).then(()=>toast("Copié !")));
-    on("favTransBtn","click",()=>{const f=rj("sam_f3",[]);f.unshift({q:$("transInput").value,a:$("transResult").textContent});wj("sam_f3",f.slice(0,30));toast("Favori ajouté ⭐");});
-
-    const getP=()=>rj("sam_p3",{s:0,m:0});
-    const renP=()=>{const p=getP();$("progLevel").textContent=`Niveau ${1+Math.floor(p.s/50)}`;$("progFill").style.width=`${Math.min(100,(p.s%50)*2||12)}%`;$("progText").textContent=`${p.m} mot(s) maîtrisé(s) • Score : ${p.s}`;};
-    function renLearn(){
-      const lb=$("learnLangChips");lb.innerHTML=["Mooré","Dioula","Haoussa"].map(l=>`<button class="ch ${l===ll?"on":""}" data-l="${l}">${l}</button>`).join("");
-      lb.querySelectorAll("button").forEach(b=>b.onclick=()=>{ll=b.dataset.l;renLearn();});
-      $("quizTitle").textContent=`Grand Défi Quiz • ${ll}`;
-      const cb=$("quizCatChips");cb.innerHTML=QCAT.map(c=>`<button class="ch ${c===qc?"on":""}" data-c="${c}">${c}</button>`).join("");
-      cb.querySelectorAll("button").forEach(b=>b.onclick=()=>{qc=b.dataset.c;renLearn();});
-      const fb=$("quizFormatChips");fb.innerHTML=[[5,"⚡ Express (5)"],[10,"🎯 Défi (10)"],[15,"👑 Marathon (15)"]].map(x=>`<button class="ch ${x[0]===qn?"on":""}" data-n="${x[0]}">${x[1]}</button>`).join("");
-      fb.querySelectorAll("button").forEach(b=>b.onclick=()=>{qn=+b.dataset.n;renLearn();});
-      $("lessonModules").innerHTML=MODS.map(m=>`<button class="lr" data-t="${esc(m[1])}"><span class="li">${m[3]}</span><span><strong style="display:block;font-size:13px;">${m[0]} • ${m[1]}</strong><span style="font-size:11px;color:var(--muted);">${m[2]}</span></span></button>`).join("");
-      $("lessonModules").querySelectorAll("button").forEach(b=>b.onclick=()=>openChatPrompt(`Mini-leçon en ${ll} sur : ${b.dataset.t} (4 expressions).`));
-      $("persGrid").innerHTML=PERS.map(p=>`<div class="pc"><div class="pi"><img src="./${p[2]}" alt="${esc(p[0])}" /></div><div class="pin"><strong>${esc(p[0])}</strong><span>${esc(p[1])}</span></div></div>`).join("");
-      $("persGrid").querySelectorAll("img").forEach((im,i)=>fbImg(im,PERS[i][2]));
-      renP();
-    }
-    function buildQ(){const pool=QB[ll]||QB["Mooré"];let f=qc==="Tous"?pool:pool.filter(q=>q[0]===qc);if(f.length<2)f=pool;return Array.from({length:qn},(_,i)=>{const b=f[i%f.length],ok=b[2][0],o=[...b[2]].sort(()=>Math.random()-.5);return{q:b[1],o,a:o.indexOf(ok)};});}
-    function renQ(){
-      const bx=$("quizBox");bx.hidden=false;
-      if(qa.i>=qa.items.length){bx.innerHTML=`<div style="text-align:center;"><h4>Bravo ! ${qa.s} / ${qa.items.length}</h4><button id="rqB" class="bp">Rejouer</button></div>`;on("rqB","click",()=>{qa={items:buildQ(),i:0,s:0,lk:false};renQ();});return;}
-      const c=qa.items[qa.i];
-      bx.innerHTML=`<div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:5px;">Q ${qa.i+1}/${qa.items.length} • Score ${qa.s}</div><div style="font-size:15px;font-weight:700;margin-bottom:9px;">${esc(c.q)}</div>${c.o.map((x,i)=>`<button class="qo" data-i="${i}">${esc(x)}</button>`).join("")}`;
-      bx.querySelectorAll(".qo").forEach(b=>b.onclick=()=>{if(qa.lk)return;qa.lk=true;const p=+b.dataset.i;bx.querySelectorAll(".qo").forEach((ob,oi)=>{if(oi===c.a)ob.classList.add("ok");else if(oi===p)ob.classList.add("ko");});if(p===c.a){qa.s++;const pg=getP();pg.s+=10;pg.m++;wj("sam_p3",pg);renP();}setTimeout(()=>{qa.i++;qa.lk=false;renQ();},700);});
-    }
-    on("launchQuizBtn","click",()=>{qa={items:buildQ(),i:0,s:0,lk:false};renQ();});
-
-    // STRICT 24H AIB & RTB NEWS
-    const nrm=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,48);
-    const pd=r=>{if(!r)return 0;let s=String(r).trim();if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(s))s+="Z";else if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s))s=s.replace(" ","T")+"Z";const t=Date.parse(s);return Number.isFinite(t)?t:0;};
-    const ok24=(ts,now=Date.now())=>ts>0&&ts>=now-DAY&&ts<=now+72e5;
-    const rel=ts=>{const m=Math.floor(Math.max(0,Date.now()-ts)/6e4);return m<1?"À l'instant":m<60?`Il y a ${m} min`:`Il y a ${Math.floor(m/60)}h${m%60?" "+m%60+"m":""}`;};
-    const exp=ts=>{const r=Math.max(0,ts+DAY-Date.now()),h=Math.floor(r/36e5),m=Math.floor((r%36e5)/6e4);return h>0?`Expire ${h}h${String(m).padStart(2,"0")}`:`Expire ${m}m`;};
-    async function ft(u,ms=8500){const c=new AbortController(),i=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{signal:c.signal,cache:"no-store"});}finally{clearTimeout(i);}}
-    async function ftxt(u){try{const r=await ft(u);if(r.ok){const t=await r.text();if(t.trim())return t;}}catch{}try{const r=await ft("https://api.allorigins.win/raw?url="+encodeURIComponent(u),10500);if(r.ok)return await r.text();}catch{}return "";}
-    async function fWp(b,src){const now=Date.now(),t=await ftxt(`${b}?_embed=wp:featuredmedia&per_page=15&orderby=date&order=desc&after=${encodeURIComponent(new Date(now-DAY-36e5).toISOString())}&_t=${now}`);if(!t.trim().startsWith("["))return[];try{return JSON.parse(t).map(p=>{const ts=pd(p.date_gmt||p.date),ti=strip(p.title?.rendered);return ti&&p.link&&ok24(ts,now)?{s:src,t:ti,d:strip(p.excerpt?.rendered||p.content?.rendered).slice(0,190),l:p.link,i:p._embedded?.["wp:featuredmedia"]?.[0]?.source_url||"",ts}:null;}).filter(Boolean);}catch{return[];}}
-    function pXml(xml,src,kw=""){
-      if(!xml)return[];const now=Date.now(),doc=new DOMParser().parseFromString(xml,"text/xml"),out=[];
-      for(const it of doc.querySelectorAll("item")){const ti=strip(it.querySelector("title")?.textContent),l=(it.querySelector("link")?.textContent||"").trim(),ts=pd(it.querySelector("pubDate")?.textContent);const st=it.querySelector("source")?.textContent||"";if(kw&&!`${st} ${l} ${ti}`.toLowerCase().includes(kw))continue;if(ti&&l&&ok24(ts,now))out.push({s:src,t:ti.replace(/\s*-\s*(AIB|RTB|aib\.media|rtb\.bf).*$/i,"").trim(),d:strip(it.querySelector("description")?.textContent).slice(0,190),l,i:"",ts});}
-      for(const e of doc.querySelectorAll("entry")){const v=(e.getElementsByTagName("yt:videoId")[0]?.textContent||"").trim(),ti=strip(e.querySelector("title")?.textContent),ts=pd(e.querySelector("published")?.textContent||e.querySelector("updated")?.textContent);if(ti&&v&&ok24(ts,now))out.push({s:"RTB TV",t:ti,d:"Reportage officiel RTB.",l:`https://www.youtube.com/watch?v=${v}`,i:`https://i.ytimg.com/vi/${v}/hqdefault.jpg`,ts});}
-      return out;
-    }
-    async function fR2j(u,src){try{const r=await ft(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(u)}&_t=${Date.now()}`);if(!r.ok)return[];const j=await r.json(),now=Date.now();return(j.items||[]).map(x=>{const ts=pd(x.pubDate),ti=strip(x.title);return ti&&x.link&&ok24(ts,now)?{s:src,t:ti,d:strip(x.description).slice(0,190),l:x.link,i:x.thumbnail||"",ts}:null;}).filter(Boolean);}catch{return[];}}
-    function pruneNews(){const seen=new Set();news=news.filter(a=>a&&ok24(a.ts)).sort((a,b)=>b.ts-a.ts).filter(a=>{const k=nrm(a.t);if(!k||seen.has(k))return false;seen.add(k);return true;});wj("sam_n24",{c:nlc,x:news});}
-    function renderNews(){
-      pruneNews();const cA=news.filter(a=>a.s==="AIB").length,cR=news.filter(a=>a.s==="RTB").length,cT=news.filter(a=>a.s==="RTB TV").length;
-      const hm=nlc?new Date(nlc).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"--:--";
-      $("newsStatusText").innerHTML=`<span class="ld"></span>${nld?"Actualisation…":`${news.length} actu(s) <24h • ${hm}`}`;
-      const fc=$("newsFilterChips");fc.innerHTML=[["ALL",`Toutes (${news.length})`],["AIB",`AIB (${cA})`],["RTB",`RTB (${cR})`],["RTB TV",`RTB TV (${cT})`]].map(o=>`<button class="ch ${nf===o[0]?"on":""}" data-f="${o[0]}">${o[1]}</button>`).join("");
-      fc.querySelectorAll("button").forEach(b=>b.onclick=()=>{nf=b.dataset.f;renderNews();});
-      const show=nf==="ALL"?news:news.filter(a=>a.s===nf);
-      $("newsList").innerHTML=show.length?show.map((a,i)=>`<article class="nc">${a.i?`<img class="nt" src="${esc(a.i)}" loading="lazy" onerror="this.remove()" />`:""}<div class="nb"><div class="nm"><span class="bdg ${a.s==="RTB TV"?"rtbtv":a.s==="RTB"?"rtb":""}">${esc(a.s)}</span><span style="font-size:11px;color:var(--muted);">${rel(a.ts)}</span><span class="exp">⏱ ${exp(a.ts)}</span></div><h4>${esc(a.t)}</h4>${a.d?`<p>${esc(a.d)}</p>`:""}<div class="na2"><a style="background:#f3f2ef;color:#111;" href="${esc(a.l)}" target="_blank" rel="noopener">Lire →</a><button style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;" data-i="${i}">✨ Résumer IA</button></div></div></article>`).join(""):`<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">${nld?"Chargement AIB & RTB…":"Aucune nouvelle dépêche AIB ou RTB dans les dernières 24h."}</div>`;
-      $("newsList").querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=show[+b.dataset.i];$("sumTitle").textContent="Résumé • "+a.s;$("sumBody").innerHTML="Génération…";$("summaryModal").hidden=false;try{$("sumBody").innerHTML=md(await gFast(`Résume en 3 points :\n${a.t}\n${a.d}`,"Sam AI journaliste BF.",260));}catch(e){$("sumBody").textContent="Erreur : "+e.message;}});
-    }
-    async function refreshNews(){
-      if(nld)return;nld=true;renderNews();const t=Date.now();
-      const rs=await Promise.allSettled([fWp("https://www.aib.media/wp-json/wp/v2/posts","AIB"),fWp("https://www.aib.bf/wp-json/wp/v2/posts","AIB"),fWp("https://www.rtb.bf/wp-json/wp/v2/posts","RTB"),fR2j("https://www.aib.media/feed/","AIB"),fR2j("https://www.rtb.bf/feed/","RTB"),ftxt(`https://www.youtube.com/feeds/videos.xml?channel_id=${YT}&_t=${t}`).then(x=>pXml(x,"RTB TV")),ftxt(`https://news.google.com/rss/search?q=${encodeURIComponent('(site:aib.media OR site:aib.bf) when:1d')}&hl=fr&gl=BF&ceid=BF:fr&_t=${t}`).then(x=>pXml(x,"AIB","aib")),ftxt(`https://news.google.com/rss/search?q=${encodeURIComponent('site:rtb.bf when:1d')}&hl=fr&gl=BF&ceid=BF:fr&_t=${t}`).then(x=>pXml(x,"RTB","rtb"))]);
-      for(const r of rs)if(r.status==="fulfilled"&&Array.isArray(r.value))news.push(...r.value);
-      nlc=Date.now();nld=false;renderNews();
-    }
-    on("refreshNewsBtn","click",refreshNews);on("closeSumBtn","click",()=>$("summaryModal").hidden=true);
-
-    // CHAT
-    const addM=(r,t)=>{const d=document.createElement("div");d.className="msg "+r;d.innerHTML=r==="a"?md(t):esc(t);$("chatLog").appendChild(d);$("chatLog").scrollTop=1e9;return d;};
-    const openChat=()=>{$("chatModal").hidden=false;if(!$("chatLog").children.length)addM("a","Bonjour ! Je suis **Sam AI**. Touchez **📞** ou **📹** en haut pour m'appeler !");};
-    const openChatPrompt=t=>{openChat();$("chatInput").value=t;$("chatForm").dispatchEvent(new Event("submit",{cancelable:true}));};
-    on("chatFab","click",openChat);on("closeChatBtn","click",()=>$("chatModal").hidden=true);
-    on("chatForm","submit",async e=>{e.preventDefault();const inp=$("chatInput"),t=inp.value.trim();if(!t)return;inp.value="";addM("u",t);ch.push({role:"user",parts:[{text:t}]});const ae=addM("a","…");try{const rep=await gStream(ch.slice(-8),"Tu es Sam AI, assistant burkinabè chaleureux et concis.",p=>{ae.innerHTML=md(p);$("chatLog").scrollTop=1e9;});ch.push({role:"model",parts:[{text:rep}]});}catch(er){ae.textContent="Erreur : "+er.message;}});
-
-    // SIMLI WEBRTC + CALL
-    const sStat=(l,k="")=>{const b=$("simliBadge");b.textContent=l;b.className="sbd "+k;$("simliRetryBtn").hidden=k!=="err";};
-    function stopSimli(){sstop=true;scon=false;sfv=false;sse=0;if(ska){clearInterval(ska);ska=null;}if(sws){try{sws.close();}catch{}sws=null;}if(spc){try{spc.close();}catch{}spc=null;}const v=$("simliVideo");v.srcObject=null;v.hidden=true;$("simliAudio").srcObject=null;$("simliUnmuteBtn").hidden=true;$("callAvatarWrap").classList.remove("lv");if(ci.dataset.f!=="done")ci.style.display="block";}
-    const resamp=u8=>{const n=Math.floor(u8.byteLength/2);if(n<=1)return new Uint8Array(0);const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),o=Math.max(1,Math.floor(n*2/3)),out=new Uint8Array(o*2),ov=new DataView(out.buffer);for(let i=0;i<o;i++){const p=i*1.5,i0=Math.min(n-1,Math.floor(p)),i1=Math.min(n-1,i0+1);ov.setInt16(i*2,Math.max(-32768,Math.min(32767,Math.round(v.getInt16(i0*2,true)+(v.getInt16(i1*2,true)-v.getInt16(i0*2,true))*(p-i0)))),true);}return out;};
-    async function speakCall(txt){
-      const cl=String(txt||"").replace(/\*\*/g,"").trim();if(!cl)return;
-      if(scon&&sws?.readyState===1&&stts){try{const r=await pfetch("/gemini/models/gemini-2.5-flash-preview-tts:generateContent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:cl}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Aoede"}}}}})},12000);if(r.ok){const d=(await r.json()).candidates?.[0]?.content?.parts?.find(p=>p.inlineData?.data)?.inlineData?.data;if(d){const b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const p16=resamp(u);sse=Math.max(Date.now(),sse)+Math.floor(p16.byteLength/32);for(let o=0;o<p16.byteLength;o+=4800)sws.send(p16.slice(o,o+((Math.min(p16.byteLength,o+4800)-o)&~1)));return;}}else if([400,403,404].includes(r.status))stts=false;}catch{}}
-      say(cl);
-    }
-    async function startSimli(){
-      stopSimli();sstop=false;sStat("Connexion avatar Simli…");
-      try{
-        const [tr,ir]=await Promise.all([pfetch("/simli/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({faceId:FACE,handleSilence:true,maxSessionLength:600,maxIdleTime:180})},12000),pfetch("/simli/ice",{method:"GET"},8000).catch(()=>null)]);
-        if(sstop||!co)return;if(!tr.ok)throw new Error("HTTP "+tr.status);
-        const tok=(await tr.json()).session_token;if(!tok)throw new Error("Token absent");
-        let ice=[{urls:"stun:stun.l.google.com:19302"}];if(ir?.ok){try{const ij=await ir.json(),a=Array.isArray(ij)?ij:ij?.iceServers;if(a?.length)ice=a;}catch{}}
-        const pc=new RTCPeerConnection({iceServers:ice});spc=pc;pc.addTransceiver("audio",{direction:"recvonly"});pc.addTransceiver("video",{direction:"recvonly"});
-        pc.ontrack=ev=>{if(sstop)return;const s=ev.streams?.[0]||new MediaStream([ev.track]);if(ev.track.kind==="video"){const v=$("simliVideo");v.srcObject=s;v.hidden=false;v.play().then(()=>{sfv=true;$("callAvatarWrap").classList.add("lv");ci.style.display="none";$("callAvatarFallbackSvg").style.display="none";sStat("AVATAR SIMLI • EN DIRECT","live");}).catch(()=>$("simliUnmuteBtn").hidden=false);}else{const a=$("simliAudio");a.srcObject=new MediaStream([ev.track]);a.play().catch(()=>$("simliUnmuteBtn").hidden=false);}};
-        const ws=new WebSocket(`${SIMLI_WS}/compose/webrtc/p2p?session_token=${encodeURIComponent(tok)}`);ws.binaryType="arraybuffer";sws=ws;
-        const wop=new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("Délai WS")),10000);ws.onopen=()=>{clearTimeout(t);res();};ws.onerror=()=>{clearTimeout(t);rej(new Error("WS refusé"));};});
-        const anp=new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("WebRTC expiré")),12000);ws.onmessage=e=>{if(typeof e.data!=="string")return;const m=e.data.trim();if(m==="START"){scon=true;try{ws.send(new Uint8Array(5120));}catch{}if(ska)clearInterval(ska);ska=setInterval(()=>{if(scon&&ws.readyState===1&&Date.now()>sse+1200)try{ws.send(new Uint8Array(3200));}catch{}},20000);}else if(m.startsWith("{")){try{const o=JSON.parse(m);if(String(o.type).toLowerCase()==="answer"&&o.sdp){clearTimeout(t);res(o);}else if(o.error){clearTimeout(t);rej(new Error(o.error));}}catch{}}};});
-        await pc.setLocalDescription(await pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true}));
-        await new Promise(res=>{if(pc.iceGatheringState==="complete")return res();const t=setTimeout(res,2500);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);res();}};});
-        await wop;ws.send(JSON.stringify({sdp:pc.localDescription.sdp,type:"offer"}));await pc.setRemoteDescription(new RTCSessionDescription(await anp));
-      }catch(e){if(!sstop){scon=false;sStat("Simli : "+(e?.message||"indisponible").slice(0,34),"err");}}
-    }
-    on("simliRetryBtn","click",()=>{if(co)startSimli();});
-    on("simliUnmuteBtn","click",()=>{$("simliVideo").play().catch(()=>{});$("simliAudio").play().then(()=>$("simliUnmuteBtn").hidden=true).catch(()=>toast("Audio bloqué"));});
-    async function startCam(){stopCam();try{cst=await navigator.mediaDevices.getUserMedia({video:{facingMode:cf},audio:false});const u=$("callUserVideo");u.srcObject=cst;u.style.transform=cf==="user"?"scaleX(-1)":"none";$("callPipWrap").hidden=false;$("callCamToggleBtn").classList.add("on");}catch{toast("Caméra refusée");}}
-    function stopCam(){if(cst){cst.getTracks().forEach(t=>t.stop());cst=null;}$("callUserVideo").srcObject=null;$("callPipWrap").hidden=true;$("callCamToggleBtn").classList.remove("on");}
-    const stopRec=()=>{if(cr){try{cr.onend=null;cr.stop();}catch{}cr=null;}};
-    function listen(){if(!co||cm||cb)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("callState").textContent="Utilisez le texte ci-dessous";return;}stopRec();try{const r=new SR();cr=r;r.lang="fr-FR";$("callState").textContent="Je vous écoute…";r.onresult=e=>{const s=e.results?.[0]?.[0]?.transcript?.trim();if(s)turn(s);};r.onerror=()=>{if(co&&!cm&&!cb)setTimeout(listen,900);};r.onend=()=>{if(co&&!cm&&!cb)setTimeout(listen,550);};r.start();}catch{$("callState").textContent="Appuyez sur 💬";}}
-    async function turn(txt,img=""){if(!co||cb)return;cb=true;stopRec();$("callYouTxt").textContent=`Vous : « ${txt} »`;$("callState").textContent="Sam réfléchit…";chh.push("U: "+txt);try{const rep=await gFast(img?`Regarde l'image : ${txt}`:`${chh.slice(-5).join("\n")}\nRéponds en 1-2 phrases.`,"Sam AI vocal burkinabè, français clair, sans markdown.",160,FM,img);chh.push("A: "+rep);$("callAiTxt").textContent=rep;$("callState").textContent="Sam parle…";await speakCall(rep);}catch(e){$("callAiTxt").textContent="Erreur : "+e.message;}finally{cb=false;if(co)listen();}}
-    function openCall(mode){co=true;cs=0;cm=false;cb=false;chh=[];$("callModal").hidden=false;$("callModePill").textContent=mode==="video"?"VIDÉO • SAM AI":"VOCAL • SAM AI";const a=$("simliAudio");a.muted=false;a.play().catch(()=>{});if(ct)clearInterval(ct);ct=setInterval(()=>{cs++;$("callTimer").textContent=`${String(Math.floor(cs/60)).padStart(2,"0")}:${String(cs%60).padStart(2,"0")}`;},1000);startSimli();if(mode==="video")startCam();else stopCam();setTimeout(listen,450);}
-    function closeCall(){co=false;cb=false;if(ct){clearInterval(ct);ct=null;}stopRec();stopCam();stopSimli();try{speechSynthesis.cancel();}catch{}$("callModal").hidden=true;}
-    on("chatVoiceCallBtn","click",()=>openCall("voice"));on("chatVideoCallBtn","click",()=>openCall("video"));on("callHangupBtn","click",closeCall);
-    on("callMuteBtn","click",()=>{cm=!cm;$("callMuteBtn").classList.toggle("m",cm);if(cm){stopRec();$("callState").textContent="Micro coupé";}else listen();});
-    on("callCamToggleBtn","click",()=>cst?stopCam():startCam());on("callFlipBtn","click",()=>{cf=cf==="user"?"environment":"user";if(cst)startCam();});
-    on("callSnapBtn","click",()=>{const u=$("callUserVideo");if(!cst||!u.videoWidth)return toast("Activez la caméra");const c=document.createElement("canvas");c.width=480;c.height=Math.round(u.videoHeight/u.videoWidth*480);c.getContext("2d").drawImage(u,0,0,c.width,c.height);turn("Que vois-tu ?",c.toDataURL("image/jpeg",.7).split(",")[1]);});
-    on("callSpeakBtn","click",()=>{try{speechSynthesis.cancel();}catch{}cb=false;listen();});
-    on("callTextForm","submit",e=>{e.preventDefault();const i=$("callTextInput"),t=i.value.trim();if(!t)return;i.value="";turn(t);});
-
-    function renderProf(){if(!user)return;const p=getP();$("profName").textContent=user.displayName||"Utilisateur";$("profEmail").textContent=user.email||"";$("profStats").innerHTML=`Score Quiz : <strong>${p.s}</strong><br>Mots maîtrisés : <strong>${p.m}</strong><br>Favoris : <strong>${rj("sam_f3",[]).length}</strong>`;}
-
-    // AUTH (NON-BLOCKING FOR 3G + SAFARI FIX)
-    function showErr(msg,copyHost=false){const e=$("authErr"),h=location.hostname;e.innerHTML=esc(msg)+(copyHost?`<div style="margin-top:8px;"><button id="cpH" class="bo" style="min-height:36px;font-size:12px;">📋 Copier : ${esc(h)}</button></div>`:"");e.hidden=false;if(copyHost)on("cpH","click",()=>navigator.clipboard?.writeText(h).then(()=>toast("Copié !")).catch(()=>toast(h)));}
-    function handleErr(err){const c=err?.code||"",h=location.hostname;if(c.includes("unauthorized-domain"))return showErr(`Domaine non autorisé dans Firebase : « ${h} ». Ajoutez-le dans Authentication → Paramètres → Domaines autorisés.`,true);if(c.includes("popup-blocked"))return showErr("Safari a bloqué la fenêtre Google. Ouvrez dans Safari ou touchez « Essayer Google par redirection ».");if(c.includes("popup-closed")||c.includes("cancelled"))return showErr("Fenêtre Google fermée avant la fin.");if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found"))return showErr("E-mail ou mot de passe incorrect.");if(c.includes("email-already-in-use"))return showErr("Compte déjà existant.");showErr(`${c?"["+c+"] ":""}${err?.message||"Erreur connexion"}`);}
-    const ensureAuth=()=>{if(!auth||!fbApi){showErr("Connexion à Firebase encore en cours (réseau lent)…");return false;}return true;};
-
-    on("loginEmailBtn","click",async()=>{$("authErr").hidden=true;if(!ensureAuth())return;try{await fbApi.signInWithEmailAndPassword(auth,$("emailInput").value.trim(),$("passInput").value);}catch(e){handleErr(e);}});
-    on("signupEmailBtn","click",async()=>{$("authErr").hidden=true;if(!ensureAuth())return;try{await fbApi.createUserWithEmailAndPassword(auth,$("emailInput").value.trim(),$("passInput").value);}catch(e){handleErr(e);}});
-    on("resetHintBtn","click",()=>toast("Utilisez E-mail + mot de passe ou Google dans Safari."));
-    on("googleBtn","click",()=>{$("authErr").hidden=true;if(!ensureAuth())return;const p=new fbApi.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});fbApi.signInWithPopup(auth,p).catch(e=>{if(e?.code==="auth/popup-blocked"||e?.code==="auth/operation-not-supported-in-this-environment")fbApi.signInWithRedirect(auth,p).catch(handleErr);else handleErr(e);});});
-    on("googleRedirectBtn","click",()=>{$("authErr").hidden=true;if(!ensureAuth())return;const p=new fbApi.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});fbApi.signInWithRedirect(auth,p).catch(handleErr);});
-    on("logoutBtn","click",()=>{if(auth&&fbApi)fbApi.signOut(auth);});
-
-    // INSTANT UI RENDER
-    renderCar("moore");renderCar("dioula");renderSpec();renderHist();renLearn();
-    const cachedN=rj("sam_n24",null);if(cachedN?.x){nlc=cachedN.c||0;news=cachedN.x;pruneNews();}
-    setInterval(()=>{if(tab==="home"&&!co&&$("chatModal").hidden){di++;renderCar("dioula");}},4500);
-    setInterval(()=>{if(tab==="news")renderNews();else pruneNews();},30000);
-    setInterval(()=>{if(tab==="news"&&!nld)refreshNews();},120000);
-
-    // BACKGROUND FIREBASE LOAD (detects ANY config.js format)
-    (async()=>{
-      try{
-        $("authStatus").textContent="Chargement Firebase…";
-        const [appM,authM,cfgM]=await Promise.all([
-          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
-          import("./config.js").catch(()=>({}))
-        ]);
-        const findFb=(r,d=0,s=new Set())=>{if(!r||typeof r!=="object"||d>4||s.has(r))return null;s.add(r);if(typeof r.apiKey==="string"&&r.apiKey&&(r.projectId||r.authDomain))return r;for(const k of Object.keys(r)){try{const f=findFb(r[k],d+1,s);if(f)return f;}catch{}}return null;};
-        let cfg=findFb(cfgM)||findFb(window.firebaseConfig)||findFb(window.FIREBASE_CONFIG)||findFb(window.CONFIG)||findFb(window.APP_CONFIG)||findFb(window.SAM_CONFIG);
-        if(!cfg){
-          try{
-            const raw=await (await fetch("./config.js",{cache:"no-store"})).text();
-            const g=k=>{const m=raw.match(new RegExp(`["']?${k}["']?\\s*[:=]\\s*["']([^"']+)["']`));return m?m[1]:"";};
-            const apiKey=g("apiKey"),projectId=g("projectId"),authDomain=g("authDomain");
-            if(apiKey&&(projectId||authDomain))cfg={apiKey,projectId,authDomain:authDomain||(projectId+".firebaseapp.com"),appId:g("appId"),storageBucket:g("storageBucket"),messagingSenderId:g("messagingSenderId")};
-          }catch{}
+    async function loadOptionalFullDict() {
+      if (state.extraDict) return;
+      try {
+        const mod = await import(`./dict.js?v=${VER}`);
+        if (mod && (Array.isArray(mod.MOORE) || Array.isArray(mod.DIOULA))) {
+          state.extraDict = { moore: mod.MOORE || [], dioula: mod.DIOULA || [] };
         }
-        if(cfg&&!cfg.authDomain&&cfg.projectId)cfg={...cfg,authDomain:cfg.projectId+".firebaseapp.com"};
-        if(!cfg)throw new Error("config.js introuvable ou incomplet (clés : "+Object.keys(cfgM||{}).join(",")+")");
-        auth=authM.getAuth(appM.initializeApp(cfg));fbApi=authM;
-        authM.setPersistence(auth,authM.browserLocalPersistence).catch(()=>{});
-        authM.getRedirectResult(auth).catch(handleErr);
-        $("authStatus").textContent="Prêt • "+location.hostname;
-        authM.onAuthStateChanged(auth,u=>{
-          user=u;$("authScreen").hidden=!!u;$("appShell").hidden=!u;
-          if(u){const fn=(u.displayName||u.email||"").split(/[\s@]/)[0];$("helloTitle").textContent=fn?`Bonjour ${fn} 🇧🇫`:"Bonjour 🇧🇫";setTab(tab);refreshNews();}
-          else closeCall();
-        });
-      }catch(e){
-        $("authStatus").textContent="Erreur chargement";
-        showErr("Erreur Firebase/config.js : "+(e?.message||"réseau"));
+      } catch (_) {}
+    }
+
+    function getDict(lang) {
+      const base = lang === 'Mooré' ? LOCAL_MOORE : LOCAL_DIOULA;
+      const extra = state.extraDict ? (lang === 'Mooré' ? state.extraDict.moore : state.extraDict.dioula) : [];
+      return extra.length ? [...base, ...extra] : base;
+    }
+
+    function matchEntry(qNorm, row, searchLocal) {
+      const target = norm(searchLocal ? row[1] : row[0]);
+      if (target === qNorm) return 100;
+      const vars = String(row[2] || '').split(',').map(norm).filter(Boolean);
+      if (vars.includes(qNorm)) return 95;
+      if (qNorm.length >= 3 && (target.includes(qNorm) || qNorm.includes(target))) return 70;
+      if (qNorm.length >= 3 && vars.some((v) => v === qNorm || v.includes(qNorm))) return 65;
+      return 0;
+    }
+
+    function lookupLocal(text, from, to) {
+      const q = norm(text);
+      if (!q || from === to) return null;
+      const findBest = (lang, searchLocal) => {
+        let best = null, bestScore = 0;
+        for (const row of getDict(lang)) {
+          const sc = matchEntry(q, row, searchLocal);
+          if (sc > bestScore) { bestScore = sc; best = row; }
+        }
+        return bestScore >= 70 ? { row: best, score: bestScore } : null;
+      };
+      if (from === 'Français' && (to === 'Mooré' || to === 'Dioula')) {
+        const hit = findBest(to, false);
+        return hit ? { text: hit.row[1], pron: hit.row[3] || hit.row[1], cat: hit.row[4] || 'Local' } : null;
       }
-    })();
+      if ((from === 'Mooré' || from === 'Dioula') && to === 'Français') {
+        const hit = findBest(from, true);
+        return hit ? { text: hit.row[0], pron: hit.row[3] || hit.row[1], cat: hit.row[4] || 'Local' } : null;
+      }
+      if ((from === 'Mooré' && to === 'Dioula') || (from === 'Dioula' && to === 'Mooré')) {
+        const srcHit = findBest(from, true);
+        if (srcHit) {
+          const frNorm = norm(srcHit.row[0]);
+          for (const row of getDict(to)) {
+            if (norm(row[0]) === frNorm) return { text: row[1], pron: row[3] || row[1], cat: row[4] || 'Local' };
+          }
+        }
+      }
+      return null;
+    }
+
+    function showBootError(msg, domainToCopy = '') {
+      const card = $('bootErr');
+      if (!card) return;
+      card.style.display = 'block';
+      $('bootErrText').textContent = msg;
+      const dWrap = $('domainHelp');
+      if (domainToCopy) {
+        dWrap.style.display = 'block';
+        $('domainVal').textContent = domainToCopy;
+      } else {
+        dWrap.style.display = 'none';
+      }
+    }
+
+    function unlockAudio() {
+      if (state.audioUnlocked) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx && !state.audioCtx) state.audioCtx = new Ctx();
+        if (state.audioCtx && state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(() => {});
+        const a = $('simliAudio');
+        if (a) { a.muted = true; a.play().catch(() => {}); }
+        if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (_) {}
+        state.audioUnlocked = true;
+      } catch (_) {}
+    }
+
+    function setSimliAudioActive(active) {
+      const a = $('simliAudio');
+      if (!a) return;
+      a.muted = !active;
+      if (active && a.paused && a.srcObject) a.play().catch(() => {});
+    }
+
+    function stopMic() {
+      state.isListening = false;
+      if (state.recog) {
+        try { state.recog.onresult = null; state.recog.onerror = null; state.recog.onend = null; } catch (_) {}
+        try { state.recog.abort(); } catch (_) {}
+        try { state.recog.stop(); } catch (_) {}
+        state.recog = null;
+      }
+      const b = $('talkBtn');
+      if (b) {
+        b.classList.remove('listening');
+        b.textContent = state.micMuted ? '🔇 Micro coupé' : '🎙️ Parler';
+      }
+    }
+
+    async function refreshToken() {
+      if (state.fbUser) {
+        try { state.authToken = await state.fbUser.getIdToken(); } catch (_) {}
+      }
+      return state.authToken;
+    }
+
+    const authHdr = () => (state.authToken ? { Authorization: `Bearer ${state.authToken}` } : {});
+
+    async function callGemini(parts, sysPrompt, maxTokens = 220, temp = 0.4) {
+      await refreshToken();
+      let lastErr = 'Erreur réseau';
+      for (const model of GEMINI_MODELS) {
+        try {
+          const r = await fetch(`${PROXY}/gemini/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...authHdr() },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysPrompt }] },
+              contents: [{ role: 'user', parts }],
+              generationConfig: { temperature: temp, maxOutputTokens: maxTokens }
+            })
+          });
+          if (!r.ok) { lastErr = `HTTP ${r.status}`; continue; }
+          const j = await r.json();
+          const txt = j?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
+          if (txt) return txt;
+        } catch (e) { lastErr = e.message || lastErr; }
+      }
+      throw new Error(lastErr);
+    }
+
+    function decodeGeminiPcm(part) {
+      const inline = part?.inlineData;
+      if (!inline?.data) return null;
+      const bin = atob(inline.data);
+      const raw = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+      let rate = 24000;
+      const rm = String(inline.mimeType || '').match(/rate=(\d+)/i);
+      if (rm) {
+        const p = parseInt(rm[1], 10);
+        if (p >= 8000 && p <= 48000) rate = p;
+      }
+      let offset = 0;
+      if (raw.length >= 44 && raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46) {
+        offset = 44;
+        for (let i = 12; i < Math.min(raw.length - 8, 256); i++) {
+          if (raw[i] === 0x64 && raw[i + 1] === 0x61 && raw[i + 2] === 0x74 && raw[i + 3] === 0x61) {
+            offset = i + 8;
+            break;
+          }
+        }
+        const wavRate = new DataView(raw.buffer, raw.byteOffset + 24, 4).getUint32(0, true);
+        if (wavRate >= 8000 && wavRate <= 48000) rate = wavRate;
+      }
+      const usable = (raw.length - offset) & ~1;
+      if (usable < 4) return null;
+      const dv = new DataView(raw.buffer, raw.byteOffset + offset, usable);
+      const inCount = usable / 2;
+      const inS = new Int16Array(inCount);
+      for (let i = 0; i < inCount; i++) inS[i] = dv.getInt16(i * 2, true);
+      if (rate === 16000) return new Uint8Array(inS.buffer);
+      const ratio = rate / 16000;
+      const outCount = Math.max(1, Math.floor(inCount / ratio));
+      const out = new Int16Array(outCount);
+      for (let i = 0; i < outCount; i++) {
+        const pos = i * ratio;
+        const i0 = Math.min(inCount - 1, Math.floor(pos));
+        const i1 = Math.min(inCount - 1, i0 + 1);
+        const f = pos - i0;
+        out[i] = Math.max(-32768, Math.min(32767, Math.round(inS[i0] + (inS[i1] - inS[i0]) * f)));
+      }
+      return new Uint8Array(out.buffer);
+    }
+
+    async function fetchGeminiTtsPcm(text, voice = 'Aoede') {
+      await refreshToken();
+      for (const model of TTS_MODELS) {
+        try {
+          const r = await fetch(`${PROXY}/gemini/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...authHdr() },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
+              }
+            })
+          });
+          if (!r.ok) continue;
+          const j = await r.json();
+          for (const p of (j?.candidates?.[0]?.content?.parts || [])) {
+            const pcm = decodeGeminiPcm(p);
+            if (pcm) return pcm;
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function speakSync(text, onStart) {
+      stopMic();
+      setSimliAudioActive(false);
+      let shown = false;
+      const reveal = () => { if (!shown) { shown = true; if (onStart) onStart(); } };
+      if (!('speechSynthesis' in window)) { reveal(); return Promise.resolve(); }
+      return new Promise((resolve) => {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'fr-FR';
+          u.rate = 1.03;
+          const fr = (window.speechSynthesis.getVoices() || []).find((v) => v.lang?.toLowerCase().startsWith('fr'));
+          if (fr) u.voice = fr;
+          const t = setTimeout(reveal, 280);
+          u.onstart = () => { clearTimeout(t); state.isSpeaking = true; reveal(); };
+          u.onend = () => { clearTimeout(t); state.isSpeaking = false; resolve(); };
+          u.onerror = () => { clearTimeout(t); state.isSpeaking = false; reveal(); resolve(); };
+          window.speechSynthesis.speak(u);
+        } catch (_) {
+          state.isSpeaking = false;
+          reveal();
+          resolve();
+        }
+      });
+    }
+
+    async function deliverCallReply(text, onReveal) {
+      stopMic();
+      if (state.simliLive && state.simliReady && state.simliWs && state.simliWs.readyState === 1) {
+        const pcm16 = await fetchGeminiTtsPcm(text, 'Aoede');
+        if (pcm16 && pcm16.length > 0 && state.simliWs && state.simliWs.readyState === 1) {
+          setSimliAudioActive(true);
+          state.isSpeaking = true;
+          if (onReveal) onReveal();
+          const FRAME = 4800;
+          let n = 0;
+          for (let off = 0; off < pcm16.length; off += FRAME) {
+            if (!state.simliWs || state.simliWs.readyState !== 1) break;
+            state.simliWs.send(pcm16.subarray(off, Math.min(off + FRAME, pcm16.length)));
+            n++;
+            if (n % 4 === 0) await new Promise((r) => setTimeout(r, 25));
+          }
+          await new Promise((r) => setTimeout(r, Math.min(18000, Math.max(900, Math.round((pcm16.length / 32000) * 1000)))));
+          state.isSpeaking = false;
+          setSimliAudioActive(false);
+          return;
+        }
+      }
+      await speakSync(text, onReveal);
+    }
+
+    function renderLangs() {
+      $('fromLbl').textContent = state.fromLang;
+      $('toLbl').textContent = state.toLang;
+    }
+
+    async function doTranslate() {
+      const txt = $('trIn').value.trim();
+      if (!txt || state.isBusy) return;
+      unlockAudio();
+      state.isBusy = true;
+      $('trBtn').disabled = true;
+      $('trOut').innerHTML = '<div class="muted">Traduction en cours...</div>';
+      try {
+        await loadOptionalFullDict();
+        const localHit = lookupLocal(txt, state.fromLang, state.toLang);
+        if (localHit) {
+          $('trOut').innerHTML = `
+            <div class="badge ok">📚 Dico local Sam AI • ${esc(localHit.cat)}</div>
+            <div class="big">${esc(localHit.text)}</div>
+            <div class="muted">Prononciation : <b>${esc(localHit.pron)}</b></div>`;
+          speakSync(localHit.text);
+          return;
+        }
+        const sys = `Tu es le traducteur officiel de Sam AI (Burkina Faso). Traduis fidèlement du ${state.fromLang} vers le ${state.toLang}. Réponds EXACTEMENT sur 2 lignes sans markdown :\nTraduction: <résultat naturel>\nPrononciation: <phonétique simple pour francophone>`;
+        const res = await callGemini([{ text: `Texte à traduire (${state.fromLang} -> ${state.toLang}): ${txt}` }], sys, 160, 0.2);
+        const lines = res.split('\n').map((l) => l.trim()).filter(Boolean);
+        const trLine = (lines[0] || res).replace(/^Traduction\s*:\s*/i, '');
+        const prLine = (lines[1] || '').replace(/^Prononciation\s*:\s*/i, '');
+        $('trOut').innerHTML = `
+          <div class="badge">✨ IA Sam AI (${esc(state.fromLang)} → ${esc(state.toLang)})</div>
+          <div class="big">${esc(trLine)}</div>
+          ${prLine ? `<div class="muted">Prononciation : <b>${esc(prLine)}</b></div>` : ''}`;
+        speakSync(trLine);
+      } catch (e) {
+        $('trOut').innerHTML = `<div class="err">Erreur : ${esc(e.message)}</div>`;
+      } finally {
+        state.isBusy = false;
+        $('trBtn').disabled = false;
+      }
+    }
+
+    async function sendChat() {
+      const txt = $('chatIn').value.trim();
+      if (!txt || state.isBusy) return;
+      unlockAudio();
+      $('chatIn').value = '';
+      const log = $('chatLog');
+      log.insertAdjacentHTML('beforeend', `<div class="msg me">${esc(txt)}</div>`);
+      const aiEl = document.createElement('div');
+      aiEl.className = 'msg ai muted';
+      aiEl.textContent = 'Sam AI réfléchit...';
+      log.appendChild(aiEl);
+      log.scrollTop = log.scrollHeight;
+      state.isBusy = true;
+      try {
+        const hist = state.chatHistory.slice(-6).map((m) => `${m.r}: ${m.t}`).join('\n');
+        const sys = 'Tu es Sam AI, assistant burkinabè bienveillant (français, mooré, dioula). Réponds de manière claire, courte et utile, sans markdown.';
+        const rep = (await callGemini([{ text: (hist ? hist + '\n' : '') + 'Moi: ' + txt }], sys, 260, 0.45)).replace(/[*#_`]+/g, '').trim();
+        state.chatHistory.push({ r: 'Moi', t: txt }, { r: 'Sam AI', t: rep });
+        await speakSync(rep, () => {
+          aiEl.classList.remove('muted');
+          aiEl.textContent = rep;
+          log.scrollTop = log.scrollHeight;
+        });
+      } catch (e) {
+        aiEl.className = 'msg err';
+        aiEl.textContent = 'Erreur : ' + e.message;
+      } finally {
+        state.isBusy = false;
+      }
+    }
+
+    function parseDateMs(d) {
+      const t = Date.parse(d || '');
+      return Number.isFinite(t) ? t : 0;
+    }
+
+    async function fetchRss(rssUrl, sourceName) {
+      const urls = [
+        `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`
+      ];
+      for (const u of urls) {
+        try {
+          const r = await fetch(u, { signal: AbortSignal.timeout(7000) });
+          if (!r.ok) continue;
+          const ct = r.headers.get('content-type') || '';
+          if (ct.includes('json') || u.includes('rss2json')) {
+            const j = await r.json();
+            if (Array.isArray(j.items) && j.items.length) {
+              return j.items.map((it) => ({
+                title: String(it.title || '').replace(/<[^>]+>/g, '').trim(),
+                link: it.link || '',
+                src: sourceName,
+                ts: parseDateMs(it.pubDate)
+              }));
+            }
+          } else {
+            const xml = await r.text();
+            const doc = new DOMParser().parseFromString(xml, 'text/xml');
+            const nodes = [...doc.querySelectorAll('item, entry')];
+            if (nodes.length) {
+              return nodes.map((n) => ({
+                title: (n.querySelector('title')?.textContent || '').trim(),
+                link: n.querySelector('link')?.getAttribute('href') || n.querySelector('link')?.textContent || '',
+                src: sourceName,
+                ts: parseDateMs(n.querySelector('pubDate, published, updated')?.textContent)
+              }));
+            }
+          }
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    async function loadNews() {
+      const box = $('newsList');
+      const sum = $('newsSum');
+      box.innerHTML = '<div class="muted">Chargement des dépêches récentes (&lt;24h)...</div>';
+      sum.innerHTML = '';
+      const now = Date.now();
+      const DAY = 24 * 3600 * 1000;
+      const feeds = [
+        fetchRss('https://www.aib.bf/feed/', 'AIB Burkina'),
+        fetchRss('https://www.rtb.bf/feed/', 'RTB Burkina'),
+        fetchRss(`https://www.youtube.com/feeds/videos.xml?channel_id=${RTB_YT_CH}`, 'RTB YouTube'),
+        fetchRss('https://news.google.com/rss/search?q=Burkina+Faso+when:1d&hl=fr&gl=BF&ceid=BF:fr', 'Google News BF')
+      ];
+      const all = (await Promise.all(feeds)).flat().filter((x) => x.title && x.ts > 0 && (now - x.ts) <= DAY);
+      const seen = new Set();
+      const clean = all.sort((a, b) => b.ts - a.ts).filter((x) => {
+        const k = norm(x.title).slice(0, 48);
+        if (!k || seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      }).slice(0, 12);
+      state.newsItems = clean;
+      if (!clean.length) {
+        box.innerHTML = '<div class="card muted">Aucune dépêche vérifiée de moins de 24h accessible pour le moment. Sam AI n’invente aucune information.</div>';
+        return;
+      }
+      box.innerHTML = clean.map((n) => {
+        const h = Math.max(0, Math.floor((now - n.ts) / 3600000));
+        const ago = h < 1 ? 'à l’instant' : `il y a ${h}h`;
+        return `<a class="news-it" href="${esc(n.link)}" target="_blank" rel="noopener">
+          <div class="n-meta">${esc(n.src)} • ${ago}</div>
+          <div class="n-title">${esc(n.title)}</div>
+        </a>`;
+      }).join('');
+      try {
+        const rawList = clean.slice(0, 6).map((x, i) => `${i + 1}. [${x.src}] ${x.title}`).join('\n');
+        const sys = 'Tu es journaliste factuel. Résume STRICTEMENT en 3 points courts les titres fournis ci-dessous. N’ajoute AUCUN fait, nom, lieu ou chiffre absent de ces titres.';
+        const res = await callGemini([{ text: `Titres vérifiés (<24h) :\n${rawList}` }], sys, 200, 0.1);
+        sum.innerHTML = `<div class="card"><b>📰 Synthèse vérifiée (&lt;24h)</b><div style="margin-top:6px;white-space:pre-line">${esc(res)}</div></div>`;
+      } catch (_) {}
+    }
+
+    function updateVisionPill() {
+      const p = $('visionPill');
+      if (!p) return;
+      const ok = !!(state.camStream && state.camStream.getVideoTracks().some((t) => t.readyState === 'live'));
+      p.textContent = ok ? '📷 Vision OK' : '📷 Caméra off';
+      p.className = 'pill ' + (ok ? 'ok' : 'warn');
+    }
+
+    function setCallStatus(txt, ok = false) {
+      const el = $('simliPill');
+      if (!el) return;
+      el.textContent = txt;
+      el.className = 'pill ' + (ok ? 'ok' : 'warn');
+    }
+
+    async function startCam() {
+      try {
+        if (state.camStream) state.camStream.getTracks().forEach((t) => t.stop());
+        const s = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: state.camFront ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        state.camStream = s;
+        const v = $('camPreview');
+        if (v) { v.srcObject = s; v.play().catch(() => {}); }
+      } catch (_) {
+        state.camStream = null;
+      }
+      updateVisionPill();
+    }
+
+    function stopCam() {
+      if (state.camStream) {
+        state.camStream.getTracks().forEach((t) => t.stop());
+        state.camStream = null;
+      }
+      updateVisionPill();
+    }
+
+    function grabCamFrame() {
+      const v = $('camPreview');
+      if (!v || !state.camStream || v.readyState < 2 || !v.videoWidth) return null;
+      const scale = Math.min(1, 512 / v.videoWidth);
+      const w = Math.max(64, Math.round(v.videoWidth * scale));
+      const h = Math.max(64, Math.round(v.videoHeight * scale));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(v, 0, 0, w, h);
+      return c.toDataURL('image/jpeg', 0.72).split(',')[1] || null;
+    }
+
+    function closeSimli() {
+      clearInterval(state.simliKeepAlive);
+      state.simliKeepAlive = null;
+      state.simliReady = false;
+      state.simliLive = false;
+      setSimliAudioActive(false);
+      try { state.simliWs?.close(); } catch (_) {}
+      try { state.simliPc?.close(); } catch (_) {}
+      state.simliWs = null;
+      state.simliPc = null;
+      setCallStatus('Avatar veille', false);
+    }
+
+    async function connectSimli() {
+      closeSimli();
+      setCallStatus('Connexion avatar...', false);
+      try {
+        await refreshToken();
+        const [tokR, iceR] = await Promise.all([
+          fetch(`${PROXY}/simli/token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...authHdr() },
+            body: JSON.stringify({ faceId: SIMLI_FACE, handleSilence: true, maxSessionLength: 600, maxIdleTime: 180 })
+          }),
+          fetch(`${PROXY}/simli/ice`, { headers: authHdr() })
+        ]);
+        if (!tokR.ok) throw new Error(`Simli token ${tokR.status}`);
+        const tokJ = await tokR.json();
+        const sessionToken = tokJ.session_token || tokJ.sessionToken;
+        if (!sessionToken) throw new Error('Token Simli absent');
+        let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+        if (iceR.ok) {
+          const iceJ = await iceR.json();
+          if (Array.isArray(iceJ)) iceServers = iceJ;
+          else if (Array.isArray(iceJ?.iceServers)) iceServers = iceJ.iceServers;
+        }
+
+        const pc = new RTCPeerConnection({ iceServers });
+        state.simliPc = pc;
+        pc.addTransceiver('video', { direction: 'recvonly' });
+        pc.addTransceiver('audio', { direction: 'recvonly' });
+        pc.ontrack = (ev) => {
+          const stream = ev.streams?.[0] || new MediaStream([ev.track]);
+          if (ev.track.kind === 'video') {
+            const v = $('simliVideo');
+            if (v) { v.srcObject = stream; v.play().catch(() => {}); }
+            state.simliLive = true;
+            setCallStatus('Vidéo en direct', true);
+          } else if (ev.track.kind === 'audio') {
+            const a = $('simliAudio');
+            if (a) { a.srcObject = stream; a.muted = true; a.play().catch(() => {}); }
+          }
+        };
+
+        const ws = new WebSocket(`wss://api.simli.ai/compose/webrtc/p2p?session_token=${encodeURIComponent(sessionToken)}`);
+        state.simliWs = ws;
+        ws.binaryType = 'arraybuffer';
+        ws.onmessage = async (ev) => {
+          const msg = typeof ev.data === 'string' ? ev.data.trim() : '';
+          if (!msg) return;
+          if (msg === 'START') {
+            state.simliReady = true;
+            try { ws.send(new Uint8Array(5120)); } catch (_) {}
+            state.simliKeepAlive = setInterval(() => {
+              if (ws.readyState === 1 && !state.isSpeaking) {
+                try { ws.send(new Uint8Array(3200)); } catch (_) {}
+              }
+            }, 24000);
+          } else if (msg === 'SPEAK') {
+            if (!state.isListening) setSimliAudioActive(true);
+          } else if (msg === 'SILENT' || msg.startsWith('ENDFRAME')) {
+            setSimliAudioActive(false);
+          } else if (msg === 'STOP' || msg === 'CLOSING') {
+            setSimliAudioActive(false);
+            state.simliReady = false;
+          } else if (msg.startsWith('{')) {
+            try {
+              const j = JSON.parse(msg);
+              if (j.type === 'answer' && j.sdp) await pc.setRemoteDescription(j);
+            } catch (_) {}
+          }
+        };
+
+        await new Promise((res, rej) => {
+          ws.addEventListener('open', () => res(), { once: true });
+          ws.addEventListener('error', () => rej(new Error('WS Simli fermée')), { once: true });
+        });
+
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await new Promise((res) => {
+          if (pc.iceGatheringState === 'complete') return res();
+          const t = setTimeout(res, 2200);
+          pc.onicegatheringstatechange = () => {
+            if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); }
+          };
+        });
+        ws.send(JSON.stringify({ sdp: pc.localDescription.sdp, type: pc.localDescription.type }));
+      } catch (e) {
+        setCallStatus('Voix prête (vidéo secours)', false);
+      }
+    }
+
+    function listenCall() {
+      if (state.micMuted || state.isBusy || state.isSpeaking) return;
+      if (state.isListening) { stopMic(); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Utilisez le champ 💬 Taper pour parler sur cet iPhone.'); return; }
+      stopMic();
+      if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (_) {}
+      setSimliAudioActive(false);
+      const b = $('talkBtn');
+      if (b) { b.classList.add('listening'); b.textContent = '👂 Écoute... (touchez pour stopper)'; }
+      setTimeout(() => {
+        if (state.micMuted || state.isBusy) { stopMic(); return; }
+        try {
+          const r = new SR();
+          state.recog = r;
+          r.lang = 'fr-FR';
+          r.interimResults = false;
+          r.maxAlternatives = 1;
+          state.isListening = true;
+          r.onresult = (ev) => {
+            const t = ev?.results?.[0]?.[0]?.transcript?.trim();
+            stopMic();
+            if (t) askCall(t);
+          };
+          r.onerror = () => { stopMic(); };
+          r.onend = () => { if (state.isListening) stopMic(); };
+          r.start();
+        } catch (_) { stopMic(); }
+      }, 120);
+    }
+
+    async function askCall(text) {
+      const q = String(text || '').trim();
+      if (!q || state.isBusy) return;
+      stopMic();
+      unlockAudio();
+      state.isBusy = true;
+      const log = $('callLog');
+      log.insertAdjacentHTML('beforeend', `<div class="msg me">${esc(q)}</div>`);
+      log.scrollTop = log.scrollHeight;
+      if (!state.camStream) await startCam();
+      const frame = grabCamFrame();
+      const parts = [];
+      if (frame) parts.push({ inlineData: { mimeType: 'image/jpeg', data: frame } });
+      const hist = state.callHistory.slice(-4).map((m) => `${m.r}: ${m.t}`).join('\n');
+      parts.push({
+        text: (hist ? `Historique:\n${hist}\n\n` : '') +
+          `Utilisateur: ${q}\n` +
+          (frame ? '(Image actuelle de la caméra utilisateur jointe : utilise-la si l’utilisateur demande si tu le vois.)'
+                 : '(Caméra off : explique poliment comment activer la caméra si on te demande si tu vois.)')
+      });
+      const sys = 'Tu es Sara (Sam AI), assistante vidéo burkinabè chaleureuse et rapide. Réponds en 1 à 3 phrases courtes et naturelles en français (sans markdown ni astérisques).';
+      try {
+        const rep = (await callGemini(parts, sys, 180, 0.45)).replace(/[*#_`]+/g, '').trim();
+        state.callHistory.push({ r: 'Moi', t: q }, { r: 'Sara', t: rep });
+        await deliverCallReply(rep, () => {
+          log.insertAdjacentHTML('beforeend', `<div class="msg ai">${esc(rep)}</div>`);
+          log.scrollTop = log.scrollHeight;
+        });
+      } catch (e) {
+        log.insertAdjacentHTML('beforeend', `<div class="msg err">Erreur : ${esc(e.message)}</div>`);
+      } finally {
+        state.isBusy = false;
+        if (state.autoListen && !state.micMuted && state.tab === 'call') {
+          setTimeout(() => listenCall(), 250);
+        }
+      }
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      ['tr', 'chat', 'news', 'call', 'prof'].forEach((k) => {
+        $('view-' + k)?.classList.toggle('active', k === tab);
+        $('nav-' + k)?.classList.toggle('active', k === tab);
+      });
+      if (tab === 'call') {
+        unlockAudio();
+        startCam();
+        if (!state.simliWs || state.simliWs.readyState > 1) connectSimli();
+      } else {
+        stopMic();
+        stopCam();
+        closeSimli();
+      }
+      if (tab === 'news' && !state.newsItems.length) loadNews();
+    }
+
+    async function boot() {
+      $('profVer').textContent = VER;
+      $('trBtn').onclick = doTranslate;
+      $('swapBtn').onclick = () => {
+        [state.fromLang, state.toLang] = [state.toLang, state.fromLang];
+        renderLangs();
+      };
+      $('fromLbl').onclick = () => {
+        const ls = ['Français', 'Mooré', 'Dioula'];
+        state.fromLang = ls[(ls.indexOf(state.fromLang) + 1) % ls.length];
+        renderLangs();
+      };
+      $('toLbl').onclick = () => {
+        const ls = ['Mooré', 'Dioula', 'Français'];
+        state.toLang = ls[(ls.indexOf(state.toLang) + 1) % ls.length];
+        renderLangs();
+      };
+      document.querySelectorAll('[data-q]').forEach((b) => {
+        b.onclick = () => { $('trIn').value = b.dataset.q; doTranslate(); };
+      });
+      $('chatSend').onclick = sendChat;
+      $('chatIn').onkeydown = (e) => { if (e.key === 'Enter') sendChat(); };
+      $('newsReload').onclick = loadNews;
+      $('talkBtn').onclick = () => { unlockAudio(); listenCall(); };
+      $('flipCamBtn').onclick = () => { state.camFront = !state.camFront; startCam(); };
+      $('micMuteBtn').onclick = () => {
+        state.micMuted = !state.micMuted;
+        if (state.micMuted) { state.autoListen = false; stopMic(); }
+        $('micMuteBtn').textContent = state.micMuted ? '🔇 Micro coupé' : '🎤 Micro actif';
+        $('autoBtn').classList.toggle('on', state.autoListen);
+        $('talkBtn').textContent = state.micMuted ? '🔇 Micro coupé' : '🎙️ Parler';
+      };
+      $('autoBtn').onclick = () => {
+        if (state.micMuted) return;
+        state.autoListen = !state.autoListen;
+        $('autoBtn').classList.toggle('on', state.autoListen);
+      };
+      $('typeToggleBtn').onclick = () => {
+        const row = $('callTypeRow');
+        row.style.display = row.style.display === 'flex' ? 'none' : 'flex';
+      };
+      $('callTypeSend').onclick = () => {
+        const t = $('callTypeIn').value.trim();
+        if (!t) return;
+        $('callTypeIn').value = '';
+        askCall(t);
+      };
+      $('callTypeIn').onkeydown = (e) => { if (e.key === 'Enter') $('callTypeSend').click(); };
+      $('hangupBtn').onclick = () => setTab('tr');
+      $('copyDomBtn').onclick = () => {
+        navigator.clipboard?.writeText(location.hostname).catch(() => {});
+      };
+      ['tr', 'chat', 'news', 'call', 'prof'].forEach((k) => {
+        $('nav-' + k).onclick = () => setTab(k);
+      });
+
+      renderLangs();
+
+      let cfg = null;
+      try {
+        const m = await import(`./config.js?v=${Date.now()}`);
+        cfg = m.firebaseConfig || m.default || m.CFG || m;
+      } catch (e) {
+        showBootError('config.js introuvable ou illisible dans le dépôt GitHub (' + e.message + ').');
+        return;
+      }
+      if (!cfg?.apiKey || !cfg?.projectId) {
+        showBootError('config.js incomplet (apiKey / projectId manquant).');
+        return;
+      }
+
+      const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js')
+      ]);
+      const app = initializeApp(cfg);
+      const auth = getAuth(app);
+      state.auth = auth;
+
+      getRedirectResult(auth).catch((err) => {
+        if (err?.code === 'auth/unauthorized-domain') {
+          showBootError('Domaine non autorisé dans Firebase Auth :', location.hostname);
+        }
+      });
+
+      onAuthStateChanged(auth, async (user) => {
+        state.fbUser = user;
+        if (user) {
+          await refreshToken();
+          $('loginGate').style.display = 'none';
+          $('appShell').style.display = 'flex';
+          $('profName').textContent = user.displayName || 'Utilisateur Sam AI';
+          $('profMail').textContent = user.email || '';
+        } else {
+          state.authToken = '';
+          $('loginGate').style.display = 'flex';
+          $('appShell').style.display = 'none';
+        }
+      });
+
+      $('loginBtn').onclick = async () => {
+        unlockAudio();
+        const prov = new GoogleAuthProvider();
+        try {
+          await signInWithPopup(auth, prov);
+        } catch (e) {
+          if (e?.code === 'auth/unauthorized-domain') {
+            showBootError('Ajoutez ce domaine dans Firebase Console > Auth > Domaines autorisés :', location.hostname);
+          } else if (e?.code === 'auth/popup-blocked' || /safari|iphone|ipad/i.test(navigator.userAgent)) {
+            await signInWithRedirect(auth, prov);
+          } else {
+            showBootError('Connexion impossible : ' + (e.message || e.code));
+          }
+        }
+      };
+      $('logoutBtn').onclick = () => signOut(auth);
+    }
+
+    boot();
   </script>
 </body>
 </html>
