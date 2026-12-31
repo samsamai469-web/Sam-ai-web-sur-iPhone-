@@ -173,7 +173,7 @@
         <div class="card" style="display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:18px;font-weight:800;" id="profName">Utilisateur Sam AI</div>
           <div class="muted" id="profMail"></div>
-          <div>Version : <span class="pill ok" id="profVer">v3.4.2-clean-audio</span></div>
+          <div>Version : <span class="pill ok" id="profVer">v3.4.3-cfg-fix</span></div>
         </div>
         <button id="logoutBtn" class="btn soft">Se déconnecter</button>
       </section>
@@ -189,7 +189,7 @@
   </div>
 
   <script type="module">
-    const VER = 'v3.4.2-clean-audio';
+    const VER = 'v3.4.3-cfg-fix';
     const PROXY = 'https://sam-ai-proxy.samsamai469.workers.dev';
     const SIMLI_FACE = 'f735e62c-dce7-4c0b-8e85-1c7e21774c45';
     const RTB_YT_CH = 'UCZl9utbYlPMssMhgrGUqXZA';
@@ -387,6 +387,80 @@
         }
       }
       return null;
+    }
+
+    function findFbCfg(root, depth = 0) {
+      if (!root || typeof root !== 'object' || depth > 3) return null;
+      const k = root.apiKey || root.api_key || root.FIREBASE_API_KEY;
+      const p = root.projectId || root.project_id || root.FIREBASE_PROJECT_ID;
+      if (typeof k === 'string' && k.trim() && typeof p === 'string' && p.trim()) {
+        const out = {
+          apiKey: k.trim(),
+          authDomain: String(root.authDomain || root.auth_domain || `${p.trim()}.firebaseapp.com`).trim(),
+          projectId: p.trim()
+        };
+        const sb = root.storageBucket || root.storage_bucket;
+        const ms = root.messagingSenderId || root.messaging_sender_id;
+        const aid = root.appId || root.app_id;
+        if (sb) out.storageBucket = String(sb).trim();
+        if (ms) out.messagingSenderId = String(ms).trim();
+        if (aid) out.appId = String(aid).trim();
+        return out;
+      }
+      for (const val of Object.values(root)) {
+        if (val && typeof val === 'object') {
+          const found = findFbCfg(val, depth + 1);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    async function loadConfig() {
+      const v = Date.now();
+      let modKeys = [];
+      try {
+        const m = await import(`./config.js?v=${v}`);
+        modKeys = Object.keys(m || {});
+        const found = findFbCfg(m) || findFbCfg({
+          a: window.firebaseConfig, b: window.FIREBASE_CONFIG, c: window.CFG, d: window.SAM_CONFIG, e: window.config
+        });
+        if (found) return { cfg: found };
+      } catch (_) {}
+      try {
+        const r = await fetch(`./config.js?v=${v}`, { cache: 'no-store' });
+        if (!r.ok) return { err: `config.js introuvable (HTTP ${r.status}).` };
+        const raw = await r.text();
+        const pick = (names) => {
+          for (const n of names) {
+            const re = new RegExp(`["']?${n}["']?\\s*[:=]\\s*["'\`]([^"'\`\\r\\n]+)["'\`]`, 'i');
+            const mm = raw.match(re);
+            if (mm && mm[1] && !/^(TON_|YOUR_|CHANGE_|REMPLACE)/i.test(mm[1].trim())) return mm[1].trim();
+          }
+          return '';
+        };
+        const apiKey = pick(['apiKey', 'api_key', 'FIREBASE_API_KEY']);
+        const projectId = pick(['projectId', 'project_id', 'FIREBASE_PROJECT_ID']);
+        if (apiKey && projectId) {
+          const out = {
+            apiKey,
+            authDomain: pick(['authDomain', 'auth_domain']) || `${projectId}.firebaseapp.com`,
+            projectId
+          };
+          const sb = pick(['storageBucket', 'storage_bucket']);
+          const ms = pick(['messagingSenderId', 'messaging_sender_id']);
+          const aid = pick(['appId', 'app_id']);
+          if (sb) out.storageBucket = sb;
+          if (ms) out.messagingSenderId = ms;
+          if (aid) out.appId = aid;
+          return { cfg: out };
+        }
+        return {
+          err: `config.js incomplet (${raw.length} o, exports: ${modKeys.join(', ') || 'aucun'}) : ajoutez apiKey et projectId valides dans config.js.`
+        };
+      } catch (e) {
+        return { err: `Impossible de lire config.js (${e.message}).` };
+      }
     }
 
     function showBootError(msg, domainToCopy = '') {
@@ -1048,18 +1122,12 @@
 
       renderLangs();
 
-      let cfg = null;
-      try {
-        const m = await import(`./config.js?v=${Date.now()}`);
-        cfg = m.firebaseConfig || m.default || m.CFG || m;
-      } catch (e) {
-        showBootError('config.js introuvable ou illisible dans le dépôt GitHub (' + e.message + ').');
+      const loaded = await loadConfig();
+      if (!loaded.cfg) {
+        showBootError(loaded.err || 'config.js invalide.');
         return;
       }
-      if (!cfg?.apiKey || !cfg?.projectId) {
-        showBootError('config.js incomplet (apiKey / projectId manquant).');
-        return;
-      }
+      const cfg = loaded.cfg;
 
       const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }] = await Promise.all([
         import('https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js'),
@@ -1098,9 +1166,9 @@
         } catch (e) {
           if (e?.code === 'auth/unauthorized-domain') {
             showBootError('Ajoutez ce domaine dans Firebase Console > Auth > Domaines autorisés :', location.hostname);
-          } else if (e?.code === 'auth/popup-blocked' || /safari|iphone|ipad/i.test(navigator.userAgent)) {
+          } else if (e?.code === 'auth/popup-blocked' || e?.code === 'auth/operation-not-supported-in-this-environment') {
             await signInWithRedirect(auth, prov);
-          } else {
+          } else if (e?.code !== 'auth/popup-closed-by-user') {
             showBootError('Connexion impossible : ' + (e.message || e.code));
           }
         }
