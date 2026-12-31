@@ -1,2391 +1,568 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0D0F14" />
-  <title>Sam AI • Mooré &amp; Dioula</title>
+  <meta name="theme-color" content="#E83B17" />
+  <title>SAM AI • Mooré &amp; Dioula</title>
   <style>
     :root {
-      --accent: #FF3B1D;
-      --accent-soft: rgba(255, 59, 29, 0.16);
-      --bf-green: #009E49;
-      --bf-gold: #FCD116;
-      --bg: #0D0F14;
-      --surface: #151923;
-      --surface-2: #1D2230;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #F5F7FA;
-      --muted: #9AA3B5;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      --radius: 20px;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    html[data-theme="light"] {
+      --primary: #E83B17;
+      --primary-dark: #C22A0B;
+      --green: #0F6B4E;
+      --gold: #F4B400;
       --bg: #F6F7FB;
-      --surface: #FFFFFF;
-      --surface-2: #EEF1F7;
-      --border: rgba(15, 23, 42, 0.09);
-      --text: #111827;
-      --muted: #5B6476;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --card: #FFFFFF;
+      --ink: #131B2E;
+      --muted: #647087;
+      --border: #E5E8F0;
+      --shadow: 0 8px 24px rgba(19, 27, 46, 0.07);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      min-height: 100dvh; overflow-x: hidden;
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: none;
     }
-    button, input, textarea, select { font-family: inherit; color: inherit; }
-    button { cursor: pointer; border: none; background: none; }
+    button, input, textarea, select { font-family: inherit; }
 
-    .app-shell {
-      max-width: 960px; margin: 0 auto;
-      padding: calc(12px + var(--safe-top)) 16px calc(92px + var(--safe-bottom));
-    }
-
-    /* Topbar */
+    /* Top Bar */
     .topbar {
-      position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      padding: calc(var(--safe-top) + 10px) 16px 10px;
+      background: rgba(246, 247, 251, 0.94);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: calc(10px + var(--safe-top)) 16px 10px;
-    }
-    .topbar-inner {
-      max-width: 960px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo {
-      width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--accent), #FF7847);
-      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 16px;
-      box-shadow: 0 6px 16px rgba(255, 59, 29, 0.35);
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #FF512F, #E83B17);
+      color: #fff; font-weight: 900; font-size: 13px; letter-spacing: 0.4px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(232, 59, 23, 0.28);
     }
-    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; white-space: nowrap; }
-    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-    .icon-pill {
-      min-height: 38px; padding: 0 12px; border-radius: 999px;
-      background: var(--surface); border: 1px solid var(--border);
-      display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+    .brand-title { font-size: 16px; font-weight: 900; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-video-top {
+      min-height: 44px; padding: 0 15px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #FF512F, #E83B17); color: #fff;
+      font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: 0 6px 16px rgba(232, 59, 23, 0.30); cursor: pointer; flex-shrink: 0;
     }
-    .icon-pill img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
 
-    /* Views */
-    .view { display: none; animation: fadeIn 0.2s ease; }
-    .view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    /* Main Scroll Area */
+    .main {
+      padding: calc(var(--safe-top) + 74px) 16px calc(var(--safe-bot) + 96px);
+      max-width: 680px; margin: 0 auto;
     }
-    .section-title {
-      font-size: 17px; font-weight: 800; margin: 20px 0 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .badge {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent);
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #FF6538); color: #fff;
-      font-weight: 700; border-radius: 14px; padding: 12px 16px; min-height: 46px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 8px 20px rgba(255, 59, 29, 0.28);
-    }
-    .btn-secondary {
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      font-weight: 600; border-radius: 14px; padding: 11px 14px; min-height: 46px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    }
+    .page { display: none; }
+    .page.active { display: block; }
 
     /* Hero */
     .hero {
-      background: radial-gradient(circle at top right, rgba(255, 59, 29, 0.25), transparent 55%),
-                  radial-gradient(circle at bottom left, rgba(0, 158, 73, 0.16), transparent 50%),
-                  var(--surface);
-      border: 1px solid var(--border); border-radius: 24px; padding: 18px;
+      background: linear-gradient(135deg, #172033 0%, #24324E 100%);
+      color: #fff; border-radius: 22px; padding: 18px 20px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
       box-shadow: var(--shadow);
     }
-    .hero h1 { margin: 0 0 6px; font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; }
-    .hero p { margin: 0 0 14px; font-size: 14px; color: var(--muted); line-height: 1.45; }
-    .quick-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    .hero-badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: rgba(232, 59, 23, 0.25); color: #FF947A;
+      font-size: 11px; font-weight: 800; margin-bottom: 6px;
     }
-    @media (min-width: 680px) { .quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .quick-btn {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
-      padding: 13px 12px; text-align: left; display: flex; flex-direction: column; gap: 6px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+    .hero h1 { margin: 0 0 4px; font-size: 20px; font-weight: 900; letter-spacing: 0.2px; }
+    .hero h1 span { color: #FF6B4A; }
+    .hero p { margin: 0; font-size: 12.5px; color: rgba(255,255,255,0.78); }
+    .bf-flag {
+      width: 10px; height: 54px; border-radius: 999px; overflow: hidden; flex-shrink: 0;
+      position: relative; display: flex; flex-direction: column;
     }
-    .quick-btn:active { transform: scale(0.97); }
-    .quick-btn.primary { background: linear-gradient(135deg, var(--accent), #FF5E3A); color: #fff; border-color: transparent; }
-    .quick-btn .q-ico { font-size: 22px; }
-    .quick-btn .q-lbl { font-weight: 700; font-size: 14px; }
-    .quick-btn .q-sub { font-size: 11px; opacity: 0.8; }
+    .bf-flag .top { flex: 1; background: #EF2B2D; }
+    .bf-flag .bot { flex: 1; background: #009E49; }
+    .bf-flag .star {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      color: #FCD116; font-size: 13px; line-height: 1;
+    }
 
-    /* Horizontal galleries */
-    .h-scroll {
-      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px;
-      scroll-snap-type: x mandatory; scrollbar-width: none;
+    /* Chips */
+    .chips {
+      display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
-    .h-scroll::-webkit-scrollbar { display: none; }
-    .media-card {
-      flex: 0 0 210px; scroll-snap-align: start;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; overflow: hidden; box-shadow: var(--shadow);
-    }
-    .media-card img {
-      width: 100%; height: 136px; object-fit: cover; display: block;
-      background: linear-gradient(135deg, #232838, #161A24);
-    }
-    .media-card-body { padding: 10px 12px; }
-    .media-card-tag { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
-    .media-card-title { font-weight: 700; font-size: 14px; margin: 2px 0; }
-    .media-card-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
-
-    .person-card {
-      flex: 0 0 162px; scroll-snap-align: start; text-align: left;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; overflow: hidden; padding: 0; box-shadow: var(--shadow);
-    }
-    .person-card img {
-      width: 100%; height: 158px; object-fit: cover; object-position: center 20%; display: block;
-      background: linear-gradient(135deg, #252A3A, #161A24);
-    }
-    .person-card-body { padding: 10px; }
-    .person-card-name { font-weight: 700; font-size: 13px; line-height: 1.25; }
-    .person-card-role { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
-
-    /* Translate & Learn */
-    .lang-bar {
-      display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 12px;
-    }
-    .select-pill, .input-box {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px 12px; font-size: 14px; outline: none;
-    }
-    textarea.input-box { min-height: 106px; resize: vertical; line-height: 1.45; }
-    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .chips::-webkit-scrollbar { display: none; }
     .chip {
-      padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: var(--surface-2); border: 1px solid var(--border); min-height: 36px;
+      min-height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: var(--ink); font-size: 13px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
     }
-    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .vocab-item {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 13px 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px;
-    }
-    .vocab-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .chip.active-mo { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chip.active-di { background: var(--green); color: #fff; border-color: var(--green); }
 
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border);
-      padding: 6px 8px calc(6px + var(--safe-bottom));
+    /* Visual Word Card */
+    .visual-card {
+      background: var(--card); border-radius: 22px; overflow: hidden;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      display: grid; grid-template-columns: 1fr 1.05fr; min-height: 215px;
     }
-    .bottom-nav-inner {
-      max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    .visual-info {
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .cat-pill {
+      display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+      padding: 4px 10px; border-radius: 999px; background: #F0F3FA;
+      font-size: 11px; font-weight: 800; color: #3D4966;
+    }
+    .dot-mo { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+    .dot-di { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .word-main { font-size: 23px; font-weight: 900; line-height: 1.15; margin: 2px 0; }
+    .meaning-pill {
+      display: inline-block; width: fit-content; padding: 6px 12px; border-radius: 999px;
+      color: #fff; font-size: 12px; font-weight: 800; line-height: 1.2;
+    }
+    .meaning-mo { background: var(--primary); }
+    .meaning-di { background: var(--green); }
+    .pron-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+    .btn-speak-circle {
+      width: 48px; height: 48px; border-radius: 50%; border: none; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; box-shadow: 0 5px 14px rgba(0,0,0,0.14);
+    }
+    .btn-speak-mo { background: var(--primary); }
+    .btn-speak-di { background: var(--green); }
+    .pron-text { font-size: 13px; color: var(--muted); font-weight: 700; }
+
+    .visual-photo-wrap {
+      position: relative; background: linear-gradient(135deg, #F6E6D6, #ECD5BD);
+      min-height: 215px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .visual-photo-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      position: absolute; inset: 0; transition: opacity 0.25s ease;
+    }
+    .photo-shimmer {
+      position: absolute; inset: 0;
+      background: linear-gradient(110deg, #F2E2D0 25%, #FAF0E4 45%, #F2E2D0 65%);
+      background-size: 200% 100%; animation: shimmer 1.3s infinite linear;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px; text-align: center; color: #6E4A2B; font-size: 12px; font-weight: 700;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Carousel Nav */
+    .carousel-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 10px 0 18px;
+    }
+    .carousel-arrows { display: flex; align-items: center; gap: 10px; }
+    .btn-round {
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
+      background: #fff; color: var(--ink); font-size: 18px; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .carousel-count { font-size: 13px; font-weight: 800; color: #3D4966; }
+    .dots { display: flex; gap: 5px; align-items: center; }
+    .dot { width: 6px; height: 6px; border-radius: 99px; background: #D2D7E5; transition: all 0.2s; }
+    .dot.active-mo { width: 20px; background: var(--primary); }
+    .dot.active-di { width: 20px; background: var(--green); }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .card h2, .card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 900; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      min-height: 46px; padding: 0 16px; border-radius: 14px; border: none;
+      font-weight: 800; font-size: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-soft { background: #EEF1F8; color: var(--ink); }
+    .btn-google {
+      background: #fff; color: #131B2E; border: 1.5px solid #D8DEE9;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    select, textarea, input[type="text"] {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; font-size: 15px; background: #fff; color: var(--ink); outline: none;
+    }
+    select:focus, textarea:focus, input[type="text"]:focus { border-color: var(--primary); }
+
+    /* Translate */
+    .lang-bar { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .out-box {
+      background: #FFF6F3; border: 1.5px solid #FFD5CA; border-radius: 16px;
+      padding: 14px; margin-top: 12px;
+    }
+    .out-main { font-size: 19px; font-weight: 900; color: var(--primary-dark); margin-bottom: 6px; }
+
+    /* Learn */
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 8px;
+      border-radius: 14px; border: 1.5px solid var(--border); background: #fff;
+      font-size: 14.5px; font-weight: 700; color: var(--ink); cursor: pointer; min-height: 48px;
+    }
+    .quiz-opt.ok { background: #E7F7EF; border-color: var(--green); color: #094D38; }
+    .quiz-opt.ko { background: #FFECEA; border-color: var(--primary); color: #9C1F06; }
+
+    /* News */
+    .news-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      overflow: hidden; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .news-img { width: 100%; height: 155px; object-fit: cover; display: block; background: #E8ECF5; }
+    .news-body { padding: 14px; }
+    .news-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .news-title { margin: 0 0 6px; font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+    .news-desc { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    /* Bottom Nav + Single FAB */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      padding: 6px 6px calc(var(--safe-bot) + 8px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
     }
     .nav-btn {
-      min-height: 52px; border-radius: 14px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 2px; color: var(--muted); font-size: 11px; font-weight: 600;
+      min-height: 50px; border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer;
     }
-    .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
-    .nav-btn span.ico { font-size: 19px; line-height: 1; }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 80; background: var(--bg);
-      display: none; flex-direction: column;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet-backdrop {
-      position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.65);
-      display: none; align-items: flex-end; justify-content: center; padding: 12px;
-    }
-    .modal-sheet-backdrop.open { display: flex; }
-    .modal-sheet {
-      width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 24px; padding: 18px; max-height: 84dvh; overflow-y: auto;
+    .nav-btn.active { color: var(--primary); font-weight: 800; }
+    .fab-chat {
+      position: fixed; right: 16px; bottom: calc(var(--safe-bot) + 74px); z-index: 42;
+      height: 52px; padding: 0 18px; border-radius: 18px; border: none;
+      background: linear-gradient(135deg, #FF512F, #E83B17); color: #fff;
+      font-weight: 900; font-size: 14.5px; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 10px 26px rgba(232, 59, 23, 0.36); cursor: pointer;
     }
 
     /* Chat Modal */
-    .chat-header {
-      padding: calc(10px + var(--safe-top)) 14px 10px; border-bottom: 1px solid var(--border);
+    .modal {
+      position: fixed; inset: 0; z-index: 70; display: none;
+      flex-direction: column; background: var(--bg);
+    }
+    .modal.open { display: flex; }
+    .chat-head {
+      padding: calc(var(--safe-top) + 12px) 14px 12px;
+      background: #fff; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--surface);
     }
-    .chat-call-bar { display: flex; align-items: center; gap: 6px; }
-    .chat-call-btn {
-      min-height: 38px; padding: 0 11px; border-radius: 999px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+    .chat-call-bar {
+      display: flex; gap: 8px; padding: 8px 14px;
+      background: var(--card); border-bottom: 1px solid var(--border);
     }
-    .chat-call-btn.video { background: var(--accent-soft); color: var(--accent); border-color: rgba(255,59,29,0.35); }
-    .chat-messages {
+    .chat-call-bar .btn { flex: 1; min-height: 42px; font-size: 13px; border-radius: 12px; }
+    .chat-msgs {
       flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
-      max-width: 820px; width: 100%; margin: 0 auto;
+      -webkit-overflow-scrolling: touch;
     }
     .msg {
-      max-width: 86%; padding: 11px 14px; border-radius: 18px; font-size: 14.5px; line-height: 1.48;
-      word-break: break-word; white-space: pre-wrap;
+      max-width: 86%; padding: 12px 14px; border-radius: 18px;
+      font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word;
     }
-    .msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 5px; }
-    .msg.ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
-    .msg-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
-    .msg-mini-btn {
-      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
-      background: var(--surface-2); border: 1px solid var(--border); min-height: 32px;
+    .msg.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 5px; }
+    .msg.ai { align-self: flex-start; background: #fff; color: var(--ink); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
+    .msg-sources {
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 6px;
     }
-    .msg-sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .msg-sources a {
-      font-size: 11px; color: var(--accent); text-decoration: none;
-      background: var(--accent-soft); padding: 4px 9px; border-radius: 999px;
+    .msg-source-link {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px;
+      border-radius: 999px; background: #EEF1F8; color: var(--ink);
+      font-size: 11.5px; font-weight: 700; text-decoration: none;
     }
-    .chat-composer {
-      border-top: 1px solid var(--border); background: var(--surface);
-      padding: 10px 12px calc(10px + var(--safe-bottom));
+    .chat-foot {
+      padding: 10px 12px calc(var(--safe-bot) + 12px);
+      background: #fff; border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
     }
-    .chat-composer-inner {
-      max-width: 820px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end;
-    }
+    .chat-foot input { flex: 1; border-radius: 999px; min-height: 46px; }
 
-    /* Call Modal (Ultra Sharp & Fluid) */
-    #callModal {
-      background: radial-gradient(circle at 50% 22%, #1D2333 0%, #090B10 72%);
-      color: #fff;
+    /* Video & Voice Call Overlay */
+    .call-overlay {
+      position: fixed; inset: 0; z-index: 90; display: none;
+      background: #0D111A; color: #fff; overflow: hidden;
+      contain: layout style paint;
     }
+    .call-overlay.open { display: block; }
+    .call-overlay.voice-only #callPip,
+    .call-overlay.voice-only #btnSwitchCam,
+    .call-overlay.voice-only #simliVideo { display: none !important; }
+    .call-stage { position: relative; width: 100%; height: 100%; }
+    #simliVideo {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: 50% 22%; background: #101726;
+      transform: translate3d(0,0,0); backface-visibility: hidden; will-change: transform;
+    }
+    .sara-fallback {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 34%, #2B3959 0%, #111827 72%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity 0.16s ease; contain: layout style paint;
+    }
+    .sara-fallback.hidden { opacity: 0; pointer-events: none; }
+    .sara-avatar-ring {
+      width: 176px; height: 176px; border-radius: 50%; padding: 5px;
+      background: linear-gradient(135deg, #FF512F, #F4B400, #0F6B4E);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 36px rgba(232, 59, 23, 0.34);
+      transform: scale3d(calc(1 + var(--sara-level, 0) * 0.08), calc(1 + var(--sara-level, 0) * 0.08), 1);
+      will-change: transform;
+    }
+    .sara-avatar-inner {
+      width: 100%; height: 100%; border-radius: 50%; background: #1B2436;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .call-pip {
+      position: absolute; right: 14px; top: calc(var(--safe-top) + 66px); z-index: 5;
+      width: 108px; height: 158px; border-radius: 18px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.45); background: #000;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.48); cursor: pointer;
+      transform: translate3d(0,0,0); will-change: transform;
+    }
+    .call-pip video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
     .call-top {
-      padding: calc(12px + var(--safe-top)) 16px 8px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 3;
+      position: absolute; top: 0; left: 0; right: 0; z-index: 6;
+      padding: calc(var(--safe-top) + 12px) 14px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.68), transparent);
     }
     .call-pill {
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.14);
-      display: inline-flex; align-items: center; gap: 7px; backdrop-filter: blur(10px);
+      padding: 7px 12px; border-radius: 999px; background: rgba(17, 24, 39, 0.72);
+      border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(10px);
+      font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 7px;
+      color: #fff;
     }
-    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; }
-    .dot-live.busy { background: #F59E0B; }
-    .dot-live.speaking { background: #FF3B1D; animation: pulseDot 0.9s infinite; }
-    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.7; } }
-
-    .call-stage {
-      flex: 1; position: relative; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 8px 16px; overflow: hidden;
+    .call-bottom {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+      padding: 14px 16px calc(var(--safe-bot) + 20px);
+      background: linear-gradient(0deg, rgba(8,11,18,0.92) 45%, transparent);
     }
-    /* Crisp framed container avoids over-upscaling 512x512 WebRTC video (keeps Simli razor sharp!) */
-    .simli-frame-wrap {
-      position: relative;
-      width: min(92vw, 440px);
-      height: min(56dvh, 460px);
-      border-radius: 28px;
-      overflow: hidden;
-      background: radial-gradient(circle at center, #1F2638 0%, #0E121B 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
-      display: flex; align-items: center; justify-content: center;
-      transform: translateZ(0);
+    .sub-box {
+      background: rgba(17, 24, 39, 0.76); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 18px;
+      padding: 11px 14px; margin-bottom: 12px;
     }
-    #simliVideo {
-      width: 100%; height: 100%;
-      object-fit: cover; object-position: center 20%;
-      display: none;
-      transform: translateZ(0);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      filter: none;
-    }
-    #simliVideo.visible { display: block; }
-
-    .call-fallback-avatar {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 14px; padding: 20px; text-align: center;
-    }
-    .avatar-orb {
-      width: 158px; height: 158px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #FF7847, #FF3B1D 58%, #8F1B0A 100%);
-      display: grid; place-items: center; position: relative;
-      box-shadow: 0 0 0 0 rgba(255, 59, 29, 0.45);
-      will-change: transform, box-shadow;
-      transition: transform 0.08s linear;
-    }
-    .avatar-ring {
-      position: absolute; inset: -14px; border-radius: 50%;
-      border: 2px solid rgba(255, 92, 58, 0.35);
-      pointer-events: none; will-change: transform, opacity;
-    }
-
-    #localCamPreview {
-      position: absolute; right: 14px; bottom: 14px; width: 92px; height: 124px;
-      border-radius: 16px; object-fit: cover; border: 2px solid rgba(255,255,255,0.28);
-      background: #000; display: none; z-index: 4; transform: scaleX(-1);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-    }
-    #localCamPreview.visible { display: block; }
-
-    .call-subs {
-      width: 100%; max-width: 500px; margin-top: 12px; text-align: center;
-      min-height: 62px; display: flex; flex-direction: column; gap: 6px; justify-content: center;
-    }
-    .sub-user { font-size: 13px; color: #9FB0CC; min-height: 18px; }
-    .sub-ai { font-size: 15.5px; font-weight: 600; color: #FFFFFF; line-height: 1.38; }
-
-    .call-meter-wrap {
-      width: min(220px, 60vw); height: 5px; border-radius: 999px;
-      background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 8px;
-    }
-    .call-meter-bar {
-      width: 0%; height: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, #22C55E, #FCD116, #FF3B1D);
-      transition: width 0.06s linear;
-    }
-
+    .sub-user { font-size: 12px; color: #9BD0FF; font-weight: 700; margin-bottom: 4px; min-height: 16px; }
+    .sub-ai { font-size: 14.5px; color: #fff; font-weight: 700; line-height: 1.38; }
     .call-controls {
-      padding: 12px 16px calc(18px + var(--safe-bottom));
-      display: flex; align-items: center; justify-content: center; gap: 18px;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
     }
-    .call-ctrl-btn {
-      width: 58px; height: 58px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #fff; font-size: 22px; display: grid; place-items: center;
+    .ctrl-btn {
+      width: 54px; height: 54px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.16); color: #fff; font-size: 20px;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .call-ctrl-btn.active { background: #F59E0B; color: #111; }
-    .call-ctrl-btn.end { background: #EF4444; border-color: #EF4444; width: 66px; height: 66px; font-size: 24px; }
+    .ctrl-btn.active { background: #fff; color: #131B2E; }
+    .ctrl-btn.hangup { background: #E83B17; width: 62px; height: 62px; font-size: 22px; }
+    .call-text-bar {
+      display: none; gap: 8px; margin-bottom: 12px;
+    }
+    .call-text-bar.open { display: flex; }
+    .call-text-bar input {
+      flex: 1; border-radius: 999px; background: rgba(255,255,255,0.95); color: #131B2E; min-height: 46px;
+    }
+    :root{--primary:#FF3B1D;--primary-dark:#FF3B1D;--bg:#F7F6F4;--border:#ECEAEB;--ink:#000}
+    .topbar{background:rgba(247,246,244,.94)}
+    .btn-video-top,.fab-chat,.brand-logo{background:#FF3B1D}
+    .btn-soft,.cat-pill{background:#ECEAEB}
+    .saved{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border)}
+    .people{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .people figure{margin:0;font-size:12.5px}
+    .people img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:14px}
+    summary{cursor:pointer;min-height:28px}
+    html[data-theme="dark"]{--bg:#121212;--card:#1e1e1e;--ink:#f2f2f2;--muted:#b0b0b0;--border:#333}
+    [data-theme="dark"] :is(.topbar,.bottom-nav,.chip,.btn-round,.btn-soft,.cat-pill,.quiz-opt,.news-card,.chat-head,.chat-call-bar,.chat-foot,.msg.ai,select,textarea,input[type="text"]){background:var(--card);color:var(--ink)}
+    [data-theme="dark"] .msg-source-link{background:#2A2A2A;color:#F2F2F2}
+    [data-theme="dark"] :is(.quiz-opt.ok){background:#0F6B4E}[data-theme="dark"] :is(.quiz-opt.ko){background:#9C1F06}
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-logo">SA</div>
-        <div style="min-width:0">
-          <div class="brand-title">Sam AI</div>
-          <div class="brand-sub">Mooré • Dioula • Haoussa • Burkina Faso</div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button id="themeToggle" class="icon-pill" aria-label="Changer de thème">🌙</button>
-        <button id="authBtn" class="icon-pill">🔐 Google</button>
+    <div class="brand">
+      <div class="brand-logo">SAM</div>
+      <div>
+        <div class="brand-title">SAM AI</div>
+        <div class="brand-sub">Langues &amp; Culture du Burkina Faso</div>
       </div>
     </div>
+    <button class="btn-video-top" id="btnCallTop" type="button">📹 Vidéo</button>
   </header>
 
-  <main class="app-shell">
+  <main class="main">
     <!-- ACCUEIL -->
-    <section id="view-home" class="view active">
+    <section class="page active" id="page-home">
       <div class="hero">
-        <h1>Bienvenue sur Sam AI 🇧🇫</h1>
-        <p>Votre assistant culturel, traducteur Mooré &amp; Dioula, recherche Web en direct et appels vocal/vidéo intelligents.</p>
-        <div class="quick-grid">
-          <button id="btnOpenChat" class="quick-btn primary">
-            <span class="q-ico">💬</span>
-            <span class="q-lbl">Chat IA</span>
-            <span class="q-sub">Gemini 3.8 + Web</span>
-          </button>
-          <button id="btnHomeVoiceCall" class="quick-btn">
-            <span class="q-ico">📞</span>
-            <span class="q-lbl">Appel vocal</span>
-            <span class="q-sub">Fluide &amp; rapide</span>
-          </button>
-          <button id="btnHomeVideoCall" class="quick-btn">
-            <span class="q-ico">📹</span>
-            <span class="q-lbl">Appel vidéo</span>
-            <span class="q-sub">Avatar Sara HD</span>
-          </button>
-          <button id="btnGoTranslate" class="quick-btn">
-            <span class="q-ico">🔤</span>
-            <span class="q-lbl">Traducteur</span>
-            <span class="q-sub">Mooré &amp; Dioula</span>
-          </button>
+        <div>
+          <span class="hero-badge" id="greetingBadge">Matin</span>
+          <h1 id="greetingTitle">BONJOUR, <span>BIENVENUE !</span></h1>
+          <p>Apprenons et comprenons nos langues locales.</p>
+        </div>
+        <div class="bf-flag" aria-hidden="true">
+          <div class="top"></div><div class="bot"></div><span class="star">★</span>
         </div>
       </div>
 
-      <div class="section-title">
-        <span>🇧🇫 Découvrir le Burkina Faso</span>
-        <span class="badge">Patrimoine</span>
+      <!-- Carrousel Mooré -->
+      <div class="chips" id="moChips"></div>
+      <div class="visual-card">
+        <div class="visual-info">
+          <div>
+            <div class="cat-pill"><span class="dot-mo"></span><span id="moCat">Famille</span></div>
+            <div class="word-main" id="moWord">M'ma</div>
+            <span class="meaning-pill meaning-mo" id="moFr">Mère / Maman</span>
+          </div>
+          <div class="pron-row">
+            <button class="btn-speak-circle btn-speak-mo" id="moSpeak" type="button" aria-label="Écouter la prononciation Mooré"></button>
+            <span class="pron-text" id="moPron">Oum-ma</span>
+          </div>
+        </div>
+        <div class="visual-photo-wrap" id="moMedia"></div>
       </div>
-      <div id="homeGallery" class="h-scroll"></div>
+      <div class="carousel-nav">
+        <div class="carousel-arrows">
+          <button class="btn-round" id="moPrev" type="button" aria-label="Précédent">‹</button>
+          <span class="carousel-count" id="moCount">Mooré : 1 / 15</span>
+          <button class="btn-round" id="moNext" type="button" aria-label="Suivant">›</button>
+        </div>
+        <div class="dots" id="moDots"></div>
+      </div>
 
-      <div class="section-title">
-        <span>🌟 Personnalités du Burkina Faso</span>
-        <span class="badge">Histoire &amp; Fierté</span>
+      <!-- Carrousel Dioula -->
+      <div class="chips" id="diChips"></div>
+      <div class="visual-card">
+        <div class="visual-info">
+          <div>
+            <div class="cat-pill"><span class="dot-di"></span><span id="diCat">Famille</span></div>
+            <div class="word-main" id="diWord">Den</div>
+            <span class="meaning-pill meaning-di" id="diFr">Enfant</span>
+          </div>
+          <div class="pron-row">
+            <button class="btn-speak-circle btn-speak-di" id="diSpeak" type="button" aria-label="Écouter la prononciation Dioula"></button>
+            <span class="pron-text" id="diPron">Dèn</span>
+          </div>
+        </div>
+        <div class="visual-photo-wrap" id="diMedia"></div>
       </div>
-      <div id="personalitiesScroll" class="h-scroll"></div>
-
-      <div class="section-title">
-        <span>✨ Expression du jour</span>
-        <button id="btnRefreshWotd" class="badge">↻ Suivant</button>
+      <div class="carousel-nav">
+        <div class="carousel-arrows">
+          <button class="btn-round" id="diPrev" type="button" aria-label="Précédent">‹</button>
+          <span class="carousel-count" id="diCount">Dioula : 1 / 12</span>
+          <button class="btn-round" id="diNext" type="button" aria-label="Suivant">›</button>
+        </div>
+        <div class="dots" id="diDots"></div>
       </div>
-      <div id="wotdCard" class="card"></div>
     </section>
 
     <!-- TRADUIRE -->
-    <section id="view-translate" class="view">
+    <section class="page" id="page-translate">
       <div class="card">
+        <h2>Traducteur Certifié 🇧🇫</h2>
+        <p class="muted" style="margin-bottom:12px;">Dictionnaire local instantané (Mooré, Dioula, Haoussa) avec l’aide de SAM AI pour les phrases complexes.</p>
         <div class="lang-bar">
-          <select id="srcLang" class="select-pill">
-            <option value="Français" selected>Français</option>
+          <select id="trSrc" aria-label="Langue source">
+            <option value="Français">Français</option>
             <option value="Mooré">Mooré</option>
             <option value="Dioula">Dioula</option>
             <option value="Haoussa">Haoussa</option>
             <option value="Anglais">Anglais</option>
           </select>
-          <button id="btnSwapLangs" class="btn-secondary" style="min-height:42px;padding:0 12px;">⇄</button>
-          <select id="dstLang" class="select-pill">
-            <option value="Mooré" selected>Mooré</option>
+          <button class="btn-round" id="btnSwapLang" type="button" aria-label="Inverser les langues">⇄</button>
+          <select id="trTgt" aria-label="Langue cible">
+            <option value="Mooré">Mooré</option>
             <option value="Dioula">Dioula</option>
-            <option value="Français">Français</option>
             <option value="Haoussa">Haoussa</option>
+            <option value="Français">Français</option>
             <option value="Anglais">Anglais</option>
           </select>
         </div>
-        <textarea id="translateInput" class="input-box" placeholder="Écrivez une phrase à traduire en mooré, dioula ou français…"></textarea>
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-          <button id="btnDictate" class="btn-secondary">🎤 Dicter</button>
-          <button id="btnTranslate" class="btn-primary" style="flex:1;">✨ Traduire avec Sam AI</button>
+        <textarea id="trInput" rows="3" placeholder="Écrivez un mot ou une phrase (ex: Bonjour, comment ça va ?)"></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-primary" id="btnDoTranslate" type="button" style="flex:1;">Traduire</button>
+          <button class="btn btn-soft" id="btnMicTr" type="button" aria-label="Dicter">🎙️</button>
+          <button class="btn btn-soft" id="btnClearTr" type="button" aria-label="Effacer">✕</button>
+        </div>
+        <div class="out-box" id="trOutBox" style="display:none;">
+          <div class="out-main" id="trOutText"></div>
+          <div class="muted" id="trPhonText" style="margin-bottom:10px;"></div>
+          <div class="row">
+            <button class="btn btn-green" id="btnSpeakTr" type="button">🔊 Écouter</button>
+            <button class="btn btn-soft" id="btnCopyTr" type="button">📋 Copier</button>
+            <button class="btn btn-soft" id="btnFavTr" type="button">☆ Favori</button>
+            <span class="muted" id="trSourceTag" style="margin-left:auto;font-size:11.5px;font-weight:700;"></span>
+          </div>
+          <div id="trAuthBox" style="margin-top:10px;display:none;"></div>
         </div>
       </div>
-      <div id="translateResult" class="card" style="margin-top:12px;display:none;"></div>
     </section>
 
     <!-- APPRENDRE -->
-    <section id="view-learn" class="view">
-      <div class="chip-row">
-        <button class="chip active" data-learn-tab="vocab">📚 Vocabulaire mooré</button>
-        <button class="chip" data-learn-tab="lessons">📖 Leçons</button>
-        <button class="chip" data-learn-tab="quiz">🏆 Quiz Burkina</button>
-      </div>
-      <div id="learn-vocab">
-        <input id="vocabSearch" class="input-box" placeholder="Rechercher un mot (français, mooré, dioula)…" style="margin-bottom:10px;" />
-        <div id="vocabCats" class="chip-row"></div>
-        <div id="vocabList"></div>
-      </div>
-      <div id="learn-lessons" style="display:none;"></div>
-      <div id="learn-quiz" style="display:none;"></div>
-    </section>
-
-    <!-- CAMÉRA / VISION -->
-    <section id="view-camera" class="view">
-      <div class="card">
-        <h2 style="margin:0 0 6px;font-size:18px;">📷 Vision &amp; Traduction photo</h2>
-        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Prenez une photo ou importez une image : Sam AI lit le texte, identifie les objets et traduit en français, mooré et dioula.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <label class="btn-primary" style="flex:1;cursor:pointer;">
-            📸 Choisir / Prendre une photo
-            <input id="camFileInput" type="file" accept="image/*" capture="environment" hidden />
-          </label>
+    <section class="page" id="page-learn">
+      <div class="hero"><div><h1>QUIZ BURKINA 🇧🇫</h1><p>Apprends la culture et les langues du Burkina.</p></div></div>
+      <details class="card"><summary><strong>Personnalités du Burkina Faso</strong></summary>
+        <div class="people">
+          <figure><img src="img_yennenga.jpg" alt="Yennenga" loading="lazy"><figcaption><strong>Yennenga</strong><br>Princesse, ancêtre des Mossé</figcaption></figure>
+          <figure><img src="img_naaba_oubri.jpg" alt="Naaba Oubri" loading="lazy"><figcaption><strong>Naaba Oubri</strong><br>Fondateur du royaume de Ouagadougou</figcaption></figure>
+          <figure><img src="img_moogho_naaba_baongo.jpg" alt="Moogho Naaba Baongo" loading="lazy"><figcaption><strong>Moogho Naaba Baongo</strong><br>Chef suprême des Mossé</figcaption></figure>
+          <figure><img src="img_maurice_yameogo.jpg" alt="Maurice Yaméogo" loading="lazy"><figcaption><strong>Maurice Yaméogo</strong><br>Président, 1960–1966</figcaption></figure>
+          <figure><img src="img_sangoule_lamizana.jpg" alt="Sangoulé Lamizana" loading="lazy"><figcaption><strong>Sangoulé Lamizana</strong><br>Chef de l’État, 1966–1980</figcaption></figure>
+          <figure><img src="img_saye_zerbo.jpg" alt="Saye Zerbo" loading="lazy"><figcaption><strong>Saye Zerbo</strong><br>Chef de l’État, 1980–1982</figcaption></figure>
+          <figure><img src="img_jean_baptiste_ouedraogo.jpg" alt="Jean-Baptiste Ouédraogo" loading="lazy"><figcaption><strong>Jean-Baptiste Ouédraogo</strong><br>Chef de l’État, 1982–1983</figcaption></figure>
+          <figure><img src="img_thomas_sankara.png" alt="Thomas Sankara" loading="lazy"><figcaption><strong>Thomas Sankara</strong><br>Président, 1983–1987</figcaption></figure>
+          <figure><img src="img_blaise_compaore.jpg" alt="Blaise Compaoré" loading="lazy"><figcaption><strong>Blaise Compaoré</strong><br>Président, 1987–2014</figcaption></figure>
+          <figure><img src="img_roch_marc_kabore.jpg" alt="Roch Marc Christian Kaboré" loading="lazy"><figcaption><strong>Roch Marc Christian Kaboré</strong><br>Président, 2015–2022</figcaption></figure>
+          <figure><img src="img_ibrahim_traore.jpg" alt="Ibrahim Traoré" loading="lazy"><figcaption><strong>Ibrahim Traoré</strong><br>Chef de l’État depuis 2022</figcaption></figure>
+          <figure><img src="img_philippe_zinda_kabore.jpg" alt="Philippe Zinda Kaboré" loading="lazy"><figcaption><strong>Philippe Zinda Kaboré</strong><br>Homme politique anticolonial</figcaption></figure>
+          <figure><img src="img_nazi_boni.jpg" alt="Nazi Boni" loading="lazy"><figcaption><strong>Nazi Boni</strong><br>Écrivain et homme politique</figcaption></figure>
+          <figure><img src="img_joseph_ki_zerbo.jpg" alt="Joseph Ki-Zerbo" loading="lazy"><figcaption><strong>Joseph Ki-Zerbo</strong><br>Historien</figcaption></figure>
+          <figure><img src="img_norbert_zongo.jpg" alt="Norbert Zongo" loading="lazy"><figcaption><strong>Norbert Zongo</strong><br>Journaliste</figcaption></figure>
+          <figure><img src="img_gaston_kabore.jpg" alt="Gaston Kaboré" loading="lazy"><figcaption><strong>Gaston Kaboré</strong><br>Cinéaste</figcaption></figure>
+          <figure><img src="img_idrissa_ouedraogo.jpg" alt="Idrissa Ouédraogo" loading="lazy"><figcaption><strong>Idrissa Ouédraogo</strong><br>Cinéaste</figcaption></figure>
+          <figure><img src="img_hugues_fabrice_zongo.jpg" alt="Hugues Fabrice Zongo" loading="lazy"><figcaption><strong>Hugues Fabrice Zongo</strong><br>Athlète du triple saut</figcaption></figure>
+          <figure><img src="img_jonathan_pitroipa.jpg" alt="Jonathan Pitroipa" loading="lazy"><figcaption><strong>Jonathan Pitroipa</strong><br>Footballeur</figcaption></figure>
+          <figure><img src="img_iron_biby.jpg" alt="Iron Biby" loading="lazy"><figcaption><strong>Iron Biby</strong><br>Athlète de force</figcaption></figure>
         </div>
-        <img id="camPreviewImg" alt="Aperçu" style="display:none;width:100%;max-height:260px;object-fit:contain;border-radius:14px;margin-top:12px;background:#000;" />
-        <div id="camAnalysisResult" style="margin-top:12px;font-size:14px;line-height:1.5;"></div>
-      </div>
-    </section>
-
-    <!-- PLUS -->
-    <section id="view-more" class="view">
-      <div class="card" style="margin-bottom:12px;">
-        <h2 style="margin:0 0 10px;font-size:17px;">📊 Statistiques</h2>
-        <div id="statsGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;"></div>
-      </div>
-
-      <div class="card" style="margin-bottom:12px;">
-        <h2 style="margin:0 0 8px;font-size:17px;">⭐ Favoris</h2>
-        <div id="favoritesList" style="font-size:13px;color:var(--muted);">Aucun favori enregistré.</div>
-      </div>
-
-      <div class="card" style="margin-bottom:12px;">
-        <h2 style="margin:0 0 8px;font-size:17px;">🕘 Historique</h2>
-        <div id="historyList" style="font-size:13px;color:var(--muted);">Aucune traduction récente.</div>
-      </div>
-
-      <div class="card" style="margin-bottom:12px;">
-        <h2 style="margin:0 0 6px;font-size:17px;">💬 Assistance directe</h2>
-        <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">Besoin d'aide ou d'une suggestion ? Écrivez directement sur WhatsApp au développeur (+226 69 43 46 30).</p>
-        <a class="btn-primary" style="text-decoration:none;width:100%;background:linear-gradient(135deg,#16A34A,#15803D);" href="https://wa.me/22669434630?text=Bonjour%20Sam%20AI%2C%20j%27ai%20besoin%20d%27aide%20sur%20l%27application." target="_blank" rel="noopener">
-          📲 Contacter sur WhatsApp (+226 69 43 46 30)
-        </a>
-      </div>
-
-      <div class="card" style="margin-bottom:12px;">
-        <h2 style="margin:0 0 6px;font-size:17px;">🔒 Confidentialité &amp; À propos</h2>
-        <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;">
-          <strong>Sam AI</strong> — Créé par Abdoul Mohamine Sawadogo (Burkina Faso). Vos échanges vocaux et photos transitent de manière chiffrée via Firebase Auth et le proxy sécurisé sans stockage de flux vidéo privé.
-        </p>
-      </div>
-
-      <details hidden>
-        <summary>Configuration Proxy Cloudflare</summary>
-        <input id="proxyInput" class="input-box" value="https://sam-ai-proxy.samsamai469.workers.dev" />
       </details>
+      <h2>Apprentissage &amp; Quiz</h2>
+      <p><strong>1. Langue d’apprentissage :</strong></p>
+      <div class="chips" id="learnChips"></div>
+      <div id="learnContainer"></div>
+      <details class="card"><summary><strong>Vocabulaire mooré complet</strong></summary>
+        <input type="text" id="vocQ" placeholder="Chercher en français ou en mooré" aria-label="Chercher un mot">
+        <p class="muted" id="vocN"></p><div id="vocList"></div></details>
     </section>
-  </main>
 
-  <nav class="bottom-nav">
-    <div class="bottom-nav-inner">
-      <button class="nav-btn active" data-view="home"><span class="ico">🏠</span><span>Accueil</span></button>
-      <button class="nav-btn" data-view="translate"><span class="ico">🔤</span><span>Traduire</span></button>
-      <button class="nav-btn" data-view="learn"><span class="ico">🎓</span><span>Apprendre</span></button>
-      <button class="nav-btn" data-view="camera"><span class="ico">📷</span><span>Caméra</span></button>
-      <button class="nav-btn" data-view="more"><span class="ico">⚙️</span><span>Plus</span></button>
-    </div>
-  </nav>
-
-  <!-- CHAT MODAL -->
-  <div id="chatModal" class="modal-backdrop">
-    <div class="chat-header">
-      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-        <button id="btnCloseChat" class="icon-pill" style="min-height:36px;padding:0 10px;">←</button>
-        <div style="min-width:0;">
-          <div style="font-weight:800;font-size:15px;">Sam AI Chat</div>
-          <div style="font-size:11px;color:var(--muted);">Gemini 3.8 • Web temps réel</div>
+    <!-- ACTUALITÉS -->
+    <section class="page" id="page-news">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <h2 style="margin:0;">Actualités Burkina Faso</h2>
+          <button class="btn btn-soft" id="btnRefreshNews" type="button" style="min-height:40px;padding:0 12px;">↻ Actualiser</button>
         </div>
+        <div class="chips" id="newsChips" style="padding-bottom:4px;"></div>
+        <div class="muted" id="newsStatus">Chargement des dépêches AIB &amp; RTB…</div>
       </div>
-      <div class="chat-call-bar">
-        <button id="btnChatVoiceCall" class="chat-call-btn">📞 Vocal</button>
-        <button id="btnChatVideoCall" class="chat-call-btn video">📹 Vidéo</button>
-      </div>
-    </div>
-    <div id="chatMessages" class="chat-messages"></div>
-    <div class="chat-composer">
-      <div class="chat-composer-inner">
-        <textarea id="chatInput" class="input-box" rows="1" placeholder="Posez une question ou demandez l'actualité en direct…" style="min-height:44px;max-height:110px;"></textarea>
-        <button id="btnSendChat" class="btn-primary" style="min-height:44px;padding:0 16px;">Envoyer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- VOICE / VIDEO CALL MODAL -->
-  <div id="callModal" class="modal-backdrop">
-    <div class="call-top">
-      <div class="call-pill">
-        <span id="callStatusDot" class="dot-live"></span>
-        <span id="callStatusText">Connexion…</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span id="callModeBadge" class="call-pill">Appel</span>
-        <span id="callTimer" class="call-pill">00:00</span>
-      </div>
-    </div>
-
-    <div class="call-stage">
-      <div class="simli-frame-wrap">
-        <video id="simliVideo" playsinline webkit-playsinline autoplay muted></video>
-        <div id="callFallbackAvatar" class="call-fallback-avatar">
-          <div id="avatarOrb" class="avatar-orb">
-            <div id="avatarRing" class="avatar-ring"></div>
-            <svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true">
-              <circle cx="35" cy="40" r="5" fill="#fff"/>
-              <circle cx="65" cy="40" r="5" fill="#fff"/>
-              <path id="avatarMouthPath" d="M 35 63 Q 50 71 65 63" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
-            </svg>
-          </div>
-          <div id="callPersonaLabel" style="font-weight:700;font-size:16px;">Sara • Sam AI</div>
-          <div id="callHintLabel" style="font-size:12px;color:#A6B1C7;">Parlez librement en français</div>
-        </div>
-        <video id="localCamPreview" playsinline webkit-playsinline autoplay muted></video>
-      </div>
-
-      <div class="call-meter-wrap"><div id="callMeterBar" class="call-meter-bar"></div></div>
-
-      <div class="call-subs">
-        <div id="callUserSub" class="sub-user"></div>
-        <div id="callAiSub" class="sub-ai"></div>
-      </div>
-    </div>
-
-    <div class="call-controls">
-      <button id="btnCallMute" class="call-ctrl-btn" title="Couper/Activer le micro">🎙️</button>
-      <button id="btnCallFlip" class="call-ctrl-btn" title="Changer de caméra" style="display:none;">🔄</button>
-      <button id="btnCallInterrupt" class="call-ctrl-btn" title="Interrompre / Parler">✋</button>
-      <button id="btnEndCall" class="call-ctrl-btn end" title="Raccrocher">✕</button>
-    </div>
-  </div>
-
-  <!-- PERSON DETAIL SHEET -->
-  <div id="personSheet" class="modal-sheet-backdrop">
-    <div class="modal-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong id="sheetTitle" style="font-size:18px;"></strong>
-        <button id="btnCloseSheet" class="icon-pill" style="min-height:34px;">✕</button>
-      </div>
-      <img id="sheetImg" alt="" style="width:100%;height:220px;object-fit:cover;object-position:center 20%;border-radius:16px;margin-bottom:10px;" />
-      <div id="sheetMeta" style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:6px;"></div>
-      <p id="sheetBio" style="margin:0 0 10px;font-size:14px;line-height:1.5;"></p>
-      <blockquote id="sheetQuote" style="margin:0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:10px;font-style:italic;font-size:13px;"></blockquote>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCM2nqPMvLMYxCjHFlLiVXArBbxv1RtPNk",
-      authDomain: "sam-traduction.firebaseapp.com",
-      projectId: "sam-traduction",
-      storageBucket: "sam-traduction.firebasestorage.app",
-      messagingSenderId: "438563104660",
-      appId: "1:438563104660:android:adc0f63c861d666ba45181"
-    };
-    const DEFAULT_PROXY_URL = "https://sam-ai-proxy.samsamai469.workers.dev";
-    const SIMLI_SARA_FACE_ID = "f735e62c-dce7-4c0b-8e85-1c7e21774c45";
-    const FAST_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
-    const SEARCH_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
-    const TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
-
-    const LOCAL_IMG = {
-      sankara: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Thomas_Sankara_1987_%28cropped%29.jpg/480px-Thomas_Sankara_1987_%28cropped%29.jpg",
-      yennenga: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Statue_de_la_princesse_Yennenga_%C3%A0_Ouagadougou.jpg/480px-Statue_de_la_princesse_Yennenga_%C3%A0_Ouagadougou.jpg",
-      traore: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Ibrahim_Traor%C3%A9_2023.jpg/480px-Ibrahim_Traor%C3%A9_2023.jpg",
-      kizerbo: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Joseph_Ki-Zerbo.jpg/480px-Joseph_Ki-Zerbo.jpg",
-      zongo_sport: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Hugues_Fabrice_Zango_2023.jpg/480px-Hugues_Fabrice_Zango_2023.jpg",
-      biby: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Cheick_Al-Hassan_Sanou_Iron_Biby.jpg/480px-Cheick_Al-Hassan_Sanou_Iron_Biby.jpg",
-      zongo_journ: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Norbert_Zongo_memorial.jpg/480px-Norbert_Zongo_memorial.jpg",
-      moogho: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Palais_du_Moogho_Naaba.jpg/480px-Palais_du_Moogho_Naaba.jpg",
-      culture_danfani: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Faso_Dan_Fani_Burkina_Faso.jpg/480px-Faso_Dan_Fani_Burkina_Faso.jpg",
-      culture_ouaga: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Place_des_Cineastes_Ouagadougou.jpg/640px-Place_des_Cineastes_Ouagadougou.jpg",
-      culture_bobo: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Grande_Mosquee_de_Bobo-Dioulasso.jpg/640px-Grande_Mosquee_de_Bobo-Dioulasso.jpg",
-      culture_karfiguela: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Cascades_de_Karfiguela_Banfora.jpg/640px-Cascades_de_Karfiguela_Banfora.jpg"
-    };
-
-    function svgFallbackDataUri(label, bg = "#1F2638") {
-      const safe = String(label || "BF").slice(0, 26).replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#FF3B1D"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700" font-size="22">${safe}</text></svg>`;
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    }
-
-    const PERSONALITIES = [
-      { id: "sankara", name: "Thomas Sankara", role: "Père de la Révolution burkinabè", era: "1949 – 1987", img: LOCAL_IMG.sankara, quote: "Oser inventer l'avenir.", bio: "Figure emblématique du Burkina Faso, il a rebaptisé le pays « Pays des Hommes intègres » et promu l'autosuffisance, l'éducation et l'émancipation." },
-      { id: "yennenga", name: "Princesse Yennenga", role: "Mère fondatrice du peuple Mossi", era: "XIIe siècle", img: LOCAL_IMG.yennenga, quote: "La bravoure ouvre la voie des royaumes.", bio: "Princesse guerrière légendaire de Gambaga, mère de Ouédraogo dont descendent les royaumes Moosé du Burkina Faso." },
-      { id: "kizerbo", name: "Joseph Ki-Zerbo", role: "Historien & Penseur africain", era: "1922 – 2006", img: LOCAL_IMG.kizerbo, quote: "On ne développe pas, on se développe.", bio: "Grand historien et écrivain burkinabè, auteur majeur de l'Histoire générale de l'Afrique à l'UNESCO." },
-      { id: "zongo_sport", name: "Hugues Fabrice Zango", role: "Champion du monde de triple saut", era: "Né en 1993", img: LOCAL_IMG.zongo_sport, quote: "La discipline transforme chaque bond en histoire.", bio: "Premier médaillé olympique de l'histoire du Burkina Faso et champion du monde d'athlétisme." },
-      { id: "biby", name: "Iron Biby (Cheick Sanou)", role: "Homme le plus fort du monde", era: "Né en 1992", img: LOCAL_IMG.biby, quote: "La force du Burkina inspire le monde.", bio: "Détenteur de multiples records du monde au Log Lift, né à Bobo-Dioulasso." },
-      { id: "zongo_journ", name: "Norbert Zongo", role: "Journaliste & Écrivain", era: "1949 – 1998", img: LOCAL_IMG.zongo_journ, quote: "Le journaliste est le gardien de la vérité.", bio: "Fondateur de L'Indépendant, symbole du journalisme d'investigation au Burkina Faso." },
-      { id: "moogho", name: "Moogho Naaba Baongo II", role: "Empereur des Moosé", era: "Depuis 1982", img: LOCAL_IMG.moogho, quote: "La paix et la sagesse unissent les générations.", bio: "Gardien de la tradition du royaume de Ouagadougou, pilier de cohésion sociale." },
-      { id: "traore", name: "Capitaine Ibrahim Traoré", role: "Président du Burkina Faso", era: "Né en 1988", img: LOCAL_IMG.traore, quote: "Souveraineté, dignité et résilience.", bio: "Chef de l'État du Burkina Faso depuis 2022." }
-    ];
-
-    const HOME_GALLERY = [
-      { title: "Faso Dan Fani", tag: "Artisanat", img: LOCAL_IMG.culture_danfani, desc: "Étoffe traditionnelle tissée à la main au Burkina Faso." },
-      { title: "Ouagadougou • Cinéma", tag: "FESPACO", img: LOCAL_IMG.culture_ouaga, desc: "Capitale du cinéma africain et ville chaleureuse." },
-      { title: "Grande Mosquée de Bobo", tag: "Patrimoine", img: LOCAL_IMG.culture_bobo, desc: "Chef-d'œuvre d'architecture soudano-sahélienne en banco." },
-      { title: "Cascades de Karfiguéla", tag: "Nature • Banfora", img: LOCAL_IMG.culture_karfiguela, desc: "Merveille naturelle de l'Ouest burkinabè." }
-    ];
-
-    const VOCAB = [
-      { fr: "Bonjour (le matin)", mos: "Ne y yibeogo", mosPhon: "né i yi-béo-gô", dyu: "I ni sogoma", dyuPhon: "i ni sô-gô-ma", cat: "Salutations" },
-      { fr: "Bonsoir", mos: "Ne y zaabre", mosPhon: "né i zaa-bré", dyu: "I ni wula", dyuPhon: "i ni wou-la", cat: "Salutations" },
-      { fr: "Comment ça va ?", mos: "Kibaré ?", mosPhon: "ki-ba-ré", dyu: "I ka kɛnɛ wa ?", dyuPhon: "i ka kè-nè oua", cat: "Salutations" },
-      { fr: "Ça va bien (la paix seulement)", mos: "Laafi bala", mosPhon: "laa-fi ba-la", dyu: "Hɛɛrɛ dɔrɔn", dyuPhon: "hèè-rè dô-rôn", cat: "Salutations" },
-      { fr: "Merci beaucoup", mos: "Barka wousgo", mosPhon: "bar-ka wouss-gô", dyu: "I ni ce kosɛbɛ", dyuPhon: "i ni tché kô-sè-bè", cat: "Politesse" },
-      { fr: "Oui / D'accord", mos: "Nyé / Ya sôma", mosPhon: "nyé / ya sô-ma", dyu: "Awɔ / Ayiwa", dyuPhon: "a-wô / a-yi-oua", cat: "Politesse" },
-      { fr: "Non", mos: "Ayo", mosPhon: "a-yô", dyu: "Ayi", dyuPhon: "a-yi", cat: "Politesse" },
-      { fr: "S'il te plaît / Pardon", mos: "Barka / Mam kôsda yâ", mosPhon: "bar-ka / mame kôss-da yâ", dyu: "Sabali / I ka diɲɛ", dyuPhon: "sa-ba-li / i ka di-nyè", cat: "Politesse" },
-      { fr: "Bienvenue", mos: "Ne y waongo", mosPhon: "né i oua-on-gô", dyu: "I ni sɛnɛ / Bisimila", dyuPhon: "i ni sè-nè / bi-si-mi-la", cat: "Politesse" },
-      { fr: "De l'eau", mos: "Koom", mosPhon: "kô-ôm", dyu: "Ji", dyuPhon: "dji", cat: "Quotidien" },
-      { fr: "Manger / Nourriture", mos: "Di / Ribo", mosPhon: "di / ri-bô", dyu: "Dumuni", dyuPhon: "dou-mou-ni", cat: "Quotidien" },
-      { fr: "La maison", mos: "Yiri", mosPhon: "yi-ri", dyu: "So", dyuPhon: "sô", cat: "Quotidien" },
-      { fr: "Le marché", mos: "Raaga", mosPhon: "raa-ga", dyu: "Lɔgɔ", dyuPhon: "lô-gô", cat: "Quotidien" },
-      { fr: "Combien ça coûte ?", mos: "Ya wâna ?", mosPhon: "ya ouâ-na", dyu: "A sɔngɔ ye joli ye ?", dyuPhon: "a sôn-gô yé djô-li yé", cat: "Marché" },
-      { fr: "Je m'appelle…", mos: "Mam yuur la…", mosPhon: "mame you-our la", dyu: "N tɔgɔ ye…", dyuPhon: "n tô-gô yé", cat: "Présentations" },
-      { fr: "Je t'aime", mos: "Mam nong-a la fô", mosPhon: "mame nôn-ga la fô", dyu: "N b'i fɛ", dyuPhon: "n bi fè", cat: "Relations" },
-      { fr: "Bonne nuit / À demain", mos: "Wênd na kô yibeogo", mosPhon: "ouènd na kô yi-béo-gô", dyu: "An ka si hɛɛrɛ la", dyuPhon: "an ka si hèè-rè la", cat: "Salutations" },
-      { fr: "Bon travail", mos: "Ne y touma", mosPhon: "né i tou-ma", dyu: "I ni baara", dyuPhon: "i ni baa-ra", cat: "Travail" }
-    ];
-
-    const LESSONS = [
-      { id: "l1", title: "1. Salutations du matin au soir", level: "Débutant", duration: "4 min", items: [
-        { fr: "Bonjour (matin)", mos: "Ne y yibeogo", dyu: "I ni sogoma" },
-        { fr: "Bonjour (midi)", mos: "Ne y windga", dyu: "I ni tile" },
-        { fr: "Bonsoir", mos: "Ne y zaabre", dyu: "I ni wula" },
-        { fr: "La paix seulement", mos: "Laafi bala", dyu: "Hɛɛrɛ dɔrɔn" }
-      ]},
-      { id: "l2", title: "2. Au marché de Ouaga & Bobo", level: "Essentiel", duration: "5 min", items: [
-        { fr: "Combien coûte ceci ?", mos: "Yaa bôe wâna ?", dyu: "Nin ye joli ye ?" },
-        { fr: "Diminue un peu le prix", mos: "Boog bilfu", dyu: "A dɔgɔya dɔɔnin" },
-        { fr: "C'est trop cher", mos: "A ligd yaa wousgo", dyu: "A sɔngɔ ka gbɛlɛn" },
-        { fr: "Merci beaucoup", mos: "Barka wousgo", dyu: "I ni ce kosɛbɛ" }
-      ]},
-      { id: "l3", title: "3. Famille & Respect", level: "Intermédiaire", duration: "5 min", items: [
-        { fr: "Mon père / Ma mère", mos: "Mam baaba / Mam ma", dyu: "N fa / N ba" },
-        { fr: "Mon frère / Mon ami", mos: "Mam kamba / Mam zoa", dyu: "N balimacɛ / N teri" },
-        { fr: "Que Dieu nous protège", mos: "Wênd na gûm tôndo", dyu: "Ala ka an tanga" }
-      ]}
-    ];
-
-    const QUIZ_BURKINA = [
-      { q: "Que répond-on à « Kibaré ? » en mooré ?", opts: ["Laafi bala", "Barka", "Ayo", "Koom"], ans: 0, exp: "« Laafi bala » signifie « la paix seulement / tout va bien »." },
-      { q: "Comment dit-on « Merci beaucoup » en dioula ?", opts: ["I ni sogoma", "I ni ce kosɛbɛ", "Hɛɛrɛ dɔrɔn", "I ni wula"], ans: 1, exp: "« I ni ce kosɛbɛ » veut dire merci beaucoup." },
-      { q: "Quelle ville accueille le FESPACO ?", opts: ["Bobo-Dioulasso", "Koudougou", "Ouagadougou", "Banfora"], ans: 2, exp: "Ouagadougou est la capitale du cinéma africain." },
-      { q: "Comment dit-on « De l'eau » en mooré ?", opts: ["Ribo", "Koom", "Raaga", "Yiri"], ans: 1, exp: "L'eau se dit « Koom » en mooré." },
-      { q: "Premier médaillé olympique du Burkina Faso ?", opts: ["Iron Biby", "Hugues Fabrice Zango", "Jonathan Pitroipa", "Joseph Ki-Zerbo"], ans: 1, exp: "Hugues Fabrice Zango a remporté le bronze à Tokyo 2021." }
-    ];
-
-    // State
-    let fbApp = null, fbAuth = null, currentUser = null, cachedToken = "", cachedTokenAt = 0;
-    let wotdIndex = 0;
-    let activeVocabCat = "Tous";
-    let quizIdx = 0, quizScore = 0, quizAnswered = false;
-    const chatHistory = [];
-    const stats = JSON.parse(localStorage.getItem("sam_stats") || '{"translations":0,"chats":0,"quizBest":0}');
-    const favorites = JSON.parse(localStorage.getItem("sam_favs") || "[]");
-    const historyItems = JSON.parse(localStorage.getItem("sam_hist") || "[]");
-
-    // Theme
-    const savedTheme = localStorage.getItem("sam_theme") || "dark";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    document.getElementById("themeToggle").textContent = savedTheme === "dark" ? "☀️" : "🌙";
-    document.getElementById("themeToggle").onclick = () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("sam_theme", next);
-      document.getElementById("themeToggle").textContent = next === "dark" ? "☀️" : "🌙";
-    };
-
-    // Firebase Auth
-    function initFirebase() {
-      try {
-        fbApp = initializeApp(DEFAULT_FIREBASE_CONFIG);
-        fbAuth = getAuth(fbApp);
-        getRedirectResult(fbAuth).catch(() => {});
-        onAuthStateChanged(fbAuth, async (user) => {
-          currentUser = user;
-          cachedToken = "";
-          cachedTokenAt = 0;
-          if (user) {
-            try { cachedToken = await user.getIdToken(); cachedTokenAt = Date.now(); } catch {}
-          }
-          renderAuthBtn();
-        });
-      } catch (e) { console.warn("Firebase:", e); }
-    }
-    async function getBearerToken(force = false) {
-      if (!fbAuth?.currentUser) return "";
-      if (!force && cachedToken && (Date.now() - cachedTokenAt) < 2400000) return cachedToken;
-      try {
-        cachedToken = await fbAuth.currentUser.getIdToken(force);
-        cachedTokenAt = Date.now();
-        return cachedToken || "";
-      } catch { return ""; }
-    }
-    async function signInGoogle() {
-      if (!fbAuth) return;
-      const provider = new GoogleAuthProvider();
-      try { await signInWithPopup(fbAuth, provider); }
-      catch { await signInWithRedirect(fbAuth, provider); }
-    }
-    function renderAuthBtn() {
-      const btn = document.getElementById("authBtn");
-      if (currentUser && !currentUser.isAnonymous) {
-        const name = (currentUser.displayName || currentUser.email || "Compte").split(" ")[0];
-        btn.innerHTML = (currentUser.photoURL ? `<img src="${currentUser.photoURL}" alt=""/>` : "✅ ") + name;
-        btn.onclick = () => { if (confirm("Se déconnecter de Google ?")) signOut(fbAuth); };
-      } else {
-        btn.textContent = "🔐 Google";
-        btn.onclick = signInGoogle;
-      }
-    }
-    function getProxyBase() {
-      const val = document.getElementById("proxyInput")?.value?.trim();
-      return (val || DEFAULT_PROXY_URL).replace(/\/+$/, "");
-    }
-
-    // Gemini Helpers (STRICT: 3.8 primary -> 3.5 fallback, NEVER 2.5)
-    function buildThinkingConfig(model, minimal) {
-      if (!minimal) return undefined;
-      const m = String(model || "").toLowerCase();
-      if (m.includes("tts") || m.includes("live")) return undefined;
-      if (m.includes("gemini-3")) return { thinkingLevel: "MINIMAL" };
-      return undefined;
-    }
-
-    async function callProxyGemini({ models = FAST_MODELS, contents, systemInstruction, enableSearch = false, temperature = 0.35, maxOutputTokens = 650, responseModalities, speechConfig, timeoutMs = 15000 }) {
-      const base = getProxyBase();
-      let token = await getBearerToken(false);
-      let lastErr = null;
-      for (const model of models) {
-        const tryMin = buildThinkingConfig(model, true) ? [true, false] : [false];
-        for (const minThink of tryMin) {
-          const payload = { contents };
-          if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
-          if (enableSearch) payload.tools = [{ google_search: {} }];
-          const genCfg = {};
-          if (typeof temperature === "number") genCfg.temperature = temperature;
-          if (typeof maxOutputTokens === "number") genCfg.maxOutputTokens = maxOutputTokens;
-          if (responseModalities?.length) genCfg.responseModalities = responseModalities;
-          if (speechConfig) genCfg.speechConfig = speechConfig;
-          const tCfg = buildThinkingConfig(model, minThink);
-          if (tCfg) genCfg.thinkingConfig = tCfg;
-          if (Object.keys(genCfg).length) payload.generationConfig = genCfg;
-
-          for (let attempt = 0; attempt < 2; attempt++) {
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-            try {
-              const headers = { "Content-Type": "application/json" };
-              if (token) headers["Authorization"] = "Bearer " + token;
-              const res = await fetch(`${base}/gemini/models/${encodeURIComponent(model)}:generateContent`, {
-                method: "POST", headers, body: JSON.stringify(payload), signal: ctrl.signal
-              });
-              clearTimeout(timer);
-              if (res.status === 401 && attempt === 0 && fbAuth?.currentUser) {
-                token = await getBearerToken(true);
-                continue;
-              }
-              if (!res.ok) {
-                const errTxt = await res.text().catch(() => "");
-                const err = new Error(errTxt || `HTTP ${res.status}`);
-                err.status = res.status;
-                err.needsGoogleAuth = (res.status === 401);
-                if (res.status === 400 && minThink) { lastErr = err; break; }
-                throw err;
-              }
-              return await res.json();
-            } catch (err) {
-              clearTimeout(timer);
-              lastErr = err;
-              if (err?.status === 401 || err?.status === 403) throw err;
-              break;
-            }
-          }
-        }
-      }
-      throw lastErr || new Error("Service IA indisponible.");
-    }
-
-    async function callProxyGeminiStream({ models = FAST_MODELS, contents, systemInstruction, enableSearch = false, temperature = 0.35, maxOutputTokens = 650, responseModalities, speechConfig, onChunk, signal, timeoutMs = 18000 }) {
-      const base = getProxyBase();
-      let token = await getBearerToken(false);
-      let lastErr = null;
-      for (const model of models) {
-        const tryMin = buildThinkingConfig(model, true) ? [true, false] : [false];
-        for (const minThink of tryMin) {
-          const payload = { contents };
-          if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
-          if (enableSearch) payload.tools = [{ google_search: {} }];
-          const genCfg = {};
-          if (typeof temperature === "number") genCfg.temperature = temperature;
-          if (typeof maxOutputTokens === "number") genCfg.maxOutputTokens = maxOutputTokens;
-          if (responseModalities?.length) genCfg.responseModalities = responseModalities;
-          if (speechConfig) genCfg.speechConfig = speechConfig;
-          const tCfg = buildThinkingConfig(model, minThink);
-          if (tCfg) genCfg.thinkingConfig = tCfg;
-          if (Object.keys(genCfg).length) payload.generationConfig = genCfg;
-
-          for (let attempt = 0; attempt < 2; attempt++) {
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-            const onExtAbort = () => ctrl.abort();
-            if (signal) signal.addEventListener("abort", onExtAbort, { once: true });
-            try {
-              const headers = { "Content-Type": "application/json" };
-              if (token) headers["Authorization"] = "Bearer " + token;
-              const res = await fetch(`${base}/gemini/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
-                method: "POST", headers, body: JSON.stringify(payload), signal: ctrl.signal
-              });
-              if (res.status === 401 && attempt === 0 && fbAuth?.currentUser) {
-                clearTimeout(timer);
-                token = await getBearerToken(true);
-                continue;
-              }
-              if (!res.ok || !res.body) {
-                clearTimeout(timer);
-                const errTxt = await res.text().catch(() => "");
-                const err = new Error(errTxt || `HTTP ${res.status}`);
-                err.status = res.status;
-                err.needsGoogleAuth = (res.status === 401);
-                if (res.status === 400 && minThink) { lastErr = err; break; }
-                throw err;
-              }
-              const reader = res.body.getReader();
-              const decoder = new TextDecoder();
-              let buf = "", fullText = "", receivedAny = false;
-              const sources = [];
-              while (true) {
-                const { value, done } = await reader.read();
-                if (done) break;
-                buf += decoder.decode(value, { stream: true });
-                const lines = buf.split("\n");
-                buf = lines.pop() || "";
-                for (const rawLine of lines) {
-                  const line = rawLine.trim();
-                  if (!line.startsWith("data:")) continue;
-                  const jsonStr = line.slice(5).trim();
-                  if (!jsonStr || jsonStr === "[DONE]") continue;
-                  try {
-                    const j = JSON.parse(jsonStr);
-                    const cand = j?.candidates?.[0];
-                    const parts = cand?.content?.parts || [];
-                    const audioParts = [];
-                    let deltaText = "";
-                    for (const p of parts) {
-                      if (p?.text) deltaText += p.text;
-                      if (p?.inlineData?.data) audioParts.push({ mimeType: p.inlineData.mimeType || "audio/pcm;rate=24000", b64: p.inlineData.data });
-                    }
-                    const chunks = cand?.groundingMetadata?.groundingChunks || [];
-                    for (const gc of chunks) {
-                      if (gc?.web?.uri && !sources.some((s) => s.url === gc.web.uri)) {
-                        sources.push({ title: gc.web.title || gc.web.uri, url: gc.web.uri });
-                      }
-                    }
-                    if (deltaText || audioParts.length) {
-                      receivedAny = true;
-                      fullText += deltaText;
-                      onChunk?.({ deltaText, fullText, audioParts, sources });
-                    }
-                  } catch {}
-                }
-              }
-              clearTimeout(timer);
-              if (signal) signal.removeEventListener("abort", onExtAbort);
-              if (receivedAny) return { text: fullText, sources, model };
-              throw new Error("Réponse vide du modèle");
-            } catch (err) {
-              clearTimeout(timer);
-              if (signal) signal.removeEventListener("abort", onExtAbort);
-              if (signal?.aborted) throw err;
-              lastErr = err;
-              if (err?.status === 401 || err?.status === 403) throw err;
-              break;
-            }
-          }
-        }
-      }
-      throw lastErr || new Error("Service IA indisponible.");
-    }
-
-    // Live Web Search Helper
-    function needsLiveWeb(q) {
-      return /\b(actualit|news|aujourd|hier|demain|m[eé]t[eé]o|temps qu|score|match|r[eé]sultat|pr[eé]sident|ministre|gouvernement|prix|cours|bourses|burkina|ouaga|bobo|2026|2025|direct|live|récent)\b/i.test(q);
-    }
-    async function fetchLiveWebSnippets(query) {
-      const items = [];
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 1400);
-      try {
-        const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=fr&gl=BF&ceid=BF:fr`;
-        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, { signal: ctrl.signal });
-        if (res.ok) {
-          const data = await res.json();
-          for (const it of (data?.items || []).slice(0, 4)) {
-            items.push({ title: it.title, url: it.link, date: it.pubDate || "" });
-          }
-        }
-      } catch {}
-      clearTimeout(timer);
-      return items;
-    }
-
-    // Navigation
-    function switchView(viewName) {
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      document.getElementById(`view-${viewName}`)?.classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
-      if (viewName === "more") renderMoreView();
-    }
-    document.querySelectorAll(".nav-btn").forEach((b) => {
-      b.onclick = () => switchView(b.dataset.view);
-    });
-    document.getElementById("btnGoTranslate").onclick = () => switchView("translate");
-
-    // Home Rendering
-    function renderHome() {
-      const gal = document.getElementById("homeGallery");
-      gal.innerHTML = HOME_GALLERY.map((g) => `
-        <div class="media-card">
-          <img src="${g.img}" alt="${g.title}" loading="lazy" onerror="this.onerror=null;this.src='${svgFallbackDataUri(g.title)}'"/>
-          <div class="media-card-body">
-            <div class="media-card-tag">${g.tag}</div>
-            <div class="media-card-title">${g.title}</div>
-            <div class="media-card-desc">${g.desc}</div>
-          </div>
-        </div>
-      `).join("");
-
-      const pScroll = document.getElementById("personalitiesScroll");
-      pScroll.innerHTML = PERSONALITIES.map((p) => `
-        <button class="person-card" data-pid="${p.id}">
-          <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${svgFallbackDataUri(p.name, "#2A1F2D")}'"/>
-          <div class="person-card-body">
-            <div class="person-card-name">${p.name}</div>
-            <div class="person-card-role">${p.role}</div>
-          </div>
-        </button>
-      `).join("");
-      pScroll.querySelectorAll(".person-card").forEach((btn) => {
-        btn.onclick = () => openPersonSheet(btn.dataset.pid);
-      });
-      renderWotd();
-    }
-
-    function openPersonSheet(pid) {
-      const p = PERSONALITIES.find((x) => x.id === pid);
-      if (!p) return;
-      document.getElementById("sheetTitle").textContent = p.name;
-      const img = document.getElementById("sheetImg");
-      img.src = p.img;
-      img.onerror = () => { img.src = svgFallbackDataUri(p.name); };
-      document.getElementById("sheetMeta").textContent = `${p.role} • ${p.era}`;
-      document.getElementById("sheetBio").textContent = p.bio;
-      document.getElementById("sheetQuote").textContent = `« ${p.quote} »`;
-      document.getElementById("personSheet").classList.add("open");
-    }
-    document.getElementById("btnCloseSheet").onclick = () => document.getElementById("personSheet").classList.remove("open");
-    document.getElementById("personSheet").onclick = (e) => { if (e.target.id === "personSheet") e.target.classList.remove("open"); };
-
-    function renderWotd() {
-      const item = VOCAB[wotdIndex % VOCAB.length];
-      document.getElementById("wotdCard").innerHTML = `
-        <div style="font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;">${item.cat}</div>
-        <div style="font-size:19px;font-weight:800;margin:4px 0 8px;">${item.fr}</div>
-        <div style="display:grid;gap:6px;font-size:14px;">
-          <div><strong>Mooré :</strong> ${item.mos} <span style="color:var(--muted);">(${item.mosPhon})</span></div>
-          <div><strong>Dioula :</strong> ${item.dyu} <span style="color:var(--muted);">(${item.dyuPhon})</span></div>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:12px;">
-          <button class="btn-secondary" id="btnSpeakWotdMos" style="min-height:40px;font-size:13px;">🔊 Mooré</button>
-          <button class="btn-secondary" id="btnSpeakWotdDyu" style="min-height:40px;font-size:13px;">🔊 Dioula</button>
-        </div>
-      `;
-      document.getElementById("btnSpeakWotdMos").onclick = () => speakTextStandalone(item.mosPhon || item.mos);
-      document.getElementById("btnSpeakWotdDyu").onclick = () => speakTextStandalone(item.dyuPhon || item.dyu);
-    }
-    document.getElementById("btnRefreshWotd").onclick = () => { wotdIndex = (wotdIndex + 1) % VOCAB.length; renderWotd(); };
-
-    // Audio Helpers (Clean PCM + Cosine Fade + Standalone TTS)
-    let sharedAudioCtx = null;
-    let standaloneSource = null;
-    function ensureAudioCtx() {
-      if (!sharedAudioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) sharedAudioCtx = new AC();
-      }
-      if (sharedAudioCtx && sharedAudioCtx.state === "suspended") {
-        sharedAudioCtx.resume().catch(() => {});
-      }
-      return sharedAudioCtx;
-    }
-    function unlockAudioOnGesture() {
-      const ctx = ensureAudioCtx();
-      if (!ctx) return;
-      try {
-        const b = ctx.createBuffer(1, 1, 22050);
-        const s = ctx.createBufferSource();
-        s.buffer = b; s.connect(ctx.destination); s.start(0);
-      } catch {}
-    }
-    function b64ToU8(b64) {
-      const bin = atob(b64);
-      const u8 = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-      return u8;
-    }
-    function u8ToB64(u8) {
-      let bin = "";
-      const chunk = 0x8000;
-      for (let i = 0; i < u8.length; i += chunk) {
-        bin += String.fromCharCode(...u8.subarray(i, i + chunk));
-      }
-      return btoa(bin);
-    }
-    function parseSampleRateFromMime(mime) {
-      const m = String(mime || "").match(/rate=(\d+)/i);
-      return m ? Math.max(8000, Math.min(48000, parseInt(m[1], 10))) : 24000;
-    }
-    function stripWavHeaderIfAny(u8) {
-      if (u8.length >= 44 && u8[0] === 82 && u8[1] === 73 && u8[2] === 70 && u8[3] === 70) {
-        const sr = new DataView(u8.buffer, u8.byteOffset, u8.byteLength).getUint32(24, true);
-        return { pcm: u8.subarray(44), sampleRate: sr >= 8000 && sr <= 48000 ? sr : 24000 };
-      }
-      return { pcm: u8, sampleRate: null };
-    }
-    function resample24kTo16kPcm(pcm24kBytes) {
-      const inSamples = Math.floor(pcm24kBytes.length / 2);
-      if (inSamples <= 1) return new Uint8Array(0);
-      const outSamples = Math.max(1, Math.floor((inSamples * 2) / 3));
-      const out = new Uint8Array(outSamples * 2);
-      const dvIn = new DataView(pcm24kBytes.buffer, pcm24kBytes.byteOffset, pcm24kBytes.byteLength);
-      for (let i = 0; i < outSamples; i++) {
-        const srcPos = i * 1.5;
-        const idx0 = Math.min(inSamples - 1, Math.max(0, Math.floor(srcPos)));
-        const idx1 = Math.min(inSamples - 1, idx0 + 1);
-        const frac = srcPos - idx0;
-        const s0 = dvIn.getInt16(idx0 * 2, true);
-        const s1 = dvIn.getInt16(idx1 * 2, true);
-        const interp = Math.max(-32768, Math.min(32767, Math.round(s0 + (s1 - s0) * frac)));
-        out[i * 2] = interp & 0xff;
-        out[i * 2 + 1] = (interp >> 8) & 0xff;
-      }
-      return out;
-    }
-
-    async function speakTextStandalone(text) {
-      const clean = String(text || "").replace(/[*#_`~]/g, " ").trim();
-      if (!clean) return;
-      unlockAudioOnGesture();
-      try { if (standaloneSource) { standaloneSource.stop(); standaloneSource = null; } } catch {}
-      if ("speechSynthesis" in window) try { speechSynthesis.cancel(); } catch {}
-      try {
-        const res = await callProxyGemini({
-          models: TTS_MODELS,
-          contents: [{ role: "user", parts: [{ text: clean }] }],
-          responseModalities: ["AUDIO"],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } }, languageCode: "fr-FR" },
-          timeoutMs: 12000
-        });
-        const part = res?.candidates?.[0]?.content?.parts?.find((p) => p?.inlineData?.data);
-        if (part?.inlineData?.data) {
-          const raw = b64ToU8(part.inlineData.data);
-          const hdr = stripWavHeaderIfAny(raw);
-          const sr = hdr.sampleRate || parseSampleRateFromMime(part.inlineData.mimeType);
-          const pcm = hdr.pcm;
-          const samples = Math.floor(pcm.length / 2);
-          const ctx = ensureAudioCtx();
-          if (ctx && samples > 0) {
-            const buf = ctx.createBuffer(1, samples, sr);
-            const ch = buf.getChannelData(0);
-            const dv = new DataView(pcm.buffer, pcm.byteOffset, samples * 2);
-            for (let i = 0; i < samples; i++) ch[i] = dv.getInt16(i * 2, true) / 32768;
-            const src = ctx.createBufferSource();
-            src.buffer = buf; src.connect(ctx.destination);
-            standaloneSource = src;
-            src.start();
-            return;
-          }
-        }
-      } catch {}
-      if ("speechSynthesis" in window) {
-        const u = new SpeechSynthesisUtterance(clean);
-        u.lang = "fr-FR"; u.rate = 1.02;
-        speechSynthesis.speak(u);
-      }
-    }
-
-    // Translate
-    document.getElementById("btnSwapLangs").onclick = () => {
-      const s = document.getElementById("srcLang"), d = document.getElementById("dstLang");
-      const tmp = s.value; s.value = d.value; d.value = tmp;
-    };
-    document.getElementById("btnDictate").onclick = () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { alert("Dictée vocale non prise en charge sur ce navigateur."); return; }
-      const r = new SR(); r.lang = "fr-FR"; r.interimResults = false;
-      r.onresult = (e) => {
-        const t = e.results?.[0]?.[0]?.transcript || "";
-        if (t) document.getElementById("translateInput").value = t;
-      };
-      r.start();
-    };
-    document.getElementById("btnTranslate").onclick = async () => {
-      const txt = document.getElementById("translateInput").value.trim();
-      if (!txt) return;
-      const src = document.getElementById("srcLang").value;
-      const dst = document.getElementById("dstLang").value;
-      const box = document.getElementById("translateResult");
-      box.style.display = "block";
-      box.innerHTML = `<div style="color:var(--muted);">Traduction en cours (${FAST_MODELS[0]})…</div>`;
-      try {
-        const res = await callProxyGemini({
-          models: FAST_MODELS,
-          contents: [{ role: "user", parts: [{ text: `Traduis de ${src} vers ${dst} : "${txt}"` }] }],
-          systemInstruction: "Tu es un expert linguiste burkinabè (Français, Mooré, Dioula, Haoussa). Réponds exactement avec :\nTraduction : <traduction fidèle>\nPhonétique : <prononciation lisible à la française>\nNote : <courte précision culturelle si utile>",
-          temperature: 0.2,
-          maxOutputTokens: 320
-        });
-        const ans = res?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim() || "Aucune réponse.";
-        stats.translations++; saveStats();
-        historyItems.unshift({ src, dst, q: txt, a: ans, date: new Date().toLocaleTimeString() });
-        if (historyItems.length > 25) historyItems.pop();
-        localStorage.setItem("sam_hist", JSON.stringify(historyItems));
-
-        const lines = ans.split("\n").map((l) => l.trim()).filter(Boolean);
-        const trLine = (lines.find((l) => /^traduction/i.test(l)) || lines[0] || "").replace(/^traduction\s*:\s*/i, "");
-        const phLine = (lines.find((l) => /^phon[eé]tique/i.test(l)) || "").replace(/^phon[eé]tique\s*:\s*/i, "");
-        box.innerHTML = `
-          <div style="font-size:12px;color:var(--accent);font-weight:700;">${src} → ${dst}</div>
-          <div style="font-size:19px;font-weight:800;margin:6px 0;">${trLine}</div>
-          ${phLine ? `<div style="font-size:14px;color:var(--muted);margin-bottom:8px;">📖 ${phLine}</div>` : ""}
-          <div style="font-size:13px;color:var(--muted);white-space:pre-line;">${lines.filter((l) => !/^traduction|^phon[eé]tique/i.test(l)).join("\n")}</div>
-          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-            <button id="btnSpeakTr" class="btn-secondary" style="min-height:40px;">🔊 Écouter</button>
-            <button id="btnFavTr" class="btn-secondary" style="min-height:40px;">⭐ Favori</button>
-            <button id="btnCopyTr" class="btn-secondary" style="min-height:40px;">📋 Copier</button>
-          </div>
-        `;
-        document.getElementById("btnSpeakTr").onclick = () => speakTextStandalone(phLine || trLine);
-        document.getElementById("btnFavTr").onclick = () => {
-          favorites.unshift({ q: txt, a: trLine, lang: dst });
-          if (favorites.length > 30) favorites.pop();
-          localStorage.setItem("sam_favs", JSON.stringify(favorites));
-          alert("Ajouté aux favoris !");
-        };
-        document.getElementById("btnCopyTr").onclick = () => navigator.clipboard?.writeText(trLine);
-      } catch (err) {
-        box.innerHTML = `<div style="color:#F87171;">${err.needsGoogleAuth ? "Connexion Google requise pour traduire." : err.message}</div>`;
-      }
-    };
-
-    // Learn (Vocab, Lessons, Quiz)
-    document.querySelectorAll("[data-learn-tab]").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("[data-learn-tab]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.learnTab;
-        document.getElementById("learn-vocab").style.display = tab === "vocab" ? "block" : "none";
-        document.getElementById("learn-lessons").style.display = tab === "lessons" ? "block" : "none";
-        document.getElementById("learn-quiz").style.display = tab === "quiz" ? "block" : "none";
-      };
-    });
-
-    function renderLearn() {
-      const cats = ["Tous", ...new Set(VOCAB.map((v) => v.cat))];
-      document.getElementById("vocabCats").innerHTML = cats.map((c) => `
-        <button class="chip ${c === activeVocabCat ? "active" : ""}" data-vcat="${c}">${c}</button>
-      `).join("");
-      document.querySelectorAll("[data-vcat]").forEach((b) => {
-        b.onclick = () => { activeVocabCat = b.dataset.vcat; renderLearn(); };
-      });
-      const q = (document.getElementById("vocabSearch").value || "").toLowerCase();
-      const filtered = VOCAB.filter((v) =>
-        (activeVocabCat === "Tous" || v.cat === activeVocabCat) &&
-        (!q || v.fr.toLowerCase().includes(q) || v.mos.toLowerCase().includes(q) || v.dyu.toLowerCase().includes(q))
-      );
-      document.getElementById("vocabList").innerHTML = filtered.map((v, idx) => `
-        <div class="vocab-item">
-          <div class="vocab-row">
-            <strong style="font-size:15px;">${v.fr}</strong>
-            <span class="badge">${v.cat}</span>
-          </div>
-          <div style="font-size:14px;"><strong>Mooré :</strong> ${v.mos} <span style="color:var(--muted);">(${v.mosPhon})</span></div>
-          <div style="font-size:14px;"><strong>Dioula :</strong> ${v.dyu} <span style="color:var(--muted);">(${v.dyuPhon})</span></div>
-          <div style="display:flex;gap:8px;margin-top:4px;">
-            <button class="msg-mini-btn" data-vmos="${idx}">🔊 Mooré</button>
-            <button class="msg-mini-btn" data-vdyu="${idx}">🔊 Dioula</button>
-          </div>
-        </div>
-      `).join("");
-      document.querySelectorAll("[data-vmos]").forEach((b) => {
-        const item = filtered[parseInt(b.dataset.vmos, 10)];
-        b.onclick = () => speakTextStandalone(item.mosPhon || item.mos);
-      });
-      document.querySelectorAll("[data-vdyu]").forEach((b) => {
-        const item = filtered[parseInt(b.dataset.vdyu, 10)];
-        b.onclick = () => speakTextStandalone(item.dyuPhon || item.dyu);
-      });
-
-      document.getElementById("learn-lessons").innerHTML = LESSONS.map((l) => `
-        <div class="card" style="margin-bottom:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong>${l.title}</strong>
-            <span class="badge">${l.level} • ${l.duration}</span>
-          </div>
-          ${l.items.map((it) => `
-            <div style="padding:8px 0;border-top:1px solid var(--border);font-size:13.5px;">
-              <div><strong>${it.fr}</strong></div>
-              <div style="color:var(--muted);">Mooré : ${it.mos} • Dioula : ${it.dyu}</div>
-            </div>
-          `).join("")}
-        </div>
-      `).join("");
-
-      renderQuiz();
-    }
-    document.getElementById("vocabSearch").oninput = renderLearn;
-
-    function renderQuiz() {
-      const box = document.getElementById("learn-quiz");
-      if (quizIdx >= QUIZ_BURKINA.length) {
-        if (quizScore > stats.quizBest) { stats.quizBest = quizScore; saveStats(); }
-        box.innerHTML = `
-          <div class="card" style="text-align:center;">
-            <div style="font-size:36px;">🏆</div>
-            <h3>Score : ${quizScore} / ${QUIZ_BURKINA.length}</h3>
-            <button id="btnRetryQuiz" class="btn-primary" style="margin-top:8px;">↻ Rejouer</button>
-          </div>
-        `;
-        document.getElementById("btnRetryQuiz").onclick = () => { quizIdx = 0; quizScore = 0; quizAnswered = false; renderQuiz(); };
-        return;
-      }
-      const q = QUIZ_BURKINA[quizIdx];
-      box.innerHTML = `
-        <div class="card">
-          <div style="font-size:12px;color:var(--accent);font-weight:700;">Question ${quizIdx + 1} / ${QUIZ_BURKINA.length}</div>
-          <h3 style="margin:6px 0 12px;font-size:16px;">${q.q}</h3>
-          <div style="display:grid;gap:8px;">
-            ${q.opts.map((o, i) => `<button class="btn-secondary" style="justify-content:flex-start;" data-qopt="${i}">${o}</button>`).join("")}
-          </div>
-          <div id="quizFeedback" style="margin-top:12px;font-size:13.5px;"></div>
-        </div>
-      `;
-      box.querySelectorAll("[data-qopt]").forEach((btn) => {
-        btn.onclick = () => {
-          if (quizAnswered) return;
-          quizAnswered = true;
-          const pick = parseInt(btn.dataset.qopt, 10);
-          const ok = pick === q.ans;
-          if (ok) quizScore++;
-          btn.style.borderColor = ok ? "#22C55E" : "#EF4444";
-          btn.style.background = ok ? "rgba(34,197,94,0.18)" : "rgba(239,68,68,0.18)";
-          document.getElementById("quizFeedback").innerHTML = `
-            <div style="margin-bottom:8px;">${ok ? "✅ Bravo !" : "❌ Réponse : " + q.opts[q.ans]} — ${q.exp}</div>
-            <button id="btnNextQ" class="btn-primary">Question suivante →</button>
-          `;
-          document.getElementById("btnNextQ").onclick = () => { quizIdx++; quizAnswered = false; renderQuiz(); };
-        };
-      });
-    }
-
-    // Camera Analysis
-    document.getElementById("camFileInput").onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const dataUrl = reader.result;
-        const img = document.getElementById("camPreviewImg");
-        img.src = dataUrl; img.style.display = "block";
-        const b64 = String(dataUrl).split(",")[1];
-        const mime = file.type || "image/jpeg";
-        const resBox = document.getElementById("camAnalysisResult");
-        resBox.innerHTML = "Analyse visuelle en cours…";
-        try {
-          const out = await callProxyGemini({
-            models: FAST_MODELS,
-            contents: [{ role: "user", parts: [
-              { inlineData: { mimeType: mime, data: b64 } },
-              { text: "Décris cette image en français (et traduis tout texte visible si présent), puis donne les mots clés principaux en mooré et en dioula." }
-            ]}],
-            temperature: 0.25, maxOutputTokens: 450
-          });
-          const text = out?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim() || "Aucune description.";
-          resBox.innerHTML = `<div style="white-space:pre-line;">${text}</div>`;
-        } catch (err) {
-          resBox.innerHTML = `<span style="color:#F87171;">${err.needsGoogleAuth ? "Connexion Google requise." : err.message}</span>`;
-        }
-      };
-      reader.readAsDataURL(file);
-    };
-
-    function saveStats() { localStorage.setItem("sam_stats", JSON.stringify(stats)); }
-    function renderMoreView() {
-      document.getElementById("statsGrid").innerHTML = `
-        <div class="card" style="padding:10px;"><div style="font-size:20px;font-weight:800;color:var(--accent);">${stats.translations}</div><div style="font-size:11px;color:var(--muted);">Traductions</div></div>
-        <div class="card" style="padding:10px;"><div style="font-size:20px;font-weight:800;color:var(--accent);">${stats.chats}</div><div style="font-size:11px;color:var(--muted);">Messages IA</div></div>
-        <div class="card" style="padding:10px;"><div style="font-size:20px;font-weight:800;color:var(--accent);">${stats.quizBest}/${QUIZ_BURKINA.length}</div><div style="font-size:11px;color:var(--muted);">Meilleur Quiz</div></div>
-      `;
-      document.getElementById("favoritesList").innerHTML = favorites.length
-        ? favorites.slice(0, 10).map((f) => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${f.q}</strong> → ${f.a} (${f.lang})</div>`).join("")
-        : "Aucun favori enregistré.";
-      document.getElementById("historyList").innerHTML = historyItems.length
-        ? historyItems.slice(0, 10).map((h) => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${h.q}</strong> (${h.src}→${h.dst})</div>`).join("")
-        : "Aucune traduction récente.";
-    }
-
-    // CHAT MODAL
-    function openChatModal() {
-      document.getElementById("chatModal").classList.add("open");
-      if (!document.getElementById("chatMessages").children.length) {
-        appendChatBubble("ai", "Bonjour ! Je suis Sam AI (Gemini 3.8). Posez-moi vos questions, demandez une traduction mooré/dioula ou l'actualité en direct.");
-      }
-    }
-    function closeChatModal() { document.getElementById("chatModal").classList.remove("open"); }
-    document.getElementById("btnOpenChat").onclick = openChatModal;
-    document.getElementById("btnCloseChat").onclick = closeChatModal;
-    document.getElementById("btnChatVoiceCall").onclick = () => { closeChatModal(); startCall("voice"); };
-    document.getElementById("btnChatVideoCall").onclick = () => { closeChatModal(); startCall("video"); };
-
-    function appendChatBubble(role, text, sources = []) {
-      const box = document.getElementById("chatMessages");
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      const body = document.createElement("div");
-      body.textContent = text;
-      div.appendChild(body);
-      if (role === "ai") {
-        const actions = document.createElement("div");
-        actions.className = "msg-actions";
-        const spk = document.createElement("button");
-        spk.className = "msg-mini-btn";
-        spk.textContent = "🔊 Écouter";
-        spk.onclick = () => speakTextStandalone(body.textContent);
-        actions.appendChild(spk);
-        div.appendChild(actions);
-      }
-      const srcWrap = document.createElement("div");
-      srcWrap.className = "msg-sources";
-      div.appendChild(srcWrap);
-      const setSources = (list) => {
-        srcWrap.innerHTML = "";
-        (list || []).slice(0, 4).forEach((s) => {
-          const a = document.createElement("a");
-          a.href = s.url; a.target = "_blank"; a.rel = "noopener";
-          a.textContent = "🔗 " + (s.title || "Source").slice(0, 42);
-          srcWrap.appendChild(a);
-        });
-      };
-      setSources(sources);
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-      return { div, body, setSources };
-    }
-
-    async function sendChatMessage() {
-      const inp = document.getElementById("chatInput");
-      const text = inp.value.trim();
-      if (!text) return;
-      inp.value = "";
-      appendChatBubble("user", text);
-      chatHistory.push({ role: "user", parts: [{ text }] });
-      if (chatHistory.length > 14) chatHistory.splice(0, chatHistory.length - 14);
-      stats.chats++; saveStats();
-
-      const aiBubble = appendChatBubble("ai", "Sam AI réfléchit…");
-      const box = document.getElementById("chatMessages");
-      try {
-        const doWeb = needsLiveWeb(text);
-        const liveItems = doWeb ? await fetchLiveWebSnippets(text) : [];
-        const sysPrompt = `Tu es Sam AI, assistant intelligent burkinabè (décembre 2026). Réponds clairement en français (ou traduis en mooré/dioula si demandé).${liveItems.length ? "\nActualités récentes vérifiées :\n" + liveItems.map((i) => `- ${i.title} (${i.date})`).join("\n") : ""}`;
-        const res = await callProxyGeminiStream({
-          models: doWeb ? SEARCH_MODELS : FAST_MODELS,
-          contents: chatHistory,
-          systemInstruction: sysPrompt,
-          enableSearch: doWeb,
-          temperature: 0.35,
-          maxOutputTokens: 700,
-          onChunk: ({ fullText, sources }) => {
-            aiBubble.body.textContent = fullText;
-            const merged = [...liveItems.map((i) => ({ title: i.title, url: i.url })), ...sources];
-            aiBubble.setSources(merged);
-            box.scrollTop = box.scrollHeight;
-          }
-        });
-        chatHistory.push({ role: "model", parts: [{ text: res.text }] });
-      } catch (err) {
-        if (err?.needsGoogleAuth || err?.status === 401) {
-          aiBubble.body.innerHTML = `<div>🔐 Connectez-vous avec Google pour activer Sam AI en ligne.</div>`;
-          const loginBtn = document.createElement("button");
-          loginBtn.className = "btn-primary";
-          loginBtn.style.marginTop = "8px";
-          loginBtn.textContent = "🔐 Se connecter avec Google";
-          loginBtn.onclick = signInGoogle;
-          aiBubble.div.appendChild(loginBtn);
-        } else {
-          aiBubble.body.textContent = "Erreur IA : " + (err?.message || "Connexion indisponible.");
-        }
-      }
-    }
-    document.getElementById("btnSendChat").onclick = sendChatMessage;
-    document.getElementById("chatInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChatMessage(); }
-    });
-
-    // =========================================================================
-    // CALL ENGINE (ULTRA-FAST + ZERO DOUBLE NOISE + SHARP SIMLI + FLUID SYNC)
-    // =========================================================================
-    const VAD_WORKLET_CODE = `
-      class SamVadProcessor extends AudioWorkletProcessor {
-        process(inputs) {
-          const input = inputs[0];
-          if (input && input[0] && input[0].length) {
-            const ch = input[0];
-            const pcm = new Int16Array(ch.length);
-            let sumSq = 0;
-            for (let i = 0; i < ch.length; i++) {
-              const s = Math.max(-1, Math.min(1, ch[i]));
-              sumSq += s * s;
-              pcm[i] = s < 0 ? s * 32768 : s * 32767;
-            }
-            const rms = Math.sqrt(sumSq / ch.length);
-            this.port.postMessage({ rms, pcm: pcm.buffer }, [pcm.buffer]);
-          }
-          return true;
-        }
-      }
-      registerProcessor("sam-vad-processor", SamVadProcessor);
-    `;
-
-    const callState = {
-      active: false,
-      mode: "voice", // "voice" | "video"
-      muted: false,
-      locked: false,
-      phase: "connecting", // "connecting" | "listening" | "thinking" | "speaking"
-      turnGen: 0,
-      turnAbort: null,
-      micStream: null,
-      camStream: null,
-      camFacing: "user",
-      vadCtx: null,
-      vadNode: null,
-      vadGain: null,
-      micTracks: [],
-      preRoll: [],
-      turnChunks: [],
-      capturing: false,
-      ambientFloor: 0.004,
-      voicedFrames: 0,
-      silenceFrames: 0,
-      timerInt: null,
-      startedAt: 0,
-      echoGuardUntil: 0,
-      voicePlay: { nextTime: 0, activeSources: [], started: false, level: 0 },
-      rafId: 0
-    };
-
-    const simli = {
-      ws: null, pc: null, live: false, readyAudio: false, hasFirstFrame: false, speaking: false,
-      queue: [], timer: null, expectedEndAt: 0, keepAliveTimer: null,
-      pushPcm16k(u8) {
-        if (!u8?.length) return;
-        const CHUNK = 3200; // 100ms exact @ 16kHz mono 16-bit
-        for (let off = 0; off < u8.length; off += CHUNK) {
-          this.queue.push(u8.subarray(off, Math.min(off + CHUNK, u8.length)));
-        }
-        this.ensurePacing();
-      },
-      ensurePacing() {
-        if (this.timer) return;
-        const tick = () => {
-          if (!this.ws || this.ws.readyState !== 1 || !this.readyAudio) {
-            this.queue.length = 0;
-            clearInterval(this.timer);
-            this.timer = null;
-            return;
-          }
-          if (this.queue.length > 0) {
-            const frame = this.queue.shift();
-            try {
-              this.ws.send(frame);
-              const ms = (frame.length * 1000) / 32000;
-              this.expectedEndAt = Math.max(Date.now(), this.expectedEndAt) + ms;
-            } catch {}
-          } else {
-            clearInterval(this.timer);
-            this.timer = null;
-          }
-        };
-        // Send up to 2 frames (200ms) upfront so lips open instantly without buffer overflow
-        let burst = 2;
-        while (burst-- > 0 && this.queue.length > 0) tick();
-        if (this.queue.length > 0) this.timer = setInterval(tick, 92);
-      },
-      flushTailSilence() {
-        this.queue.push(new Uint8Array(2560)); // 80ms smooth neutral mouth close
-        this.ensurePacing();
-      },
-      skip() {
-        this.queue.length = 0;
-        if (this.timer) { clearInterval(this.timer); this.timer = null; }
-        this.expectedEndAt = 0;
-        this.speaking = false;
-        if (this.ws && this.ws.readyState === 1) {
-          try { this.ws.send("SKIP"); } catch {}
-        }
-      },
-      cleanup() {
-        this.skip();
-        if (this.keepAliveTimer) { clearInterval(this.keepAliveTimer); this.keepAliveTimer = null; }
-        try { this.ws?.close(1000, "closed"); } catch {}
-        try { this.pc?.close(); } catch {}
-        this.ws = null; this.pc = null;
-        this.live = false; this.readyAudio = false; this.hasFirstFrame = false; this.speaking = false;
-        const vid = document.getElementById("simliVideo");
-        vid.muted = true;
-        vid.srcObject = null;
-        vid.classList.remove("visible");
-        document.getElementById("callFallbackAvatar").style.display = "flex";
-      }
-    };
-
-    // Ported directly from Android SimliVideoAvatarManager: boosts Simli WebRTC bitrate so face stays sharp
-    function enhanceOfferSdpForVideoSharpness(sdp) {
-      if (!sdp) return sdp;
-      const lineEnding = sdp.includes("\r\n") ? "\r\n" : "\n";
-      const lines = sdp.split(/\r\n|\n/);
-      const out = [];
-      const bitrateParams = "x-google-min-bitrate=1200;x-google-start-bitrate=2000;x-google-max-bitrate=3500";
-      const videoCodecNames = new Set(["VP8", "VP9", "AV1", "H264"]);
-      let i = 0;
-      while (i < lines.length) {
-        const line = lines[i];
-        if (!line.startsWith("m=video ")) { out.push(line); i++; continue; }
-        const section = [];
-        while (i < lines.length && (section.length === 0 || !lines[i].startsWith("m="))) {
-          section.push(lines[i]); i++;
-        }
-        const hasBw = section.some((s) => s.startsWith("b=AS:") || s.startsWith("b=TIAS:"));
-        const targetPts = new Set(), existingFmtp = new Set();
-        for (const sLine of section) {
-          if (sLine.startsWith("a=rtpmap:")) {
-            const rest = sLine.slice(9);
-            const sp = rest.indexOf(" ");
-            if (sp > 0) {
-              const pt = rest.slice(0, sp);
-              const codec = rest.slice(sp + 1).split("/")[0].toUpperCase();
-              if (videoCodecNames.has(codec)) targetPts.add(pt);
-            }
-          } else if (sLine.startsWith("a=fmtp:")) {
-            const pt = sLine.slice(7).split(" ")[0];
-            if (pt) existingFmtp.add(pt);
-          }
-        }
-        let insertedBw = hasBw;
-        for (const sLine of section) {
-          if (sLine.startsWith("a=fmtp:")) {
-            const pt = sLine.slice(7).split(" ")[0];
-            if (targetPts.has(pt) && !sLine.includes("x-google-start-bitrate")) {
-              out.push(`${sLine}${sLine.trimEnd().endsWith(";") ? "" : ";"}${bitrateParams}`);
-            } else {
-              out.push(sLine);
-            }
-          } else {
-            out.push(sLine);
-          }
-          if (!insertedBw && sLine.startsWith("c=")) {
-            out.push("b=AS:2500");
-            insertedBw = true;
-          } else if (sLine.startsWith("a=rtpmap:")) {
-            const pt = sLine.slice(9).split(" ")[0];
-            if (targetPts.has(pt) && !existingFmtp.has(pt)) {
-              out.push(`a=fmtp:${pt} ${bitrateParams}`);
-              existingFmtp.add(pt);
-            }
-          }
-        }
-        if (!insertedBw) {
-          const idx = out.lastIndexOf(section[0]);
-          if (idx >= 0) out.splice(idx + 1, 0, "b=AS:2500");
-        }
-      }
-      return out.join(lineEnding);
-    }
-
-    function setCallPhase(phase, customLabel) {
-      callState.phase = phase;
-      const dot = document.getElementById("callStatusDot");
-      const txt = document.getElementById("callStatusText");
-      dot.className = "dot-live";
-      if (phase === "connecting") { dot.classList.add("busy"); txt.textContent = customLabel || "Connexion…"; }
-      else if (phase === "listening") { txt.textContent = customLabel || "À l'écoute…"; }
-      else if (phase === "voice_detected") { txt.textContent = customLabel || "🎙️ Voix détectée…"; }
-      else if (phase === "thinking") { dot.classList.add("busy"); txt.textContent = customLabel || "Réflexion…"; }
-      else if (phase === "speaking") { dot.classList.add("speaking"); txt.textContent = customLabel || (callState.mode === "video" ? "Sara parle…" : "Sam parle…"); }
-    }
-
-    function setCallMicLocked(lock) {
-      callState.locked = lock;
-      const enabled = !lock && !callState.muted && callState.active;
-      callState.micTracks.forEach((t) => { try { t.enabled = enabled; } catch {} });
-      if (lock) {
-        callState.preRoll.length = 0;
-        callState.turnChunks.length = 0;
-        callState.capturing = false;
-        callState.voicedFrames = 0;
-        callState.silenceFrames = 0;
-      }
-    }
-
-    function stopVoiceCallAudio() {
-      callState.voicePlay.activeSources.forEach((s) => { try { s.stop(); } catch {} });
-      callState.voicePlay.activeSources.length = 0;
-      callState.voicePlay.nextTime = 0;
-      callState.voicePlay.started = false;
-      callState.voicePlay.level = 0;
-      if ("speechSynthesis" in window) try { speechSynthesis.cancel(); } catch {}
-    }
-
-    // Schedules PCM24k audio gaplessly with raised-cosine fade in/out -> zero end clicks
-    function scheduleVoicePcmChunk(pcmBytes, sampleRate, isFirstChunk, isLastChunk) {
-      const ctx = ensureAudioCtx();
-      if (!ctx || !pcmBytes || pcmBytes.length < 2) return;
-      const samples = Math.floor(pcmBytes.length / 2);
-      const buf = ctx.createBuffer(1, samples, sampleRate || 24000);
-      const ch = buf.getChannelData(0);
-      const dv = new DataView(pcmBytes.buffer, pcmBytes.byteOffset, samples * 2);
-      let sumSq = 0;
-      for (let i = 0; i < samples; i++) {
-        const v = dv.getInt16(i * 2, true) / 32768;
-        ch[i] = v;
-        sumSq += v * v;
-      }
-      callState.voicePlay.level = Math.min(1, Math.sqrt(sumSq / samples) * 4.5);
-
-      if (isFirstChunk) {
-        const n = Math.min(Math.floor((sampleRate || 24000) * 0.006), samples);
-        for (let i = 0; i < n; i++) ch[i] *= 0.5 * (1 - Math.cos((Math.PI * i) / n));
-      }
-      if (isLastChunk) {
-        const n = Math.min(Math.floor((sampleRate || 24000) * 0.010), samples);
-        for (let i = 0; i < n; i++) ch[samples - 1 - i] *= 0.5 * (1 - Math.cos((Math.PI * i) / n));
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(ctx.destination);
-      const now = ctx.currentTime;
-      if (callState.voicePlay.nextTime < now + 0.025) callState.voicePlay.nextTime = now + 0.025;
-      src.start(callState.voicePlay.nextTime);
-      callState.voicePlay.nextTime += buf.duration;
-      callState.voicePlay.started = true;
-      callState.voicePlay.activeSources.push(src);
-      src.onended = () => {
-        const idx = callState.voicePlay.activeSources.indexOf(src);
-        if (idx >= 0) callState.voicePlay.activeSources.splice(idx, 1);
-      };
-    }
-
-    function encodeWav16kMono(int16Chunks) {
-      let totalSamples = 0;
-      for (const c of int16Chunks) totalSamples += c.length;
-      const pcmBytes = totalSamples * 2;
-      const buf = new ArrayBuffer(44 + pcmBytes);
-      const dv = new DataView(buf);
-      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i)); };
-      writeStr(0, "RIFF");
-      dv.setUint32(4, 36 + pcmBytes, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
-      dv.setUint32(16, 16, true);
-      dv.setUint16(20, 1, true);
-      dv.setUint16(22, 1, true);
-      dv.setUint32(24, 16000, true);
-      dv.setUint32(28, 32000, true);
-      dv.setUint16(32, 2, true);
-      dv.setUint16(34, 16, true);
-      writeStr(36, "data");
-      dv.setUint32(40, pcmBytes, true);
-      const out16 = new Int16Array(buf, 44);
-      let pos = 0;
-      for (const c of int16Chunks) { out16.set(c, pos); pos += c.length; }
-      return new Uint8Array(buf);
-    }
-
-    function grabCameraJpegB64() {
-      if (callState.mode !== "video") return "";
-      const v = document.getElementById("localCamPreview");
-      if (!v || !v.videoWidth || !v.videoHeight) return "";
-      const c = document.createElement("canvas");
-      c.width = 320; c.height = 240;
-      c.getContext("2d").drawImage(v, 0, 0, 320, 240);
-      return c.toDataURL("image/jpeg", 0.65).split(",")[1] || "";
-    }
-
-    function splitReadyClauses(text, fromIdx) {
-      const slice = text.slice(fromIdx);
-      const clauses = [];
-      let cursor = 0;
-      for (let i = 0; i < slice.length; i++) {
-        const ch = slice[i], nextCh = slice[i + 1] || "";
-        const isHard = (ch === "." || ch === "!" || ch === "?" || ch === "…") && (!nextCh || /\s/.test(nextCh));
-        const isSoft = (ch === ";" || ch === ":" || ch === ",") && (i - cursor >= 40) && (!nextCh || /\s/.test(nextCh));
-        if ((isHard && i - cursor >= 8) || isSoft) {
-          const part = slice.slice(cursor, i + 1).trim();
-          if (part) clauses.push(part);
-          cursor = i + 1;
-          while (cursor < slice.length && /\s/.test(slice[cursor])) cursor++;
-        }
-      }
-      return { clauses, nextIndex: fromIdx + cursor };
-    }
-
-    function cleanSpoken(txt) {
-      return String(txt || "")
-        .replace(/\[(Q|R|SILENCE|RECHERCHE_WEB)\]/gi, " ")
-        .replace(/[*#_~`]/g, " ")
-        .replace(/\b(Gemini|OpenAI|ChatGPT)\b/gi, "Sam AI")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function parseTurnQR(raw) {
-      const qIdx = raw.search(/\[Q\]/i);
-      const rIdx = raw.search(/\[R\]/i);
-      if (qIdx >= 0 && rIdx > qIdx) {
-        return { q: raw.slice(qIdx + 3, rIdx).trim(), r: raw.slice(rIdx + 3).trim() };
-      }
-      if (rIdx >= 0) return { q: "", r: raw.slice(rIdx + 3).trim() };
-      if (qIdx >= 0) return { q: raw.slice(qIdx + 3).trim(), r: "" };
-      return { q: "", r: raw.trim() };
-    }
-
-    // Stream a single TTS sentence in parallel, resolving chunk stream smoothly
-    function startSentenceTtsFetch(sentence, voiceName, signal) {
-      const entry = { sentence, chunks: [], done: false, failed: false, waiters: [] };
-      const notify = () => { while (entry.waiters.length) entry.waiters.shift()(); };
-
-      (async () => {
-        let oddByte = null;
-        let sampleRate = 24000;
-        let gotFirstHeader = false;
-        try {
-          await callProxyGeminiStream({
-            models: TTS_MODELS,
-            contents: [{ role: "user", parts: [{ text: sentence }] }],
-            responseModalities: ["AUDIO"],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } }, languageCode: "fr-FR" },
-            signal,
-            timeoutMs: 12000,
-            onChunk: ({ audioParts }) => {
-              for (const ap of audioParts) {
-                if (!gotFirstHeader) sampleRate = parseSampleRateFromMime(ap.mimeType);
-                let raw = b64ToU8(ap.b64);
-                if (!gotFirstHeader) {
-                  gotFirstHeader = true;
-                  const hdr = stripWavHeaderIfAny(raw);
-                  raw = hdr.pcm;
-                  if (hdr.sampleRate) sampleRate = hdr.sampleRate;
-                }
-                if (oddByte !== null) {
-                  const comb = new Uint8Array(1 + raw.length);
-                  comb[0] = oddByte; comb.set(raw, 1);
-                  raw = comb; oddByte = null;
-                }
-                const evenLen = raw.length & ~1;
-                if (raw.length % 2 !== 0) oddByte = raw[raw.length - 1];
-                if (evenLen > 0) {
-                  entry.chunks.push({ pcm: raw.subarray(0, evenLen), sampleRate });
-                  notify();
-                }
-              }
-            }
-          });
-        } catch {
-          if (!entry.chunks.length) entry.failed = true;
-        } finally {
-          entry.done = true;
-          notify();
-        }
-      })();
-      return entry;
-    }
-
-    async function processCallUserTurn(wavBytes) {
-      const gen = ++callState.turnGen;
-      if (callState.turnAbort) try { callState.turnAbort.abort(); } catch {}
-      const abort = new AbortController();
-      callState.turnAbort = abort;
-      const valid = () => callState.active && callState.turnGen === gen && !abort.signal.aborted;
-
-      setCallMicLocked(true);
-      setCallPhase("thinking");
-      document.getElementById("callUserSub").textContent = "Analyse de votre voix…";
-      document.getElementById("callAiSub").textContent = "";
-
-      const isVideo = callState.mode === "video";
-      const useSimliAudio = isVideo && simli.live && simli.readyAudio;
-      const voiceName = (isVideo && simli.live) ? "Aoede" : "Puck";
-      const camB64 = grabCameraJpegB64();
-
-      const parts = [];
-      if (camB64) parts.push({ inlineData: { mimeType: "image/jpeg", data: camB64 } });
-      parts.push({ inlineData: { mimeType: "audio/wav", data: u8ToB64(wavBytes) } });
-      parts.push({ text: "Écoute la voix française et réponds selon le format." });
-
-      const sysPrompt = `${isVideo ? "Tu es Sara, jeune femme chaleureuse de Sam AI." : "Tu es Sam AI, assistant chaleureux."} Nous sommes en décembre 2026. LANGUE EXCLUSIVE : FRANÇAIS.
-- Si c'est du bruit sans parole intelligible, réponds exactement : [SILENCE]
-- Sinon réponds exactement sur 2 lignes en 1 à 2 phrases courtes, directes et naturelles (sans markdown) :
-[Q] <transcription française exacte>
-[R] <réponse vocale courte>
-- Si la question demande l'actualité/météo/score en direct :
-[Q] <transcription française exacte>
-[R] [RECHERCHE_WEB] <requête courte>`;
-
-      const ttsQueue = [];
-      let queueResolve = null;
-      let streamFinished = false;
-      const wakePlayer = () => { if (queueResolve) { const r = queueResolve; queueResolve = null; r(); } };
-
-      const enqueueSentence = (s) => {
-        const clean = cleanSpoken(s);
-        if (!clean) return;
-        ttsQueue.push(startSentenceTtsFetch(clean, voiceName, abort.signal));
-        wakePlayer();
-      };
-
-      // Sequential player drains pre-fetched TTS sentences seamlessly
-      const playerPromise = (async () => {
-        let playedAnyGeminiChunk = false;
-        let fallbackSentences = [];
-        let segIdx = 0;
-
-        while (valid()) {
-          while (segIdx >= ttsQueue.length && !streamFinished && valid()) {
-            await new Promise((r) => { queueResolve = r; });
-          }
-          if (!valid()) break;
-          if (segIdx >= ttsQueue.length && streamFinished) break;
-
-          const entry = ttsQueue[segIdx++];
-          let chunkIdx = 0;
-          while (valid()) {
-            while (chunkIdx >= entry.chunks.length && !entry.done && valid()) {
-              await new Promise((r) => entry.waiters.push(r));
-            }
-            if (!valid()) break;
-            if (chunkIdx < entry.chunks.length) {
-              const c = entry.chunks[chunkIdx++];
-              if (!playedAnyGeminiChunk) {
-                playedAnyGeminiChunk = true;
-                setCallPhase("speaking");
-              }
-              const isFirstEver = playedAnyGeminiChunk && segIdx === 1 && chunkIdx === 1;
-              const isLastOfAll = entry.done && chunkIdx === entry.chunks.length && streamFinished && segIdx === ttsQueue.length;
-              if (useSimliAudio && simli.live) {
-                simli.pushPcm16k(resample24kTo16kPcm(c.pcm));
-              } else {
-                scheduleVoicePcmChunk(c.pcm, c.sampleRate, isFirstEver, isLastOfAll);
-              }
-            } else if (entry.done) {
-              if (!entry.chunks.length && entry.failed) fallbackSentences.push(entry.sentence);
-              break;
-            }
-          }
-        }
-
-        if (!valid()) return;
-
-        // Wait cleanly for ALL audio (Simli WebRTC OR WebAudio) to finish draining -> ZERO early unlock / ZERO echo
-        if (playedAnyGeminiChunk) {
-          if (useSimliAudio && simli.live) {
-            simli.flushTailSilence();
-            const waitMax = Date.now() + 8000;
-            while (valid() && Date.now() < waitMax) {
-              const remQueue = simli.queue.length > 0;
-              const remTime = Date.now() < simli.expectedEndAt + 240;
-              if (!remQueue && !simli.speaking && !remTime) break;
-              await new Promise((r) => setTimeout(r, 60));
-            }
-          } else {
-            const ctx = ensureAudioCtx();
-            const remMs = ctx ? Math.max(0, (callState.voicePlay.nextTime - ctx.currentTime) * 1000) : 0;
-            if (remMs > 0) await new Promise((r) => setTimeout(r, remMs));
-          }
-        } else if (fallbackSentences.length && "speechSynthesis" in window) {
-          // Last-resort browser speech ONLY if Gemini TTS produced zero audio
-          setCallPhase("speaking");
-          await new Promise((resolve) => {
-            const u = new SpeechSynthesisUtterance(fallbackSentences.join(" "));
-            u.lang = "fr-FR"; u.rate = 1.02;
-            u.onend = resolve; u.onerror = resolve;
-            setTimeout(resolve, 7000);
-            speechSynthesis.speak(u);
-          });
-        }
-      })();
-
-      try {
-        let dispatchedOffset = 0;
-        let searchTriggered = false;
-        const res = await callProxyGeminiStream({
-          models: FAST_MODELS,
-          contents: [{ role: "user", parts }],
-          systemInstruction: sysPrompt,
-          temperature: 0.25,
-          maxOutputTokens: 120,
-          signal: abort.signal,
-          timeoutMs: 13000,
-          onChunk: ({ fullText }) => {
-            if (!valid()) return;
-            const { q, r } = parseTurnQR(fullText);
-            if (q) document.getElementById("callUserSub").textContent = q;
-            const trimmedR = r.trim();
-            if (!trimmedR || /^\[SILENCE\]/i.test(trimmedR) || /^\[RE/i.test(trimmedR)) {
-              if (/^\[RECHERCHE_WEB\]/i.test(trimmedR)) searchTriggered = true;
-              return;
-            }
-            document.getElementById("callAiSub").textContent = cleanSpoken(trimmedR);
-            const split = splitReadyClauses(trimmedR, dispatchedOffset);
-            for (const clause of split.clauses) enqueueSentence(clause);
-            dispatchedOffset = split.nextIndex;
-          }
-        });
-
-        if (!valid()) return;
-        const { q, r } = parseTurnQR(res.text);
-        if (/^\[SILENCE\]/i.test(res.text.trim()) || (!r && !searchTriggered)) {
-          streamFinished = true; wakePlayer();
-          document.getElementById("callUserSub").textContent = "";
-          document.getElementById("callAiSub").textContent = "";
-          setCallPhase("listening");
-          setCallMicLocked(false);
-          return;
-        }
-
-        if (/^\[RECHERCHE_WEB\]/i.test(r) || searchTriggered) {
-          const query = r.replace(/^\[RECHERCHE_WEB\]/i, "").trim() || q;
-          const liveItems = await fetchLiveWebSnippets(query);
-          let webOffset = 0;
-          const webRes = await callProxyGeminiStream({
-            models: SEARCH_MODELS,
-            contents: [{ role: "user", parts: [{ text: `${liveItems.length ? "Infos live :\n" + liveItems.map((i) => i.title).join("\n") + "\n\n" : ""}${q || query}` }] }],
-            systemInstruction: "Réponds en français parlé en 1 à 2 phrases courtes et directes, sans markdown.",
-            enableSearch: true,
-            temperature: 0.3,
-            maxOutputTokens: 120,
-            signal: abort.signal,
-            onChunk: ({ fullText }) => {
-              if (!valid()) return;
-              document.getElementById("callAiSub").textContent = cleanSpoken(fullText);
-              const split = splitReadyClauses(fullText, webOffset);
-              for (const clause of split.clauses) enqueueSentence(clause);
-              webOffset = split.nextIndex;
-            }
-          });
-          const tail = webRes.text.slice(webOffset).trim();
-          if (tail) enqueueSentence(tail);
-        } else {
-          const tail = r.slice(dispatchedOffset).trim();
-          if (tail) enqueueSentence(tail);
-        }
-      } catch (err) {
-        if (valid()) {
-          document.getElementById("callAiSub").textContent = err?.needsGoogleAuth ? "Connexion Google requise." : "Erreur réseau, réessayez.";
-        }
-      } finally {
-        streamFinished = true;
-        wakePlayer();
-      }
-
-      await playerPromise;
-      if (valid()) {
-        // 420ms post-speech echo guard before reopening mic (zero OS beep, zero self-echo)
-        callState.echoGuardUntil = Date.now() + 420;
-        await new Promise((r) => setTimeout(r, 420));
-        if (valid()) {
-          callState.voicePlay.level = 0;
-          setCallPhase("listening");
-          setCallMicLocked(false);
-        }
-      }
-    }
-
-    async function connectSimliAvatar() {
-      const base = getProxyBase();
-      const token = await getBearerToken(false);
-      const headers = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = "Bearer " + token;
-
-      const [tokRes, iceRes] = await Promise.all([
-        fetch(`${base}/simli/token`, {
-          method: "POST", headers,
-          body: JSON.stringify({ faceId: SIMLI_SARA_FACE_ID, handleSilence: true, maxSessionLength: 600, maxIdleTime: 180 })
-        }),
-        fetch(`${base}/simli/ice`, { headers })
-      ]);
-      if (!tokRes.ok) throw new Error(`Simli token HTTP ${tokRes.status}`);
-      const tokJson = await tokRes.json();
-      const sessionToken = tokJson.session_token || tokJson.sessionToken;
-      if (!sessionToken) throw new Error("session_token absent");
-
-      let iceServers = [{ urls: "stun:stun.l.google.com:19302" }];
-      if (iceRes.ok) {
-        try {
-          const ij = await iceRes.json();
-          const arr = Array.isArray(ij) ? ij : ij?.iceServers;
-          if (Array.isArray(arr) && arr.length) iceServers = arr;
-        } catch {}
-      }
-
-      const pc = new RTCPeerConnection({ iceServers });
-      simli.pc = pc;
-      pc.addTransceiver("audio", { direction: "recvonly" });
-      pc.addTransceiver("video", { direction: "recvonly" });
-
-      const remoteStream = new MediaStream();
-      const vidEl = document.getElementById("simliVideo");
-
-      pc.ontrack = (ev) => {
-        if (ev.track) remoteStream.addTrack(ev.track);
-        try { if (ev.receiver && "playoutDelayHint" in ev.receiver) ev.receiver.playoutDelayHint = 0.08; } catch {}
-        vidEl.srcObject = remoteStream;
-        if (ev.track?.kind === "video") {
-          simli.hasFirstFrame = true;
-          vidEl.classList.add("visible");
-          vidEl.muted = !(callState.active && callState.mode === "video");
-          vidEl.play().catch(() => {});
-          document.getElementById("callFallbackAvatar").style.display = "none";
-          if (simli.readyAudio) simli.live = true;
-        }
-      };
-
-      const ws = new WebSocket(`wss://api.simli.ai/compose/webrtc/p2p?session_token=${encodeURIComponent(sessionToken)}`);
-      ws.binaryType = "arraybuffer";
-      simli.ws = ws;
-
-      const wsOpened = new Promise((res, rej) => {
-        const tm = setTimeout(() => rej(new Error("Simli WS timeout")), 7000);
-        ws.onopen = () => { clearTimeout(tm); res(); };
-        ws.onerror = () => { clearTimeout(tm); rej(new Error("Simli WS error")); };
-      });
-
-      ws.onmessage = (ev) => {
-        if (typeof ev.data !== "string") return;
-        const msg = ev.data.trim();
-        if (msg === "START") {
-          simli.readyAudio = true;
-          // 160ms silence lead-in to start crisp video frames immediately
-          try { ws.send(new Uint8Array(5120)); } catch {}
-          if (simli.hasFirstFrame) simli.live = true;
-          simli.keepAliveTimer = setInterval(() => {
-            if (simli.live && !simli.speaking && simli.queue.length === 0 && ws.readyState === 1) {
-              try { ws.send(new Uint8Array(1600)); } catch {}
-            }
-          }, 10000);
-        } else if (msg === "SPEAK") {
-          simli.speaking = true;
-        } else if (msg === "SILENT" || msg.startsWith("ENDFRAME")) {
-          simli.speaking = false;
-        } else if (msg.startsWith("{")) {
-          try {
-            const j = JSON.parse(msg);
-            if (j.type === "answer" && j.sdp) {
-              pc.setRemoteDescription({ type: "answer", sdp: j.sdp }).catch(() => {});
-            }
-          } catch {}
-        }
-      };
-
-      const rawOffer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
-      // Apply SDP sharpness bitrate boost (b=AS:2500 + 2000-3500kbps)
-      const sharpSdp = enhanceOfferSdpForVideoSharpness(rawOffer.sdp);
-      await pc.setLocalDescription({ type: "offer", sdp: sharpSdp });
-
-      await new Promise((res) => {
-        if (pc.iceGatheringState === "complete") return res();
-        const tm = setTimeout(res, 520);
-        pc.onicecandidate = (e) => {
-          if (!e.candidate || /typ (relay|srflx)/i.test(e.candidate.candidate || "")) {
-            setTimeout(() => { clearTimeout(tm); res(); }, 120);
-          }
-        };
-      });
-
-      await wsOpened;
-      ws.send(JSON.stringify({ type: "offer", sdp: pc.localDescription.sdp }));
-    }
-
-    async function setupSilenceVadMic() {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
-      });
-      callState.micStream = stream;
-      callState.micTracks = stream.getAudioTracks();
-
-      const ctx = ensureAudioCtx();
-      callState.vadCtx = ctx;
-      const src = ctx.createMediaStreamSource(stream);
-
-      // Clean speech bandpass (cuts low rumble <110Hz and high hiss >3600Hz)
-      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 110;
-      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600;
-      src.connect(hp); hp.connect(lp);
-
-      const blob = new Blob([VAD_WORKLET_CODE], { type: "application/javascript" });
-      const modUrl = URL.createObjectURL(blob);
-      await ctx.audioWorklet.addModule(modUrl);
-      URL.revokeObjectURL(modUrl);
-
-      // Zero-output worklet (never routed to speakers -> zero mic feedback/noise!)
-      const vad = new AudioWorkletNode(ctx, "sam-vad-processor", { numberOfInputs: 1, numberOfOutputs: 0 });
-      callState.vadNode = vad;
-      lp.connect(vad);
-
-      // Downsample context rate -> 16kHz Int16
-      const ratio = ctx.sampleRate / 16000;
-      const downsample16k = (int16In) => {
-        if (Math.abs(ratio - 1) < 0.02) return int16In;
-        const outLen = Math.max(1, Math.floor(int16In.length / ratio));
-        const out = new Int16Array(outLen);
-        for (let i = 0; i < outLen; i++) out[i] = int16In[Math.min(int16In.length - 1, Math.floor(i * ratio))];
-        return out;
-      };
-
-      const frameMs = (128 / ctx.sampleRate) * 1000;
-      const endSilenceFramesNeeded = Math.max(18, Math.round(400 / frameMs)); // ~400ms fast commit
-      const minVoicedNeeded = Math.max(6, Math.round(120 / frameMs));
-      const preRollMax = Math.max(20, Math.round(280 / frameMs));
-
-      vad.port.onmessage = (ev) => {
-        if (!callState.active) return;
-        if (callState.locked || callState.muted || Date.now() < callState.echoGuardUntil) {
-          document.getElementById("callMeterBar").style.width = "0%";
-          return;
-        }
-        const { rms, pcm } = ev.data;
-        const pct = Math.min(100, Math.round(rms * 550));
-        document.getElementById("callMeterBar").style.width = `${pct}%`;
-
-        if (!callState.capturing && rms < 0.03) {
-          callState.ambientFloor = Math.max(0.0025, Math.min(0.015, callState.ambientFloor * 0.94 + rms * 0.06));
-        }
-        const onsetThresh = Math.max(0.006, callState.ambientFloor * 1.85);
-        const sustainThresh = Math.max(0.004, callState.ambientFloor * 1.35);
-        const frame16k = downsample16k(new Int16Array(pcm));
-
-        if (!callState.capturing) {
-          callState.preRoll.push(frame16k);
-          if (callState.preRoll.length > preRollMax) callState.preRoll.shift();
-          if (rms >= onsetThresh) {
-            callState.voicedFrames++;
-            if (callState.voicedFrames >= 3) {
-              callState.capturing = true;
-              callState.silenceFrames = 0;
-              callState.turnChunks = [...callState.preRoll];
-              callState.preRoll.length = 0;
-              setCallPhase("voice_detected");
-            }
-          } else {
-            callState.voicedFrames = 0;
-          }
-        } else {
-          callState.turnChunks.push(frame16k);
-          if (rms >= sustainThresh) {
-            callState.voicedFrames++;
-            callState.silenceFrames = 0;
-          } else {
-            callState.silenceFrames++;
-            if (callState.silenceFrames >= endSilenceFramesNeeded || callState.turnChunks.length > 900) {
-              const readyChunks = callState.turnChunks;
-              const okSpeech = callState.voicedFrames >= minVoicedNeeded;
-              callState.capturing = false;
-              callState.turnChunks = [];
-              callState.voicedFrames = 0;
-              callState.silenceFrames = 0;
-              if (okSpeech) {
-                const wav = encodeWav16kMono(readyChunks);
-                processCallUserTurn(wav);
-              } else {
-                setCallPhase("listening");
-              }
-            }
-          }
-        }
-      };
-    }
-
-    // Smooth 60fps SVG fallback animation loop
-    function runAvatarAnimLoop() {
-      let smooth = 0;
-      const orb = document.getElementById("avatarOrb");
-      const ring = document.getElementById("avatarRing");
-      const mouth = document.getElementById("avatarMouthPath");
-      const step = () => {
-        if (!callState.active) return;
-        const target = callState.phase === "speaking" ? Math.max(0.28, callState.voicePlay.level) : 0;
-        smooth = smooth * 0.78 + target * 0.22;
-        const scale = 1 + smooth * 0.12;
-        orb.style.transform = `scale(${scale.toFixed(3)})`;
-        ring.style.transform = `scale(${(1 + smooth * 0.35).toFixed(3)})`;
-        ring.style.opacity = (0.25 + smooth * 0.65).toFixed(2);
-        const curveY = 63 + smooth * 22;
-        mouth.setAttribute("d", `M 35 63 Q 50 ${curveY.toFixed(1)} 65 63`);
-        callState.rafId = requestAnimationFrame(step);
-      };
-      callState.rafId = requestAnimationFrame(step);
-    }
-
-    async function startCall(mode) {
-      unlockAudioOnGesture();
-      if (callState.active) return;
-      callState.active = true;
-      callState.mode = mode;
-      callState.muted = false;
-      callState.turnGen++;
-      callState.startedAt = Date.now();
-      document.getElementById("callModal").classList.add("open");
-      document.getElementById("callModeBadge").textContent = mode === "video" ? "📹 Vidéo HD" : "📞 Vocal";
-      document.getElementById("callPersonaLabel").textContent = mode === "video" ? "Sara • Avatar HD" : "Sam AI • Appel vocal";
-      document.getElementById("btnCallFlip").style.display = mode === "video" ? "grid" : "none";
-      document.getElementById("callUserSub").textContent = "";
-      document.getElementById("callAiSub").textContent = "";
-      setCallPhase("connecting");
-
-      clearInterval(callState.timerInt);
-      callState.timerInt = setInterval(() => {
-        const s = Math.floor((Date.now() - callState.startedAt) / 1000);
-        const mm = String(Math.floor(s / 60)).padStart(2, "0"), ss = String(s % 60).padStart(2, "0");
-        document.getElementById("callTimer").textContent = `${mm}:${ss}`;
-      }, 1000);
-      runAvatarAnimLoop();
-
-      try {
-        const tasks = [getBearerToken(false), setupSilenceVadMic()];
-        if (mode === "video") {
-          tasks.push(connectSimliAvatar().catch((e) => console.warn("Simli fallback:", e)));
-          tasks.push(navigator.mediaDevices.getUserMedia({ video: { facingMode: callState.camFacing, width: 320, height: 240, frameRate: 15 } })
-            .then((vs) => {
-              callState.camStream = vs;
-              const lv = document.getElementById("localCamPreview");
-              lv.srcObject = vs; lv.classList.add("visible");
-            }).catch(() => {}));
-        }
-        await Promise.all(tasks);
-        if (!callState.active) return;
-        setCallPhase("listening");
-        setCallMicLocked(false);
-        document.getElementById("callAiSub").textContent = mode === "video" ? "Bonjour ! Je suis Sara, je vous écoute." : "Bonjour ! Je vous écoute.";
-      } catch (err) {
-        document.getElementById("callAiSub").textContent = "Microphone requis pour l'appel : " + (err?.message || "");
-      }
-    }
-
-    function stopCall() {
-      callState.active = false;
-      callState.turnGen++;
-      if (callState.turnAbort) try { callState.turnAbort.abort(); } catch {}
-      clearInterval(callState.timerInt);
-      cancelAnimationFrame(callState.rafId);
-      stopVoiceCallAudio();
-      simli.cleanup();
-      try { callState.vadNode?.disconnect(); } catch {}
-      callState.micStream?.getTracks().forEach((t) => { try { t.stop(); } catch {} });
-      callState.camStream?.getTracks().forEach((t) => { try { t.stop(); } catch {} });
-      callState.micStream = null; callState.camStream = null; callState.micTracks = [];
-      const lv = document.getElementById("localCamPreview");
-      lv.srcObject = null; lv.classList.remove("visible");
-      document.getElementById("callModal").classList.remove("open");
-    }
-
-    document.getElementById("btnHomeVoiceCall").onclick = () => startCall("voice");
-    document.getElementById("btnHomeVideoCall").onclick = () => startCall("video");
-    document.getElementById("btnEndCall").onclick = stopCall;
-    document.getElementById("btnCallMute").onclick = () => {
-      callState.muted = !callState.muted;
-      const b = document.getElementById("btnCallMute");
-      b.classList.toggle("active", callState.muted);
-      b.textContent = callState.muted ? "🔇" : "🎙️";
-      setCallMicLocked(callState.locked);
-    };
-    document.getElementById("btnCallInterrupt").onclick = () => {
-      callState.turnGen++;
-      if (callState.turnAbort) try { callState.turnAbort.abort(); } catch {}
-      stopVoiceCallAudio();
-      simli.skip();
-      setCallPhase("listening");
-      setCallMicLocked(false);
-    };
-    document.getElementById("btnCallFlip").onclick = async () => {
-      if (callState.mode !== "video") return;
-      callState.camFacing = callState.camFacing === "user" ? "environment" : "user";
-      callState.camStream?.getTracks().forEach((t) => t.stop());
-      try {
-        const vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: callState.camFacing, width: 320, height: 240 } });
-        callState.camStream = vs;
-        document.getElementById("localCamPreview").srcObject = vs;
-      } catch {}
-    };
-
-    // Boot
-    initFirebase();
-    renderHome();
-    renderLearn();
-  </script>
-</body>
-</html>
+      <div id="newsList"></div>
+    </section>
+
+    <!-- PROFIL -->
+    <section class="page" id="page-profile">
+      <div class="card" id="profileAuthCard"></div>
+      <div class="card"><h3>Statistiques d’apprentissage</h3><div id="stats" style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:12px"></div></div>
+      <details class="card
