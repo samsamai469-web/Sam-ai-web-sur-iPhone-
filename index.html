@@ -11,7 +11,7 @@
   --p:#FF3B1D;--p2:#E02E12;--pc:rgba(255,59,29,.12);
   --teal:#00897B;--tealc:rgba(0,137,123,.12);
   --bg:#F7F6F4;--surf:#FFFFFF;--sv:#ECEAEB;--tx:#141414;--mut:#6E6A68;--bd:#E4E1DE;
-  --ok:#16A34A;--err:#DC2626;--rad:18px;
+  --ok:#16A34A;--err:#DC2626;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -30,7 +30,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .brand-t{font-weight:900;font-size:17px;line-height:1.1}
 .brand-s{font-size:11px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vid-btn{background:var(--p);color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:42px;box-shadow:0 4px 12px rgba(255,59,29,.28);flex-shrink:0}
-main{flex:1;padding:12px 16px 24px;max-width:640px;width:100%;margin:0 auto}
+main{flex:1;padding:12px 16px 90px;max-width:640px;width:100%;margin:0 auto}
 
 .banner{border-radius:20px;background:linear-gradient(125deg,#111214 0%,#1E2126 55%,#14231B 100%);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 20px rgba(0,0,0,.14);margin-bottom:14px}
 .b-tag{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,59,29,.18);border:1px solid rgba(255,59,29,.45);color:#FF8B77;font-size:11px;font-weight:800;margin-bottom:6px}
@@ -57,8 +57,8 @@ main{flex:1;padding:12px 16px 24px;max-width:640px;width:100%;margin:0 auto}
 .vcard-aud{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
 .aud-btn{width:34px;height:34px;border-radius:50%;background:var(--p);color:#fff;border:0;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
 .aud-btn.t{background:var(--teal)}
-.vcard-r{flex:1.35;position:relative;overflow:hidden;background:#EFECE8}
-.vcard-r svg{width:100%;height:100%;display:block}
+.vcard-r{flex:1.45;position:relative;overflow:hidden;background:linear-gradient(135deg,#F3E6DE,#DFC8B8);display:flex;align-items:center;justify-content:center}
+.vcard-r-fb{font-weight:900;font-size:15px;color:#5A3E30;text-align:center;padding:8px}
 .vcard-r img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 
 .cnav{display:flex;align-items:center;justify-content:space-between;margin:8px 0 18px}
@@ -69,7 +69,7 @@ main{flex:1;padding:12px 16px 24px;max-width:640px;width:100%;margin:0 auto}
 .cdot.on{width:16px;background:var(--p)}
 .cdot.ont{width:16px;background:var(--teal)}
 
-.fab{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:25;background:var(--p);color:#fff;border:0;border-radius:20px;padding:13px 18px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:7px;box-shadow:0 8px 22px rgba(255,59,29,.35);cursor:pointer;min-height:48px}
+.fab{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:25;background:var(--p);color:#fff;border:0;border-radius:20px;padding:12px 17px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:7px;box-shadow:0 8px 22px rgba(255,59,29,.35);cursor:pointer;min-height:46px}
 
 .card{background:var(--surf);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:12px}
 .hero-quiz{border-radius:22px;background:linear-gradient(135deg,#B71C1C,#D32F2F 55%,#1B5E20);color:#fff;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;box-shadow:0 8px 20px rgba(183,28,28,.24);cursor:pointer;border:0;width:100%;text-align:left}
@@ -206,40 +206,42 @@ textarea.tr-in{width:100%;min-height:92px;border-radius:16px;border:1px solid va
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
-const VER="v3.6.0-sam-complete",PROXY="https://sam-ai-proxy.samsamai469.workers.dev",SIMLI_FACE="f735e62c-dce7-4c0b-8e85-1c7e21774c45",RTB_URL="https://www.youtube.com/channel/UCZl9utbYlPMssMhgrGUqXZA";
+const VER="v3.6.1-real-photos",PROXY="https://sam-ai-proxy.samsamai469.workers.dev",SIMLI_FACE="f735e62c-dce7-4c0b-8e85-1c7e21774c45",RTB_URL="https://www.youtube.com/channel/UCZl9utbYlPMssMhgrGUqXZA";
 const CHAT_MODELS=["gemini-3.5-flash-lite","gemini-2.5-flash-lite","gemini-2.5-flash"],CALL_MODELS=["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-3.5-flash-lite"],TTS_MODELS=["gemini-2.5-flash-preview-tts","gemini-3.1-flash-tts-preview"];
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const wp=f=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=480`;
+const SPK=`<svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>`;
 
 const MOORE_CARDS=[
-  {w:"M'ma",p:"Oum-ma",fr:"Mère / Maman",c:"Famille",art:"mother",img:"img_burkinabe_mother_1786879056257.jpg"},
-  {w:"M'ba",p:"Em-ba",fr:"Père / Papa",c:"Famille",art:"father",img:"img_burkinabe_father_1786953039606.jpg"},
-  {w:"Biiga",p:"Bii-ga",fr:"Enfant",c:"Famille",art:"child",img:"img_burkinabe_child_1786953052232.jpg"},
-  {w:"Saamba",p:"Saam-ba",fr:"Famille / Parents",c:"Famille",art:"family",img:"img_burkinabe_family_1786879044801.jpg"},
-  {w:"Koom",p:"Koum",fr:"Eau (Source de vie)",c:"Aliments",art:"water",img:"img_burkinabe_water_1786881881442.jpg"},
-  {w:"Rii",p:"Rii",fr:"Manger / Repas",c:"Aliments",art:"rice",img:"img_burkinabe_eating_rice_1786881902148.jpg"},
-  {w:"Sagbo",p:"Sag-bo",fr:"Tô (Plat traditionnel)",c:"Aliments",art:"sagbo",img:"img_burkinabe_sagbo_1786953068024.jpg"},
-  {w:"Gõse",p:"Gonn-sé",fr:"Dormir / Se reposer",c:"Nature",art:"sleep",img:"img_burkinabe_sleeping_peace_1786881948233.jpg"},
-  {w:"Yiri",p:"Yi-ri",fr:"Maison / Concession",c:"Maison",art:"house",img:"img_burkinabe_house_1786881867414.jpg"},
-  {w:"Kooda",p:"Kou-da",fr:"Agriculteur / Cultivateur",c:"Métiers",art:"farmer",img:"img_burkinabe_farmer_1786879067110.jpg"},
-  {w:"Saba",p:"Sa-ba",fr:"Forgeron artisan",c:"Métiers",art:"blacksmith",img:"img_burkinabe_blacksmith_1786881777979.jpg"},
-  {w:"Faso Dan Fani",p:"Fa-so Dan Fa-ni",fr:"Pagne tissé burkinabè",c:"Vêtements",art:"faso",img:"img_faso_dan_fani_1786953081141.jpg"},
-  {w:"Wéefo",p:"Wé-fo",fr:"Cheval (Étalon du Faso)",c:"Animaux",art:"horse",img:"img_burkinabe_horse_weefo_1786881763857.jpg"},
-  {w:"Bua",p:"Bou-a",fr:"Chèvre",c:"Animaux",art:"goat",img:"img_burkinabe_goat_1786881820618.jpg"},
-  {w:"Koodo",p:"Kou-do",fr:"Champ de sorgho / Mil",c:"Nature",art:"sorghum",img:"img_burkinabe_sorghum_field_1786881963412.jpg"}
+  {w:"M'ma",p:"Oum-ma",fr:"Mère / Maman",c:"Famille",wiki:"Mother_and_child_in_Burkina_Faso.jpg",img:"img_burkinabe_mother_1786879056257.jpg"},
+  {w:"M'ba",p:"Em-ba",fr:"Père / Papa",c:"Famille",wiki:"Man_Pushes_Bike_Past_Aids-Awareness_Sign_-_Gaoua_-_Burkina_Faso.jpg",img:"img_burkinabe_father_1786953039606.jpg"},
+  {w:"Biiga",p:"Bii-ga",fr:"Enfant",c:"Famille",wiki:"Young_Girl_-_Dori_-_Sahel_Region_-_Burkina_Faso_-_01.jpg",img:"img_burkinabe_child_1786953052232.jpg"},
+  {w:"Saamba",p:"Saam-ba",fr:"Famille / Parents",c:"Famille",wiki:"Family_Scene_-_Gaoua_-_Burkina_Faso.jpg",img:"img_burkinabe_family_1786879044801.jpg"},
+  {w:"Koom",p:"Koum",fr:"Eau (Source de vie)",c:"Aliments",wiki:"Scene_with_Women_at_Village_Well_-_Dori_-_Sahel_Region_-_Burkina_Faso.jpg",img:"img_burkinabe_water_1786881881442.jpg"},
+  {w:"Rii",p:"Rii",fr:"Manger / Repas",c:"Aliments",wiki:"Food_from_Burkina_Faso_2.JPG",img:"img_burkinabe_eating_rice_1786881902148.jpg"},
+  {w:"Sagbo",p:"Sag-bo",fr:"Tô (Plat traditionnel)",c:"Aliments",wiki:"Assiette_de_to_de_sorgho_rouge_à_la_sauce_baobab.jpg",img:"img_burkinabe_sagbo_1786953068024.jpg"},
+  {w:"Gõse",p:"Gonn-sé",fr:"Dormir / Se reposer",c:"Nature",wiki:"View_over_Bani_-_Sahel_Region_-_Burkina_Faso.jpg",img:"img_burkinabe_sleeping_peace_1786881948233.jpg"},
+  {w:"Yiri",p:"Yi-ri",fr:"Maison / Concession",c:"Maison",wiki:"Tiebele_village_in_Burkina_Faso_04.jpg",img:"img_burkinabe_house_1786881867414.jpg"},
+  {w:"Kooda",p:"Kou-da",fr:"Agriculteur / Cultivateur",c:"Métiers",wiki:"Burkina_Faso_-_Tarfila_Farming_Group.jpg",img:"img_burkinabe_farmer_1786879067110.jpg"},
+  {w:"Saba",p:"Sa-ba",fr:"Forgeron artisan",c:"Métiers",wiki:"Forge_traditionnelle.jpg",img:"img_burkinabe_blacksmith_1786881777979.jpg"},
+  {w:"Faso Dan Fani",p:"Fa-so Dan Fa-ni",fr:"Pagne tissé burkinabè",c:"Vêtements",wiki:"Pagnes_tissés_faso_dan_fani.jpg",img:"img_faso_dan_fani_1786953081141.jpg"},
+  {w:"Wéefo",p:"Wé-fo",fr:"Cheval (Étalon du Faso)",c:"Animaux",wiki:"Horse_Burkina_Faso.JPG",img:"img_burkinabe_horse_weefo_1786881763857.jpg"},
+  {w:"Bua",p:"Bou-a",fr:"Chèvre",c:"Animaux",wiki:"Goat_in_Dreamland_-_Outside_Sogebaf_Bus_Station_-_Ouagadougou_-_Burkina_Faso.jpg",img:"img_burkinabe_goat_1786881820618.jpg"},
+  {w:"Koodo",p:"Kou-do",fr:"Champ de sorgho / Mil",c:"Nature",wiki:"Sorgho_rouge_blanc.jpg",img:"img_burkinabe_sorghum_field_1786881963412.jpg"}
 ];
 const DIOULA_CARDS=[
-  {w:"Den",p:"Dèn",fr:"Enfant",c:"Famille",art:"child",img:"img_burkinabe_child_1786953052232.jpg"},
-  {w:"Ba",p:"Ba",fr:"Mère / Maman",c:"Famille",art:"mother",img:"img_burkinabe_mother_1786879056257.jpg"},
-  {w:"Fa",p:"Fa",fr:"Père / Papa",c:"Famille",art:"father",img:"img_burkinabe_father_1786953039606.jpg"},
-  {w:"Dumuni",p:"Dou-mou-ni",fr:"Nourriture / Repas",c:"Nourriture",art:"rice",img:"img_burkinabe_eating_rice_1786881902148.jpg"},
-  {w:"Ji",p:"Dji",fr:"Eau",c:"Nourriture",art:"water",img:"img_burkinabe_water_1786881881442.jpg"},
-  {w:"Tô",p:"Tô",fr:"Tô (Plat traditionnel)",c:"Nourriture",art:"sagbo",img:"img_burkinabe_sagbo_1786953068024.jpg"},
-  {w:"So",p:"So",fr:"Maison / Concession",c:"Famille",art:"house",img:"img_burkinabe_house_1786881867414.jpg"},
-  {w:"Sènɛkɛla",p:"Sè-nè-kè-la",fr:"Cultivateur",c:"Objets & Métiers",art:"farmer",img:"img_burkinabe_farmer_1786879067110.jpg"},
-  {w:"Numun",p:"Nou-moun",fr:"Forgeron",c:"Objets & Métiers",art:"blacksmith",img:"img_burkinabe_blacksmith_1786881777979.jpg"},
-  {w:"Sô",p:"Sô",fr:"Cheval (Étalon)",c:"Animaux",art:"horse",img:"img_burkinabe_horse_weefo_1786881763857.jpg"},
-  {w:"Ba (Sagaba)",p:"Ba",fr:"Chèvre",c:"Animaux",art:"goat",img:"img_burkinabe_goat_1786881820618.jpg"},
-  {w:"Faso Dan Fani",p:"Fa-so Dan Fa-ni",fr:"Pagne tissé burkinabè",c:"Vêtements",art:"faso",img:"img_faso_dan_fani_1786953081141.jpg"}
+  {w:"Den",p:"Dèn",fr:"Enfant",c:"Famille",wiki:"Young_Girl_-_Dori_-_Sahel_Region_-_Burkina_Faso_-_01.jpg",img:"img_burkinabe_child_1786953052232.jpg"},
+  {w:"Ba",p:"Ba",fr:"Mère / Maman",c:"Famille",wiki:"Mother_and_child_in_Burkina_Faso.jpg",img:"img_burkinabe_mother_1786879056257.jpg"},
+  {w:"Fa",p:"Fa",fr:"Père / Papa",c:"Famille",wiki:"Man_Pushes_Bike_Past_Aids-Awareness_Sign_-_Gaoua_-_Burkina_Faso.jpg",img:"img_burkinabe_father_1786953039606.jpg"},
+  {w:"Dumuni",p:"Dou-mou-ni",fr:"Nourriture / Repas",c:"Nourriture",wiki:"Food_from_Burkina_Faso_2.JPG",img:"img_burkinabe_eating_rice_1786881902148.jpg"},
+  {w:"Ji",p:"Dji",fr:"Eau",c:"Nourriture",wiki:"Scene_with_Women_at_Village_Well_-_Dori_-_Sahel_Region_-_Burkina_Faso.jpg",img:"img_burkinabe_water_1786881881442.jpg"},
+  {w:"Tô",p:"Tô",fr:"Tô (Plat traditionnel)",c:"Nourriture",wiki:"Assiette_de_to_de_sorgho_rouge_à_la_sauce_baobab.jpg",img:"img_burkinabe_sagbo_1786953068024.jpg"},
+  {w:"So",p:"So",fr:"Maison / Concession",c:"Famille",wiki:"Tiebele_village_in_Burkina_Faso_04.jpg",img:"img_burkinabe_house_1786881867414.jpg"},
+  {w:"Sènɛkɛla",p:"Sè-nè-kè-la",fr:"Cultivateur",c:"Objets & Métiers",wiki:"Burkina_Faso_-_Tarfila_Farming_Group.jpg",img:"img_burkinabe_farmer_1786879067110.jpg"},
+  {w:"Numun",p:"Nou-moun",fr:"Forgeron",c:"Objets & Métiers",wiki:"Forge_traditionnelle.jpg",img:"img_burkinabe_blacksmith_1786881777979.jpg"},
+  {w:"Sô",p:"Sô",fr:"Cheval (Étalon)",c:"Animaux",wiki:"Horse_Burkina_Faso.JPG",img:"img_burkinabe_horse_weefo_1786881763857.jpg"},
+  {w:"Ba (Sagaba)",p:"Ba",fr:"Chèvre",c:"Animaux",wiki:"Goat_in_Dreamland_-_Outside_Sogebaf_Bus_Station_-_Ouagadougou_-_Burkina_Faso.jpg",img:"img_burkinabe_goat_1786881820618.jpg"},
+  {w:"Faso Dan Fani",p:"Fa-so Dan Fa-ni",fr:"Pagne tissé burkinabè",c:"Vêtements",wiki:"Pagnes_tissés_faso_dan_fani.jpg",img:"img_faso_dan_fani_1786953081141.jpg"}
 ];
 const LEX=[
   {l:"Mooré",w:"Nii yi beogo",p:"Nii yi béo-go",fr:"Bonjour (matin)",c:"Salutations",d:"beginner"},
@@ -309,27 +311,6 @@ const state={
   audioCtx:null,micCtx:null,micSrc:null,micProc:null,micGain:null,activeTtsSrc:null,ttsUrl:null,
   echoGuardUntil:0,callBusy:false,capturingSpeech:false,speechChunks:[],preRoll:[],silentFrames:0,voicedFrames:0,noiseFloor:.012
 };
-
-function sceneArtSvg(art){
-  const m={
-    mother:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE4D6"/><stop offset="100%" stop-color="#FF9F7A"/></linearGradient></defs><rect width="260" height="150" fill="url(#gm)"/><circle cx="215" cy="30" r="24" fill="#FFD166" opacity=".6"/><path d="M0 124 Q90 105 260 122 L260 150 L0 150 Z" fill="#D97742" opacity=".35"/><circle cx="115" cy="54" r="19" fill="#5C3220"/><path d="M84 138 C84 96 146 96 146 138 Z" fill="#FF3B1D"/><path d="M96 42 Q115 22 135 42" fill="#FF8F00"/><circle cx="152" cy="82" r="12" fill="#5C3220"/><path d="M135 138 C135 104 170 104 170 138 Z" fill="#00897B"/></svg>`,
-    father:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8F1FF"/><stop offset="100%" stop-color="#B9D6FF"/></linearGradient></defs><rect width="260" height="150" fill="url(#gf)"/><circle cx="210" cy="34" r="22" fill="#FFB703" opacity=".55"/><path d="M0 122 Q130 108 260 124 L260 150 L0 150 Z" fill="#8C5A3C" opacity=".25"/><circle cx="130" cy="52" r="20" fill="#4E2A1A"/><path d="M95 140 C95 92 165 92 165 140 Z" fill="#1F3A5F"/><path d="M112 36 Q130 22 148 36 L144 45 L116 45 Z" fill="#FF8F00"/></svg>`,
-    child:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF4D9"/><stop offset="100%" stop-color="#FFD180"/></linearGradient></defs><rect width="260" height="150" fill="url(#gc)"/><circle cx="46" cy="32" r="20" fill="#FF6B35" opacity=".3"/><circle cx="130" cy="60" r="18" fill="#5B3322"/><path d="M104 140 C104 102 156 102 156 140 Z" fill="#009E49"/><circle cx="182" cy="96" r="16" fill="#FFFFFF" stroke="#222" stroke-width="2.5"/></svg>`,
-    family:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gfa" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFEAD7"/><stop offset="100%" stop-color="#FFC299"/></linearGradient></defs><rect width="260" height="150" fill="url(#gfa)"/><circle cx="84" cy="58" r="16" fill="#4A281A"/><path d="M58 140 C58 98 110 98 110 140 Z" fill="#1D4ED8"/><circle cx="172" cy="60" r="16" fill="#5C3220"/><path d="M144 140 C144 98 198 98 198 140 Z" fill="#FF3B1D"/><circle cx="128" cy="78" r="12" fill="#5B3322"/><path d="M110 140 C110 112 146 112 146 140 Z" fill="#00897B"/></svg>`,
-    water:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DDF4FF"/><stop offset="100%" stop-color="#56CCF2"/></linearGradient></defs><rect width="260" height="150" fill="url(#gw)"/><path d="M0 105 Q65 92 130 105 T260 105 L260 150 L0 150 Z" fill="#0284C7" opacity=".45"/><path d="M130 28 C130 28 164 68 164 88 A34 34 0 1 1 96 88 C96 68 130 28 130 28 Z" fill="#0EA5E9"/><path d="M118 76 Q116 92 126 98" stroke="#FFF" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/></svg>`,
-    rice:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF2DC"/><stop offset="100%" stop-color="#FFB770"/></linearGradient></defs><rect width="260" height="150" fill="url(#gr)"/><ellipse cx="130" cy="116" rx="74" ry="14" fill="#B45309" opacity=".25"/><path d="M74 78 H186 C182 114 156 122 130 122 C104 122 78 114 74 78 Z" fill="#C2410C"/><path d="M84 78 C92 54 168 54 176 78 Z" fill="#FFFDF7"/><circle cx="118" cy="68" r="8" fill="#EF4444"/><circle cx="144" cy="70" r="7" fill="#16A34A"/><path d="M114 40 Q120 26 114 18 M136 38 Q142 24 136 16" stroke="#9A3412" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"/></svg>`,
-    sagbo:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFEAD0"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs><rect width="260" height="150" fill="url(#gs)"/><path d="M62 84 H158 C154 114 136 122 110 122 C84 122 66 114 62 84 Z" fill="#7C2D12"/><ellipse cx="110" cy="82" rx="44" ry="14" fill="#FEF3C7"/><path d="M150 92 H214 C211 112 198 118 182 118 C166 118 153 112 150 92 Z" fill="#991B1B"/><ellipse cx="182" cy="91" rx="30" ry="9" fill="#15803D"/></svg>`,
-    sleep:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gsl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient></defs><rect width="260" height="150" fill="url(#gsl)"/><circle cx="198" cy="40" r="20" fill="#FDE047"/><circle cx="206" cy="36" r="17" fill="#14234E"/><circle cx="52" cy="32" r="2.5" fill="#FFF"/><circle cx="96" cy="24" r="2" fill="#FFF"/><circle cx="144" cy="46" r="2.5" fill="#FFF"/><rect x="30" y="96" width="200" height="28" rx="12" fill="#3B82F6"/><rect x="38" y="84" width="44" height="18" rx="8" fill="#E0F2FE"/><text x="148" y="64" fill="#FDE047" font-size="18" font-weight="900">Zzz</text></svg>`,
-    house:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#BAE6FD"/><stop offset="68%" stop-color="#FED7AA"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><rect width="260" height="150" fill="url(#gh)"/><circle cx="215" cy="34" r="20" fill="#F59E0B"/><rect x="64" y="68" width="128" height="62" rx="6" fill="#C2814B"/><polygon points="52,70 128,28 204,70" fill="#92400E"/><rect x="114" y="90" width="28" height="40" rx="4" fill="#451A03"/><rect x="78" y="82" width="20" height="18" rx="3" fill="#FFFBEB"/></svg>`,
-    farmer:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gfr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#65A30D"/></linearGradient></defs><rect width="260" height="150" fill="url(#gfr)"/><circle cx="204" cy="32" r="20" fill="#EA580C" opacity=".75"/><path d="M0 98 Q130 84 260 100 L260 150 L0 150 Z" fill="#15803D"/><circle cx="108" cy="56" r="14" fill="#4A281A"/><path d="M84 52 Q108 30 132 52 Z" fill="#FBBF24"/><path d="M90 124 L102 72 L124 72 L134 124 Z" fill="#1D4ED8"/><line x1="126" y1="74" x2="174" y2="122" stroke="#78350F" stroke-width="5" stroke-linecap="round"/></svg>`,
-    blacksmith:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1F2937"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient></defs><rect width="260" height="150" fill="url(#gb)"/><circle cx="185" cy="98" r="34" fill="#F97316" opacity=".6"/><path d="M80 96 H178 L166 116 H94 Z" fill="#4B5563"/><rect x="114" y="114" width="32" height="22" fill="#374151"/><rect x="104" y="88" width="52" height="8" rx="3" fill="#FB923C"/><circle cx="88" cy="48" r="6" fill="#FDE047"/><circle cx="152" cy="54" r="4" fill="#FB923C"/><circle cx="128" cy="40" r="3" fill="#FFF"/></svg>`,
-    faso:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><rect width="260" height="150" fill="#1F2937"/><rect x="0" y="0" width="38" height="150" fill="#DC2626"/><rect x="38" y="0" width="14" height="150" fill="#FBBF24"/><rect x="52" y="0" width="38" height="150" fill="#16A34A"/><rect x="90" y="0" width="18" height="150" fill="#F8FAFC"/><rect x="108" y="0" width="40" height="150" fill="#111827"/><rect x="148" y="0" width="18" height="150" fill="#FBBF24"/><rect x="166" y="0" width="38" height="150" fill="#DC2626"/><rect x="204" y="0" width="16" height="150" fill="#F8FAFC"/><rect x="220" y="0" width="40" height="150" fill="#16A34A"/></svg>`,
-    horse:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gho" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF6B35"/><stop offset="65%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><rect width="260" height="150" fill="url(#gho)"/><circle cx="194" cy="46" r="24" fill="#FEF08A" opacity=".8"/><path d="M58 128 L76 88 L152 84 L176 52 L198 62 L182 82 L166 104 L182 128 L164 128 L150 106 L96 108 L80 128 Z" fill="#FFFFFF"/></svg>`,
-    goat:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DCFCE7"/><stop offset="100%" stop-color="#86EFAC"/></linearGradient></defs><rect width="260" height="150" fill="url(#gg)"/><path d="M0 112 Q130 98 260 112 L260 150 L0 150 Z" fill="#15803D" opacity=".35"/><rect x="86" y="72" width="76" height="40" rx="18" fill="#F5E6D3" stroke="#78350F" stroke-width="2"/><circle cx="168" cy="68" r="16" fill="#D6B89C" stroke="#78350F" stroke-width="2"/><rect x="94" y="108" width="8" height="24" fill="#78350F"/><rect x="148" y="108" width="8" height="24" fill="#78350F"/></svg>`,
-    sorghum:`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gso" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="60%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#CA8A04"/></linearGradient></defs><rect width="260" height="150" fill="url(#gso)"/><path d="M0 104 Q130 90 260 106 L260 150 L0 150 Z" fill="#65A30D"/><line x1="72" y1="138" x2="72" y2="56" stroke="#15803D" stroke-width="4"/><ellipse cx="72" cy="48" rx="10" ry="18" fill="#B45309"/><line x1="130" y1="138" x2="130" y2="44" stroke="#15803D" stroke-width="4.5"/><ellipse cx="130" cy="36" rx="12" ry="20" fill="#92400E"/><line x1="188" y1="138" x2="188" y2="60" stroke="#15803D" stroke-width="4"/><ellipse cx="188" cy="52" rx="10" ry="18" fill="#B45309"/></svg>`
-  };
-  return m[art]||m.faso;
-}
 
 function findFbCfg(o,d=0){
   if(!o||typeof o!=="object"||d>5)return null;
@@ -543,6 +524,10 @@ function render(){
   else renderProfile(m);
 }
 
+function photoTag(c){
+  return `<div class="vcard-r"><span class="vcard-r-fb">${esc(c.fr)}</span><img src="${wp(c.wiki)}" referrerpolicy="no-referrer" alt="${esc(c.w)}" data-img="${esc(c.img)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='./images/'+this.dataset.img;}else this.remove();"></div>`;
+}
+
 function renderHome(el){
   const h=new Date().getHours(),per=h<12?"Matin":h<18?"Après-midi":"Bonsoir";
   const mCats=["Tout","Famille","Aliments","Animaux","Vêtements","Métiers","Maison","Nature"];
@@ -566,9 +551,9 @@ function renderHome(el){
         <span class="vcard-cat"><span class="dot"></span>${esc(mc.c)}</span>
         <div class="vcard-w">${esc(mc.w)}</div>
         <div class="vcard-fr">${esc(mc.fr)}</div>
-        <div class="vcard-aud"><button class="aud-btn" data-say="${esc(mc.w)}">🔊</button><span>${esc(mc.p)}</span></div>
+        <div class="vcard-aud"><button class="aud-btn" data-say="${esc(mc.w)}">${SPK}</button><span>${esc(mc.p)}</span></div>
       </div>
-      <div class="vcard-r">${sceneArtSvg(mc.art)}<img src="./images/${esc(mc.img)}" alt="${esc(mc.w)}" onerror="this.remove()"></div>
+      ${photoTag(mc)}
     </div>
     <div class="cnav">
       <div class="cnav-grp"><button class="arr" data-mnav="-1">‹</button><span>Mooré : ${state.mIdx+1} / ${mList.length}</span><button class="arr" data-mnav="1">›</button></div>
@@ -580,9 +565,9 @@ function renderHome(el){
         <span class="vcard-cat"><span class="dot t"></span>${esc(dc.c)}</span>
         <div class="vcard-w">${esc(dc.w)}</div>
         <div class="vcard-fr t">${esc(dc.fr)}</div>
-        <div class="vcard-aud"><button class="aud-btn t" data-say="${esc(dc.w)}">🔊</button><span>${esc(dc.p)}</span></div>
+        <div class="vcard-aud"><button class="aud-btn t" data-say="${esc(dc.w)}">${SPK}</button><span>${esc(dc.p)}</span></div>
       </div>
-      <div class="vcard-r">${sceneArtSvg(dc.art)}<img src="./images/${esc(dc.img)}" alt="${esc(dc.w)}" onerror="this.remove()"></div>
+      ${photoTag(dc)}
     </div>
     <div class="cnav">
       <div class="cnav-grp"><button class="arr" data-dnav="-1">‹</button><span>Dioula : ${state.dIdx+1} / ${dList.length}</span><button class="arr" data-dnav="1">›</button></div>
@@ -612,7 +597,7 @@ function renderTranslate(el){
     </div>
     ${state.trRes?`<div class="card"><div style="font-size:11px;font-weight:800;color:var(--p)">TRADUCTION ${esc(state.trTarget.toUpperCase())}</div><div style="font-size:20px;font-weight:900;margin:6px 0">${esc(state.trRes.out)}</div>${state.trRes.p?`<div style="font-size:13px;color:var(--mut);margin-bottom:8px">/ ${esc(state.trRes.p)} /</div>`:""}<button class="btn-s" id="trSayBtn" type="button">🔊 Écouter</button></div>`:""}
     <div style="font-weight:800;font-size:13px;color:var(--mut);margin:10px 0 8px">Expressions courantes (${esc(state.trTarget)})</div>
-    ${quick.map(x=>`<div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:900">${esc(x.w)}</div><div style="font-size:12px;color:var(--mut)">${esc(x.fr)} • /${esc(x.p)}/</div></div><button class="aud-btn" data-say="${esc(x.w)}">🔊</button></div>`).join("")}`;
+    ${quick.map(x=>`<div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:900">${esc(x.w)}</div><div style="font-size:12px;color:var(--mut)">${esc(x.fr)} • /${esc(x.p)}/</div></div><button class="aud-btn" data-say="${esc(x.w)}">${SPK}</button></div>`).join("")}`;
   $("swapBtn").onclick=()=>{state.trDir=state.trDir==="fr2loc"?"loc2fr":"fr2loc";render();};
   $("trLangSel").onchange=e=>{state.trTarget=e.target.value;render();};
   $("trIn").oninput=e=>{state.trIn=e.target.value;};
@@ -735,7 +720,7 @@ function renderLearn(el){
   $("startQuizBtn").onclick=()=>{
     let pool=LEX.filter(x=>x.l===state.learnLang&&(state.learnTheme==="all"||x.c===state.learnTheme));
     if(pool.length<4)pool=LEX.filter(x=>x.l===state.learnLang);
-    const items=pool.slice(0,state.learnCount).map((it,i)=>{
+    const items=pool.slice(0,state.learnCount).map(it=>{
       const dist=LEX.filter(x=>x.fr!==it.fr).map(x=>x.fr).sort(()=>Math.random()-.5).slice(0,3);
       return{q:`Que signifie « ${it.w} » en Français ?`,a:it.fr,say:it.w,opts:[it.fr,...dist].sort(()=>Math.random()-.5),exp:`« ${it.w} » (/${it.p}/) signifie « ${it.fr} ».`};
     });
@@ -762,7 +747,7 @@ async function fetchNews(){
   state.newsBusy=true;state.newsErr="";render();
   try{
     const r=await callGemini({
-      parts:[{text:"Donne uniquement les 3 actualités officielles du Burkina Faso (AIB, RTB, Présidence du Faso, gouvernement) publiées dans les dernières 24 heures en octobre-décembre 2026. Réponds en 3 puces courtes factuelles, sans inventer."}],
+      parts:[{text:"Donne uniquement les 3 actualités officielles du Burkina Faso (AIB, RTB, Présidence du Faso, gouvernement) publiées dans les dernières 24 heures. Réponds en 3 puces courtes factuelles, sans inventer."}],
       search:true,max:360,temp:.15,timeout:16000
     });
     state.newsSum=r.text;
